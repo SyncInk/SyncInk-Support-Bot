@@ -198,7 +198,7 @@ pre,
   cursor: grabbing !important;
 }
 
-/* Directional Hairline Fresnel Specular Edge (Neutral Optical Glass) */
+/* Directional Hairline Fresnel Specular Edge (Clean Obsidian Glass — Zero Whiteout) */
 .liquid-glass::before,
 .glass-panel::before,
 .glass-card::before,
@@ -212,15 +212,15 @@ pre,
   z-index: 2;
   background: conic-gradient(
     from var(--lg-angle, 138deg) at 50% 50%,
-    rgba(255, 255, 255, 0.34) 0deg,
-    rgba(215, 232, 255, 0.14) 36deg,
-    rgba(255, 255, 255, 0.03) 105deg,
-    rgba(210, 224, 248, 0.10) 180deg,
-    rgba(255, 255, 255, 0.025) 250deg,
-    rgba(220, 236, 255, 0.14) 325deg,
-    rgba(255, 255, 255, 0.34) 360deg
+    rgba(255, 255, 255, 0.26) 0deg,
+    rgba(215, 232, 255, 0.10) 24deg,
+    rgba(255, 255, 255, 0.02) 85deg,
+    rgba(210, 224, 248, 0.06) 180deg,
+    rgba(255, 255, 255, 0.02) 265deg,
+    rgba(220, 236, 255, 0.10) 336deg,
+    rgba(255, 255, 255, 0.26) 360deg
   );
-  opacity: calc(0.55 + var(--lg-glow, 0) * 0.45);
+  opacity: calc(0.55 + var(--lg-glow, 0) * 0.30);
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
@@ -233,17 +233,17 @@ pre,
 .lg-chromatic::before {
   background: conic-gradient(
     from var(--lg-angle, 138deg) at 50% 50%,
-    rgba(255, 255, 255, 0.38) 0deg,
-    rgba(196, 236, 255, 0.16) 30deg,
-    rgba(255, 255, 255, 0.03) 100deg,
-    rgba(226, 212, 255, 0.14) 180deg,
-    rgba(255, 255, 255, 0.03) 255deg,
-    rgba(190, 224, 255, 0.16) 328deg,
-    rgba(255, 255, 255, 0.38) 360deg
+    rgba(255, 255, 255, 0.28) 0deg,
+    rgba(196, 236, 255, 0.12) 22deg,
+    rgba(255, 255, 255, 0.02) 85deg,
+    rgba(226, 212, 255, 0.09) 180deg,
+    rgba(255, 255, 255, 0.02) 270deg,
+    rgba(190, 224, 255, 0.12) 338deg,
+    rgba(255, 255, 255, 0.28) 360deg
   );
 }
 
-/* Overhead internal glass reflection + click ripple host */
+/* Overhead internal glass reflection + click ripple host (subtle obsidian clarity) */
 .liquid-glass::after,
 .liquid-glass-btn::after,
 .glass-card::after {
@@ -255,9 +255,9 @@ pre,
   z-index: 1;
   background: linear-gradient(
     158deg,
-    rgba(255, 255, 255, calc(0.035 + var(--lg-glow, 0) * 0.045)) 0%,
-    transparent 44%,
-    rgba(255, 255, 255, 0.012) 100%
+    rgba(255, 255, 255, calc(0.022 + var(--lg-glow, 0) * 0.018)) 0%,
+    transparent 38%,
+    rgba(255, 255, 255, 0.008) 100%
   );
   opacity: 1;
 }
@@ -304,35 +304,58 @@ pre,
   opacity: 0 !important;
 }
 
-/* ─── Crystal Optical Tactile Buttons (Clear & Un-muddy) ────────────── */
+/* ─── Crystal Optical Tactile Buttons (Clear, Silky & Responsive) ──── */
 .liquid-glass-btn {
   --lg-angle: 138deg;
   --lg-glow: 0;
+  --lg-ripple-x: 50%;
+  --lg-ripple-y: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  backdrop-filter: blur(6px) saturate(135%);
-  -webkit-backdrop-filter: blur(6px) saturate(135%);
+  backdrop-filter: blur(8px) saturate(140%);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.26),
     inset 0 -1px 0 rgba(0, 0, 0, 0.22),
     0 8px 20px -12px rgba(0, 0, 0, 0.55);
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: transform;
   transition:
-    border-color 0.22s ease-out,
-    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    background 0.22s ease-out;
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms ease,
+    opacity 200ms ease;
   cursor: pointer;
 }
 
+@media (hover: hover) {
+  .liquid-glass-btn:not(:disabled):hover {
+    transform: translate3d(0, -1.5px, 0) scale(1.016);
+    border-color: rgba(255, 255, 255, 0.28);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.36),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+      0 14px 28px -12px rgba(0, 0, 0, 0.65);
+  }
+}
+
+.liquid-glass-btn:not(:disabled):active {
+  transform: translate3d(0, 0.5px, 0) scale(0.968);
+  transition-duration: 110ms;
+}
+
 .liquid-btn-glass {
-  background: linear-gradient(162deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015) 55%, rgba(8, 10, 16, 0.18));
+  background: linear-gradient(162deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.018) 55%, rgba(8, 10, 16, 0.2));
 }
 
 .liquid-btn-primary {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(148, 163, 184, 0.08) 55%, rgba(88, 101, 242, 0.18));
-  border-color: rgba(255, 255, 255, 0.24);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.16), rgba(148, 163, 184, 0.09) 55%, rgba(88, 101, 242, 0.24));
+  border-color: rgba(255, 255, 255, 0.26);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.38),
     inset 0 -1px 0 rgba(255, 255, 255, 0.08),
@@ -340,34 +363,57 @@ pre,
 }
 
 .liquid-btn-cyan {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(34, 211, 238, 0.14) 60%, rgba(14, 116, 144, 0.16));
-  border-color: rgba(165, 243, 252, 0.26);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.12), rgba(34, 211, 238, 0.16) 60%, rgba(14, 116, 144, 0.18));
+  border-color: rgba(165, 243, 252, 0.28);
 }
 
 .liquid-btn-purple {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(167, 139, 250, 0.14) 60%, rgba(109, 40, 217, 0.16));
-  border-color: rgba(221, 214, 254, 0.26);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.12), rgba(167, 139, 250, 0.16) 60%, rgba(109, 40, 217, 0.18));
+  border-color: rgba(221, 214, 254, 0.28);
 }
 
 .liquid-btn-emerald {
-  background: linear-gradient(155deg, rgba(52, 211, 153, 0.14), rgba(16, 185, 129, 0.10));
-  border-color: rgba(110, 231, 183, 0.24);
+  background: linear-gradient(155deg, rgba(52, 211, 153, 0.16), rgba(16, 185, 129, 0.12));
+  border-color: rgba(110, 231, 183, 0.26);
 }
 
 .liquid-btn-amber {
-  background: linear-gradient(155deg, rgba(251, 191, 36, 0.14), rgba(217, 119, 6, 0.10));
-  border-color: rgba(253, 224, 71, 0.24);
+  background: linear-gradient(155deg, rgba(251, 191, 36, 0.16), rgba(217, 119, 6, 0.12));
+  border-color: rgba(253, 224, 71, 0.26);
 }
 
 .liquid-btn-danger {
-  background: linear-gradient(155deg, rgba(248, 113, 113, 0.16), rgba(220, 38, 38, 0.12));
-  border-color: rgba(252, 165, 165, 0.24);
+  background: linear-gradient(155deg, rgba(248, 113, 113, 0.18), rgba(220, 38, 38, 0.14));
+  border-color: rgba(252, 165, 165, 0.26);
 }
 
 .liquid-btn-ghost {
-  background: rgba(255, 255, 255, 0.025);
-  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.09);
   box-shadow: none;
+}
+
+/* Smooth GPU motion button utility for secondary/icon controls */
+.motion-btn-smooth {
+  will-change: transform;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 180ms ease,
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+@media (hover: hover) {
+  .motion-btn-smooth:not(:disabled):hover {
+    transform: translate3d(0, -1px, 0) scale(1.015);
+  }
+}
+
+.motion-btn-smooth:not(:disabled):active {
+  transform: translate3d(0, 0.5px, 0) scale(0.965);
+  transition-duration: 100ms;
 }
 
 /* ─── Liquid Concave Input / Search Glass ────────────────────────────── */

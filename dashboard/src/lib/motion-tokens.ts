@@ -56,7 +56,7 @@ export const transition = {
   /** Content exit */
   exit: { duration: duration.fast, ease: ease.in },
   /** Accordion / expandable content */
-  expand: { duration: duration.normal, ease: ease.inOut },
+  expand: { duration: 0.2, ease: ease.out },
   /** Section entrance (scroll-triggered, use sparingly) */
   section: { duration: duration.emphasis, ease: ease.out },
 } as const;

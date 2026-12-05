@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence, MotionConfig, useReducedMotion, useInView } from "framer-motion";
+import { motion, MotionConfig, useReducedMotion, useInView } from "framer-motion";
 import {
   MessageSquare,
   Radio,
@@ -28,7 +28,7 @@ import {
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { LivePulseBadge, AnimatedCounter } from "@/components/MotionWrapper";
-import { transition, spring } from "@/lib/motion-tokens";
+import { spring } from "@/lib/motion-tokens";
 import { LiquidGlass, LiquidButton } from "@/components/liquid/LiquidSurface";
 import { LiquidPhysicsStage } from "@/components/liquid/LiquidPhysicsStage";
 
@@ -79,6 +79,8 @@ function FeatureItem({
     <LiquidGlass
       variant="subtle"
       physics
+      draggable={Boolean(physicsGroup)}
+      maxShift={72}
       physicsGroup={physicsGroup}
       magnetic={0.14}
       className="p-3.5 rounded-xl space-y-1.5 cursor-grab active:cursor-grabbing select-none"
@@ -848,27 +850,23 @@ export default function HomePage() {
                     >
                       <span className="pr-4">{faq.q}</span>
                       <ChevronDown
-                        className={`w-4 h-4 text-slate-300 shrink-0 transition-transform duration-200 ${
+                        className={`w-4 h-4 text-slate-300 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                           isOpen ? "rotate-180 text-blue-300" : ""
                         }`}
                       />
                     </button>
 
-                    <AnimatePresence>
-                      {isOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={transition.expand}
-                          className="overflow-hidden relative z-10"
-                        >
-                          <div className="px-4 sm:px-5 pb-4 text-xs sm:text-sm text-slate-300/90 leading-relaxed pt-0.5">
-                            {faq.a}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                    <div
+                      className={`grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] relative z-10 ${
+                        isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 pointer-events-none"
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="px-4 sm:px-5 pb-4 text-xs sm:text-sm text-slate-300/90 leading-relaxed pt-0.5">
+                          {faq.a}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 );
               })}

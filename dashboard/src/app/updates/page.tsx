@@ -442,7 +442,7 @@ function ReleaseCard({
               <button
                 type="button"
                 onClick={() => onShare(slug, release)}
-                className="min-h-[34px] min-w-[34px] px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-300 hover:text-white text-xs font-medium transition-colors inline-flex items-center justify-center gap-1.5 active:scale-[0.97] touch-manipulation"
+                className="motion-btn-smooth min-h-[34px] min-w-[34px] px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-300 hover:text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 touch-manipulation"
                 title="Share direct link to this update"
               >
                 {copiedSlug === slug ? (
@@ -463,7 +463,7 @@ function ReleaseCard({
                 type="button"
                 onClick={() => onToggleExpand(slug)}
                 aria-label={isExpanded ? "Collapse release notes" : "Expand release notes"}
-                className="min-h-[34px] min-w-[34px] px-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-300 hover:text-white transition-colors inline-flex items-center justify-center active:scale-[0.97] touch-manipulation"
+                className="motion-btn-smooth min-h-[34px] min-w-[34px] px-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-300 hover:text-white inline-flex items-center justify-center touch-manipulation"
               >
                 <ChevronDown
                   className={`w-4 h-4 transition-transform duration-200 ${
@@ -1380,18 +1380,19 @@ export default function UpdatesPage() {
               )}
         </main>
 
-        {/* Smooth Floating Back-To-Top Liquid Glass Button */}
+        {/* Smooth Floating Back-To-Top Liquid Glass Button (stacked cleanly above Dock) */}
         <AnimatePresence>
           {showBackToTop && (
             <motion.button
               type="button"
+              data-lg-manual="true"
               initial={{ opacity: 0, y: 12, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.9 }}
               transition={spring.liquid}
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
               aria-label="Back to top"
-              className="fixed bottom-16 sm:bottom-5 right-4 sm:right-5 z-40 w-11 h-11 rounded-full liquid-glass liquid-glass-capsule lg-chromatic text-white flex items-center justify-center touch-manipulation active:scale-95"
+              className="motion-btn-smooth fixed bottom-[4.25rem] right-4 z-40 w-10 h-10 rounded-full liquid-glass liquid-glass-capsule lg-chromatic text-white flex items-center justify-center touch-manipulation"
             >
               <ArrowUp className="w-4 h-4 relative z-10" />
             </motion.button>

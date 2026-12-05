@@ -1538,15 +1538,16 @@ export default function AudiaSpecPage() {
         </div>
       </main>
 
-      {/* ─── FLOATING BACK TO TOP BUTTON ─────────────────────────────── */}
+      {/* ─── FLOATING BACK TO TOP BUTTON (stacked cleanly above Dock) ── */}
       <AnimatePresence>
         {showBackToTop && (
           <motion.button
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
+            data-lg-manual="true"
+            initial={{ opacity: 0, scale: 0.85, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.85, y: 10 }}
             onClick={scrollToTop}
-            className="fixed bottom-16 sm:bottom-6 right-5 z-40 w-10 h-10 rounded-full liquid-glass liquid-glass-capsule lg-chromatic text-white flex items-center justify-center touch-manipulation active:scale-95"
+            className="motion-btn-smooth fixed bottom-[4.25rem] right-4 z-40 w-10 h-10 rounded-full liquid-glass liquid-glass-capsule lg-chromatic text-white flex items-center justify-center touch-manipulation"
             title="Back to Top"
             aria-label="Back to Top"
           >

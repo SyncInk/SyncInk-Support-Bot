@@ -241,7 +241,7 @@ export function PublicNavbar() {
               <button
                 type="button"
                 onClick={() => setResourcesOpen((prev) => !prev)}
-                className={`liquid-glass-btn px-3 py-1.5 rounded-full text-xs font-medium transition-all focus:outline-none touch-manipulation ${
+                className={`liquid-glass-btn px-3 py-1.5 rounded-full text-xs font-medium focus:outline-none touch-manipulation ${
                   resourcesOpen ||
                   ["/audia", "/faq", "/rules", "/report", "/privacy", "/terms", "/verify"].some((p) =>
                     pathname.startsWith(p)
@@ -354,7 +354,7 @@ export function PublicNavbar() {
               <div className="relative" ref={userMenuRef}>
                 <button
                   onClick={() => setUserDropdownOpen((prev) => !prev)}
-                  className={`flex items-center gap-2 px-2.5 py-1 rounded-full transition-all border touch-manipulation ${
+                  className={`motion-btn-smooth flex items-center gap-2 px-2.5 py-1 rounded-full border touch-manipulation ${
                     userDropdownOpen
                       ? "bg-white/[0.12] border-white/25"
                       : "liquid-glass liquid-glass-pill hover:border-white/25"
@@ -506,7 +506,7 @@ export function PublicNavbar() {
 
             <button
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="p-2 rounded-full liquid-glass liquid-glass-pill text-slate-200 hover:text-white focus:outline-none touch-manipulation"
+              className="motion-btn-smooth p-2 rounded-full liquid-glass liquid-glass-pill text-slate-200 hover:text-white focus:outline-none touch-manipulation"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}

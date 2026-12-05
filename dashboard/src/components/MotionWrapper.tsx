@@ -54,6 +54,7 @@ export function MotionCard({
 
   return (
     <motion.div
+      data-lg-manual="true"
       onClick={onClick}
       whileHover={
         hoverElevation && !shouldReduceMotion
@@ -62,7 +63,7 @@ export function MotionCard({
       }
       whileTap={
         !shouldReduceMotion
-          ? { scale: 0.988, transition: transition.press }
+          ? { scale: 0.985, transition: transition.press }
           : undefined
       }
       className={`liquid-glass liquid-glass-surface lg-chromatic rounded-2xl ${className}`}
@@ -92,11 +93,12 @@ export function MotionButton({
   return (
     <motion.button
       type={type}
+      data-lg-manual="true"
       onClick={onClick}
       disabled={disabled}
       whileHover={
         !disabled && !shouldReduceMotion
-          ? { scale: 1.022, transition: spring.liquid }
+          ? { y: -1.5, scale: 1.018, transition: spring.liquid }
           : undefined
       }
       whileTap={

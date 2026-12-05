@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence, MotionConfig } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 import {
   HelpCircle,
   ChevronDown,
@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
-import { transition, spring } from "@/lib/motion-tokens";
+import { spring } from "@/lib/motion-tokens";
 import { LiquidGlass, LiquidButton } from "@/components/liquid/LiquidSurface";
 
 interface FAQItem {
@@ -495,27 +495,23 @@ export default function FAQPage() {
                             {item.question}
                           </span>
                           <ChevronDown
-                            className={`h-4 w-4 text-slate-300 flex-shrink-0 transition-transform duration-200 ${
+                            className={`h-4 w-4 text-slate-300 flex-shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                               isOpen ? "rotate-180 text-white" : ""
                             }`}
                           />
                         </button>
 
-                        <AnimatePresence initial={false}>
-                          {isOpen && (
-                            <motion.div
-                              initial={{ height: 0, opacity: 0 }}
-                              animate={{ height: "auto", opacity: 1 }}
-                              exit={{ height: 0, opacity: 0 }}
-                              transition={transition.expand}
-                              className="overflow-hidden relative z-10"
-                            >
-                              <div className="px-4 sm:px-5 pb-4 pt-3 border-t border-white/[0.07] text-slate-300">
-                                {item.answer}
-                              </div>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
+                        <div
+                          className={`grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] relative z-10 ${
+                            isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 pointer-events-none"
+                          }`}
+                        >
+                          <div className="overflow-hidden">
+                            <div className="px-4 sm:px-5 pb-4 pt-3 border-t border-white/[0.07] text-slate-300">
+                              {item.answer}
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     );
                   })}

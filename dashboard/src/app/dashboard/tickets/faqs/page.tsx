@@ -1,11 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { ChevronDown, Search, HelpCircle, MessageSquare } from "lucide-react";
 import { TicketMarketingFrame } from "@/components/TicketMarketingFrame";
 import { LiquidGlass, LiquidCluster } from "@/components/liquid/LiquidSurface";
-import { spring } from "@/lib/motion-tokens";
 
 const SUPPORT_URL = "https://discord.gg/PmxfJwmQuB";
 
@@ -181,26 +180,22 @@ export default function DedicatedFaqsPage() {
                   >
                     <span>{faq.question}</span>
                     <ChevronDown
-                      className={`h-4 w-4 text-purple-300 shrink-0 transition-transform duration-300 ${
+                      className={`h-4 w-4 text-purple-300 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         isOpen ? "rotate-180" : "rotate-0"
                       }`}
                     />
                   </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={spring.liquid}
-                        className="overflow-hidden relative z-10"
-                      >
-                        <div className="px-4 sm:px-5 pb-5 pt-3 border-t border-white/[0.08] text-xs sm:text-sm text-slate-300 leading-relaxed">
-                          <p>{faq.answer}</p>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  <div
+                    className={`grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] relative z-10 ${
+                      isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 pointer-events-none"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="px-4 sm:px-5 pb-5 pt-3 border-t border-white/[0.08] text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        <p>{faq.answer}</p>
+                      </div>
+                    </div>
+                  </div>
                 </LiquidGlass>
               );
             })

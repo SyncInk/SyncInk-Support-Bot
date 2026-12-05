@@ -30,7 +30,7 @@ export function useLiquid() {
 const AUTO_GLASS_SELECTOR =
   ".liquid-glass, .liquid-glass-btn, .liquid-glass-input, .glass-panel, .glass-card, .section-card, .metric-card, .panel-card, .server-card, .dialog-card, .action-button, .mk-card, .mk-panel, .mk-command-card, .mk-faq-item, .mk-link-card";
 
-const MAX_BOXES = 20;
+const MAX_BOXES = 28;
 
 /**
  * Paint the EXACT pixel-matched static #050609 + 64px dark-grey square grid onto
@@ -49,20 +49,13 @@ function paintStaticGridTexture(canvas: HTMLCanvasElement, vw: number, vh: numbe
   ctx.fillRect(0, 0, vw, vh);
 
   const cell = 64;
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.036)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
+  ctx.fillStyle = "rgba(255, 255, 255, 0.036)";
   for (let x = 0; x <= vw; x += cell) {
-    const px = Math.floor(x) + 0.5;
-    ctx.moveTo(px, 0);
-    ctx.lineTo(px, vh);
+    ctx.fillRect(x, 0, 1, vh);
   }
   for (let y = 0; y <= vh; y += cell) {
-    const py = Math.floor(y) + 0.5;
-    ctx.moveTo(0, py);
-    ctx.lineTo(vw, py);
+    ctx.fillRect(0, y, vw, 1);
   }
-  ctx.stroke();
 }
 
 /**
@@ -91,7 +84,8 @@ uniform vec2  uRes;
 uniform float uDpr;
 uniform int   uBoxCount;
 uniform vec4  uBoxes[${MAX_BOXES}];    // xy = center px (top-left origin), zw = halfWidth, halfHeight
-uniform vec4  uMeta[${MAX_BOXES}];     // x = cornerRadius px, y = pressScale, z = interactWeight (0..1), w = groupId
+uniform vec4  uMeta[${MAX_BOXES}];     // x = cornerRadius px, y = pressScale, z = interactWeight (0..1), w = nestDepth
+uniform vec4  uBridge[${MAX_BOXES}];   // x = mergeStrength (0..1), y = groupHash, z = hoverGlow (0..1), w = unused
 uniform vec4  uMotions[${MAX_BOXES}];  // xy = velocity px/s, zw = lightLocal (-1..1)
 uniform int   uRippleCount;
 uniform vec4  uRipples[8];             // xy = origin px (top-left), z = age s, w = strength
@@ -165,7 +159,8 @@ void evalOpticalFieldForPass(
   float bestW = -1.0;
   localLight = vec2(0.0, -0.4);
   hoverGlow = 0.0;
-  float fieldInteract = 0.0;
+  float fieldBridge = 0.0;
+  float fieldGroup = 0.0;
   int countAdded = 0;
 
   for (int i = 0; i < ${MAX_BOXES}; i++) {
@@ -175,24 +170,31 @@ void evalOpticalFieldForPass(
     float di = sdLiquidRect(p, uBoxes[i].xy, uBoxes[i].zw, uMeta[i], uMotions[i]);
     minHard = min(minHard, di);
 
-    if (di < 22.0 * uDpr && uMeta[i].z > bestW) {
-      bestW = uMeta[i].z;
+    float bi = uBridge[i].x;
+    float gi = uBridge[i].y;
+    float hi = max(uBridge[i].z, bi);
+
+    if (di < 18.0 * uDpr && hi > bestW) {
+      bestW = hi;
       localLight = uMotions[i].zw;
-      hoverGlow = uMeta[i].z;
+      hoverGlow = hi;
     }
 
     if (countAdded == 0) {
       field = di;
-      fieldInteract = uMeta[i].z;
+      fieldBridge = bi;
+      fieldGroup = gi;
     } else {
-      // Symmetrical liquid bridge activates whenever either approaching/touching box is interacting,
-      // remaining strictly zero when idle UI elements sit still!
-      float pairInteract = max(uMeta[i].z, fieldInteract);
-      float bothClose = step(di, 48.0 * uDpr) * step(field, 48.0 * uDpr);
-      float kBridge = pairInteract * bothClose * 22.0 * uDpr;
+      // Liquid meniscus bridge activates ONLY between siblings in the same group
+      // that are actively dragged/colliding near contact — cleanly detaches to zero!
+      float sameGrp = step(0.5, gi) * step(abs(gi - fieldGroup), 0.5);
+      float bothClose = step(di, 26.0 * uDpr) * step(field, 26.0 * uDpr);
+      float pairBridge = min(fieldBridge, bi) * sameGrp * bothClose;
+      float kBridge = pairBridge * 24.0 * uDpr;
       field = kBridge > 0.5 ? sminCubic(field, di, kBridge) : min(field, di);
-      if (di < field + 24.0 * uDpr) {
-        fieldInteract = max(fieldInteract, uMeta[i].z);
+      if (di < field + 8.0 * uDpr) {
+        fieldBridge = bi;
+        fieldGroup = gi;
       }
     }
     countAdded++;
@@ -233,14 +235,14 @@ vec4 shadeGlassPass(
   float bridgeGlow;
   evalOpticalFieldForPass(p, targetNest, field, minHard, lightShift, hoverGlow, bridgeGlow);
 
-  float aa = 1.45 * uDpr;
+    float aa = 1.15 * uDpr;
   float inside = smoothstep(aa, -aa, field);
-  float shadowBand = smoothstep(14.0 * uDpr, 0.0, field) * (1.0 - inside) * 0.34;
+  float shadowBand = smoothstep(9.0 * uDpr, 0.0, field) * (1.0 - inside) * 0.24;
   if (inside <= 0.002 && shadowBand <= 0.002) return vec4(0.0);
 
   vec3 glassCol = vec3(0.0);
   if (inside > 0.002) {
-    float eps = 1.5 * uDpr;
+    float eps = 1.4 * uDpr;
     float hR = evalGlassHeightForPass(p + vec2(eps, 0.0), targetNest, rippleCrest);
     float hL = evalGlassHeightForPass(p - vec2(eps, 0.0), targetNest, rippleCrest);
     float hD = evalGlassHeightForPass(p + vec2(0.0, eps), targetNest, rippleCrest);
@@ -251,7 +253,7 @@ vec4 shadeGlassPass(
     vec3 N = normalize(vec3(-dhdx * 0.72, -dhdy * 0.72, 1.0));
     vec3 V = vec3(0.0, 0.0, 1.0);
 
-    vec2 refrVec = N.xy * (21.0 * uDpr);
+    vec2 refrVec = N.xy * (19.0 * uDpr);
     float ca = 0.14;
     vec2 uvG = p + roff + refrVec;
     vec2 uvR = p + roff + refrVec * (1.0 - ca);
@@ -264,22 +266,27 @@ vec4 shadeGlassPass(
     );
 
     // Subtle secondary crystal clarity when layered over parent glass panel
-    refracted = mix(refracted, underBg * 1.08 + vec3(0.012), targetNest * 0.35);
+    refracted = mix(refracted, underBg * 1.04 + vec3(0.008), targetNest * 0.35);
 
-    vec3 L = normalize(vec3(-0.30 + lightShift.x * 0.44, -0.58 + lightShift.y * 0.40, 0.78));
-    vec3 H = normalize(L + V);
+    // Strictly rim-confined optical lighting (prevents flat interior whiteout!)
+    float depth = max(0.0, -field) / uDpr;
+    float rimMask = 1.0 - smoothstep(0.0, 14.0, depth);
+    float bevelCurve = clamp(length(N.xy) * 2.2, 0.0, 1.0);
+
+    vec2 rimDir = normalize(N.xy + vec2(1e-4));
+    vec2 ptrDir = normalize(vec2(-0.32 + lightShift.x * 0.65, -0.52 + lightShift.y * 0.55) + vec2(1e-4));
+    float dirRimMatch = max(0.0, dot(rimDir, -ptrDir));
+    float rimArc = pow(dirRimMatch, 5.0) * bevelCurve;
 
     float cosTheta = clamp(dot(N, V), 0.0, 1.0);
-    float fresnel = 0.028 + 0.972 * pow(1.0 - cosTheta, 3.8);
-    float specSharp = pow(max(dot(N, H), 0.0), 82.0);
-    float specSoft = pow(max(dot(N, H), 0.0), 16.0);
+    float fresnel = pow(1.0 - cosTheta, 3.6) * rimMask;
 
-    glassCol = refracted * 1.12;
-    glassCol += vec3(0.90, 0.95, 1.0) * (0.022 + hoverGlow * 0.018);
-    glassCol += vec3(0.88, 0.94, 1.0) * fresnel * (0.28 + hoverGlow * 0.14);
-    glassCol += vec3(1.0) * specSharp * (0.28 + hoverGlow * 0.16);
-    glassCol += vec3(0.86, 0.92, 1.0) * specSoft * (0.045 + bridgeGlow * 0.085);
-    glassCol += vec3(0.84, 0.92, 1.0) * smoothstep(2.0 * uDpr, 0.0, abs(field)) * (0.22 + hoverGlow * 0.14);
+    glassCol = refracted;
+    glassCol += vec3(0.90, 0.95, 1.0) * (0.012 + hoverGlow * 0.010);
+    glassCol += vec3(0.84, 0.92, 1.0) * fresnel * (0.24 + hoverGlow * 0.10);
+    glassCol += vec3(0.96, 0.98, 1.0) * rimArc * (0.22 + hoverGlow * 0.16);
+    glassCol += vec3(0.82, 0.91, 1.0) * smoothstep(1.6 * uDpr, 0.0, abs(field)) * (0.14 + (0.12 + 0.10 * hoverGlow) * pow(dirRimMatch, 3.0));
+    glassCol += vec3(0.82, 0.92, 1.0) * bridgeGlow * 0.08 * rimMask;
     glassCol += vec3(0.75, 0.88, 1.0) * max(0.0, rippleCrest) * 0.08;
   }
 
@@ -483,6 +490,7 @@ function LiquidOpticalCanvas({
     const uBoxCount = isWebGL2 ? loc("uBoxCount") : loc("u_boxCount");
     const uBoxes = isWebGL2 ? loc("uBoxes[0]") : loc("u_boxes[0]");
     const uMeta = isWebGL2 ? loc("uMeta[0]") : loc("u_meta[0]");
+    const uBridge = isWebGL2 ? loc("uBridge[0]") : null;
     const uMotions = isWebGL2 ? loc("uMotions[0]") : null;
     const uRippleCount = isWebGL2 ? loc("uRippleCount") : null;
     const uRipples = isWebGL2 ? loc("uRipples[0]") : null;
@@ -500,8 +508,9 @@ function LiquidOpticalCanvas({
     };
 
     const syncSize = () => {
-      const vw = Math.max(1, window.innerWidth);
-      const vh = Math.max(1, window.innerHeight);
+      const crect = canvas.getBoundingClientRect();
+      const vw = Math.max(1, crect.width || document.documentElement.clientWidth || window.innerWidth);
+      const vh = Math.max(1, crect.height || window.innerHeight);
       dpr = Math.min(window.devicePixelRatio || 1, vw < 768 ? 1.1 : 1.5);
       width = Math.max(1, Math.round(vw * dpr));
       height = Math.max(1, Math.round(vh * dpr));
@@ -517,23 +526,33 @@ function LiquidOpticalCanvas({
 
     const boxesArr = new Float32Array(MAX_BOXES * 4);
     const metaArr = new Float32Array(MAX_BOXES * 4);
+    const bridgeArr = new Float32Array(MAX_BOXES * 4);
     const motionArr = new Float32Array(MAX_BOXES * 4);
     const rippleArr = new Float32Array(8 * 4);
     let drawPending = false;
 
-    const renderOnce = () => {
+    const renderOnce = (fromStep = false) => {
       drawPending = false;
       if (document.hidden) return;
 
       const ms = performance.now();
-      const vw = Math.max(1, window.innerWidth);
-      const vh = Math.max(1, window.innerHeight);
+      const crect = canvas.getBoundingClientRect();
+      const vw = Math.max(1, crect.width || document.documentElement.clientWidth || window.innerWidth);
+      const vh = Math.max(1, crect.height || window.innerHeight);
       const sx = width / vw;
       const sy = height / vh;
 
-      const bodies: LiquidBodyRuntime[] = liquidEngine.getVisiblePageBodies(MAX_BOXES);
+      const bodies: LiquidBodyRuntime[] = liquidEngine.getVisiblePageBodies(
+        MAX_BOXES,
+        crect.left,
+        crect.top,
+        vw,
+        vh,
+        fromStep
+      );
       boxesArr.fill(0);
       metaArr.fill(0);
+      bridgeArr.fill(0);
       motionArr.fill(0);
       rippleArr.fill(0);
 
@@ -550,6 +569,11 @@ function LiquidOpticalCanvas({
         metaArr[i * 4 + 2] = reducedMotion ? 0 : b.interactWeight;
         metaArr[i * 4 + 3] = b.nestDepth;
 
+        bridgeArr[i * 4 + 0] = reducedMotion ? 0 : b.mergeStrength;
+        bridgeArr[i * 4 + 1] = b.groupHash;
+        bridgeArr[i * 4 + 2] = reducedMotion ? 0 : b.glow;
+        bridgeArr[i * 4 + 3] = 0;
+
         motionArr[i * 4 + 0] = reducedMotion ? 0 : b.vx;
         motionArr[i * 4 + 1] = reducedMotion ? 0 : b.vy;
         motionArr[i * 4 + 2] = reducedMotion ? 0 : b.localX;
@@ -563,8 +587,8 @@ function LiquidOpticalCanvas({
           const imp = impulses[i];
           const age = (ms - imp.bornAt) * 0.001;
           if (age >= 0 && age < 1.35) {
-            rippleArr[rCount * 4 + 0] = imp.x * sx;
-            rippleArr[rCount * 4 + 1] = imp.y * sy;
+            rippleArr[rCount * 4 + 0] = (imp.x - crect.left) * sx;
+            rippleArr[rCount * 4 + 1] = (imp.y - crect.top) * sy;
             rippleArr[rCount * 4 + 2] = age;
             rippleArr[rCount * 4 + 3] = imp.strength;
             rCount++;
@@ -579,6 +603,7 @@ function LiquidOpticalCanvas({
         if (uBoxCount) gl.uniform1i(uBoxCount, bodies.length);
         if (uBoxes) gl.uniform4fv(uBoxes, boxesArr);
         if (uMeta) gl.uniform4fv(uMeta, metaArr);
+        if (uBridge) gl.uniform4fv(uBridge, bridgeArr);
         if (uMotions) gl.uniform4fv(uMotions, motionArr);
         if (uRippleCount) gl.uniform1i(uRippleCount, rCount);
         if (uRipples) gl.uniform4fv(uRipples, rippleArr);
@@ -589,11 +614,12 @@ function LiquidOpticalCanvas({
     const scheduleRender = () => {
       if (!drawPending) {
         drawPending = true;
-        requestAnimationFrame(renderOnce);
+        requestAnimationFrame(() => renderOnce(false));
       }
     };
 
-    const unsubRender = liquidEngine.subscribeGlRender(scheduleRender);
+    // Render synchronously on scroll/physics wake to eliminate 1-frame compositor lag!
+    const unsubRender = liquidEngine.subscribeGlRender(renderOnce);
 
     let resizeTimer = 0;
     const onResize = () => {
@@ -643,14 +669,24 @@ function useAutoLiquidDomBinding(reducedMotion: boolean) {
 
     const bindElement = (el: HTMLElement) => {
       if (liquidEngine.hasBoundElement(el) || cleanups.has(el)) return;
-      const isInput = el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.classList.contains("liquid-glass-input");
+      if (el.hasAttribute("data-lg-manual") || el.closest("[data-lg-manual]")) return;
+
+      const isInput =
+        el.tagName === "INPUT" ||
+        el.tagName === "TEXTAREA" ||
+        el.tagName === "SELECT" ||
+        el.classList.contains("liquid-glass-input");
+
+      // Structural containers (footer, tables, FAQ boxes, panels, accordions, buttons) stay CSS-bound
+      // so fast scrolling & height accordions remain 100% locked to the GPU compositor with zero misalignment!
       const id = `auto-lg-${++seq}`;
       const unregister = liquidEngine.registerBody({
         id,
         element: el,
-        draggable: !isInput,
-        collision: !isInput,
-        elastic: !isInput,
+        renderBackend: "css",
+        draggable: false,
+        collision: false,
+        elastic: false,
         magnetic: !isInput,
       });
       cleanups.set(el, unregister);
@@ -668,7 +704,13 @@ function useAutoLiquidDomBinding(reducedMotion: boolean) {
     let scanTimer = 0;
     const debouncedScan = () => {
       window.clearTimeout(scanTimer);
-      scanTimer = window.setTimeout(scanAll, 60);
+      scanTimer = window.setTimeout(scanAll, 90);
+    };
+
+    const nodeContainsGlass = (node: Node): boolean => {
+      if (!(node instanceof HTMLElement)) return false;
+      if (node.matches?.(AUTO_GLASS_SELECTOR)) return true;
+      return Boolean(node.querySelector?.(AUTO_GLASS_SELECTOR));
     };
 
     const mo = new MutationObserver((mutations) => {
@@ -677,15 +719,23 @@ function useAutoLiquidDomBinding(reducedMotion: boolean) {
         if (m.type === "childList") {
           m.removedNodes.forEach((n) => {
             if (n instanceof HTMLElement) {
-              cleanups.get(n)?.();
-              cleanups.delete(n);
-              n.querySelectorAll<HTMLElement>(AUTO_GLASS_SELECTOR).forEach((child) => {
-                cleanups.get(child)?.();
-                cleanups.delete(child);
-              });
+              if (cleanups.has(n)) {
+                cleanups.get(n)?.();
+                cleanups.delete(n);
+                relevant = true;
+              }
+              if (n.querySelector) {
+                n.querySelectorAll<HTMLElement>(AUTO_GLASS_SELECTOR).forEach((child) => {
+                  cleanups.get(child)?.();
+                  cleanups.delete(child);
+                  relevant = true;
+                });
+              }
             }
           });
-          relevant = true;
+          m.addedNodes.forEach((n) => {
+            if (nodeContainsGlass(n)) relevant = true;
+          });
         }
       }
       if (relevant) debouncedScan();
@@ -694,12 +744,19 @@ function useAutoLiquidDomBinding(reducedMotion: boolean) {
     mo.observe(document.body, { childList: true, subtree: true });
 
     let roTimer = 0;
+    let lastBodyW = document.body.clientWidth;
+    let lastBodyH = document.body.scrollHeight;
     const ro = new ResizeObserver(() => {
+      const nextW = document.body.clientWidth;
+      const nextH = document.body.scrollHeight;
+      if (Math.abs(nextW - lastBodyW) <= 2 && Math.abs(nextH - lastBodyH) <= 2) return;
+      lastBodyW = nextW;
+      lastBodyH = nextH;
       window.clearTimeout(roTimer);
       roTimer = window.setTimeout(() => {
         liquidEngine.invalidateBounds();
         liquidEngine.notifyGlCanvas();
-      }, 50);
+      }, 110);
     });
     ro.observe(document.body);
 

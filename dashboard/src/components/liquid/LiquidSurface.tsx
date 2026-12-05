@@ -45,6 +45,12 @@ interface LiquidGlassProps extends React.HTMLAttributes<HTMLDivElement> {
   physicsGroup?: string;
   /** Enable spring elastic deformation & collision physics */
   physics?: boolean;
+  /** Allow dragging this glass card across a showcase stage to merge & collide */
+  draggable?: boolean;
+  /** Maximum drag displacement in px when draggable */
+  maxShift?: number;
+  /** Rendering layer preference (WebGL2 optical canvas vs CSS glass chrome) */
+  renderBackend?: "webgl" | "css";
   /** Cursor/touch magnetic attraction strength (0 = disabled) */
   magnetic?: number;
   /** Enable tactile ripple overlay on click/tap */
@@ -60,6 +66,9 @@ export const LiquidGlass = React.forwardRef<HTMLElement, LiquidGlassProps>(funct
     accent = "neutral",
     physicsGroup,
     physics = true,
+    draggable = false,
+    maxShift,
+    renderBackend,
     magnetic = 0.14,
     ripple = true,
     chromatic = true,
@@ -78,6 +87,7 @@ export const LiquidGlass = React.forwardRef<HTMLElement, LiquidGlassProps>(funct
   const autoId = useId();
   const localRef = useRef<HTMLElement | null>(null);
   const { reducedMotion } = useLiquid();
+  const effectiveBackend = renderBackend ?? (draggable ? "webgl" : "css");
 
   const setRefs = (node: HTMLElement | null) => {
     localRef.current = node;
@@ -93,14 +103,16 @@ export const LiquidGlass = React.forwardRef<HTMLElement, LiquidGlassProps>(funct
       id: `lg-${autoId}`,
       element: el,
       group: physicsGroup,
+      renderBackend: effectiveBackend,
+      draggable,
       magnetic: magnetic > 0,
       magneticStrength: magnetic,
-      elastic: true,
-      collision: Boolean(physicsGroup),
-      surfaceTension: physicsGroup ? 0.36 : 0,
-      maxShift: magnetic > 0.14 ? 14 : 9,
+      elastic: draggable,
+      collision: Boolean(physicsGroup && draggable),
+      surfaceTension: physicsGroup && draggable ? 0.36 : 0,
+      maxShift: maxShift ?? (draggable ? 88 : 0),
     });
-  }, [autoId, physics, physicsGroup, magnetic, reducedMotion]);
+  }, [autoId, physics, physicsGroup, draggable, maxShift, effectiveBackend, magnetic, reducedMotion]);
 
   const handleEnter = (e: React.PointerEvent<HTMLDivElement>) => {
     if (physics && !reducedMotion) {
@@ -157,7 +169,7 @@ export const LiquidGlass = React.forwardRef<HTMLElement, LiquidGlassProps>(funct
       onPointerLeave={handleLeave}
       onPointerDown={handleDown}
       onPointerUp={handleUp}
-      className={`${VARIANT_CLASSES[variant]} ${physics && !reducedMotion ? "lg-physics-active" : ""} ${
+      className={`${VARIANT_CLASSES[variant]} ${physics && draggable && !reducedMotion ? "lg-physics-active touch-pan-y" : ""} ${
         chromatic ? "lg-chromatic" : ""
       } ${className}`}
       style={
@@ -240,15 +252,12 @@ export function LiquidButton({
       id: `lbtn-${autoId}`,
       element: el,
       group: physicsGroup,
-      magnetic: magnetic > 0,
-      magneticStrength: magnetic,
-      magneticRange: 95,
-      elastic: true,
-      stiffness: 290,
-      damping: 19,
-      collision: Boolean(physicsGroup),
-      surfaceTension: physicsGroup ? 0.42 : 0,
-      maxShift: 10,
+      renderBackend: "css",
+      draggable: false,
+      collision: false,
+      elastic: false,
+      magnetic: false,
+      maxShift: 0,
     });
   }, [autoId, physicsGroup, magnetic, reducedMotion]);
 
@@ -264,18 +273,22 @@ export function LiquidButton({
       const rect = elRef.current.getBoundingClientRect();
       const rx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
       const ry = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+      elRef.current.style.setProperty("--lg-ripple-x", `${rx.toFixed(1)}%`);
+      elRef.current.style.setProperty("--lg-ripple-y", `${ry.toFixed(1)}%`);
+      elRef.current.classList.remove("lg-rippling");
+      requestAnimationFrame(() => elRef.current?.classList.add("lg-rippling"));
       liquidEngine.setBodyState(`lbtn-${autoId}`, {
         pressed: true,
         lastRippleAt: performance.now(),
         lastRippleX: rx,
         lastRippleY: ry,
-        rippleStrength: 1.15,
+        rippleStrength: 1.0,
       });
       liquidEngine.emitImpulse({
         x: e.clientX,
         y: e.clientY,
-        strength: 0.9,
-        radius: 130,
+        strength: 0.78,
+        radius: 120,
       });
     },
     onPointerUp: () => {
@@ -283,7 +296,7 @@ export function LiquidButton({
     },
   };
 
-  const composedClass = `${BUTTON_TONE_CLASSES[tone]} lg-physics-active touch-manipulation ${className}`;
+  const composedClass = `${BUTTON_TONE_CLASSES[tone]} touch-manipulation ${className}`;
 
   if ("href" in props && props.href) {
     const {
@@ -469,6 +482,31 @@ export function LiquidCluster({
     wake: null as null | (() => void),
   });
 
+  const activeIdRef = useRef(activeId);
+  activeIdRef.current = activeId;
+
+  useEffect(() => {
+    const st = springState.current;
+    const container = containerRef.current;
+    if (scrollable && activeId && container && container.scrollWidth > container.clientWidth) {
+      const box = boxCacheRef.current.get(activeId);
+      if (box) {
+        const targetScrollLeft = Math.max(
+          0,
+          Math.min(
+            container.scrollWidth - container.clientWidth,
+            box.x - container.clientWidth * 0.5 + box.w * 0.5
+          )
+        );
+        container.scrollTo?.({
+          left: targetScrollLeft,
+          behavior: reducedMotion ? "auto" : "smooth",
+        });
+      }
+    }
+    st.wake?.();
+  }, [activeId, scrollable, reducedMotion]);
+
   useEffect(() => {
     const st = springState.current;
     const container = containerRef.current;
@@ -504,24 +542,6 @@ export function LiquidCluster({
       measureAll();
       st.wake?.();
     }, 60);
-
-    // Auto-scroll active pill smoothly into view on scrollable mobile category rails
-    if (scrollable && activeId) {
-      const box = boxCacheRef.current.get(activeId);
-      if (box && container.scrollWidth > container.clientWidth) {
-        const targetScrollLeft = Math.max(
-          0,
-          Math.min(
-            container.scrollWidth - container.clientWidth,
-            box.x - container.clientWidth * 0.5 + box.w * 0.5
-          )
-        );
-        container.scrollTo?.({
-          left: targetScrollLeft,
-          behavior: reducedMotion ? "auto" : "smooth",
-        });
-      }
-    }
 
     const capsulePath = (x: number, y: number, w: number, h: number, sX = 1, sY = 1) => {
       if (w < 4 || h < 4) return "";
@@ -592,8 +612,9 @@ export function LiquidCluster({
       const dt = Math.min(0.032, Math.max(0.004, (now - (st.lastTs || now)) * 0.001));
       st.lastTs = now;
 
+      const curActiveId = activeIdRef.current;
       const cache = boxCacheRef.current;
-      const target = cache.get(activeId) || null;
+      const target = cache.get(curActiveId) || null;
       if (!target) {
         if (fillPathRef.current) fillPathRef.current.style.opacity = "0";
         if (rimPathRef.current) rimPathRef.current.style.opacity = "0";
@@ -637,8 +658,8 @@ export function LiquidCluster({
         st.initialized = true;
       } else {
         // Snappy viscous spring: liquid droplet stretches mid-flight and settles crisply on arrival
-        const k = 340;
-        const d = 31;
+        const k = 330;
+        const d = 31.5;
 
         const ax = (target.x - st.x) * k - st.vx * d;
         const ay = (target.y - st.y) * k - st.vy * d;
@@ -655,8 +676,8 @@ export function LiquidCluster({
         st.w = Math.max(12, st.w + st.vw * dt);
         st.h = Math.max(12, st.h + st.vh * dt);
 
-        // Faster tail recovery so settled capsules stay razor-sharp without lingering blur behind neighbors
-        const tailFollow = 1 - Math.exp(-17 * dt);
+        // Smooth tail recovery so settled capsules stay razor-sharp
+        const tailFollow = 1 - Math.exp(-16 * dt);
         st.tailX += (st.x - st.tailX) * tailFollow;
         st.tailY += (st.y - st.tailY) * tailFollow;
         st.tailW += (st.w - st.tailW) * tailFollow;
@@ -774,7 +795,7 @@ export function LiquidCluster({
       ro?.disconnect();
       window.removeEventListener("resize", onResize);
     };
-  }, [activeId, itemsKey, reducedMotion, roundedClass, persistKey, scrollable]);
+  }, [itemsKey, reducedMotion, roundedClass, persistKey, scrollable]);
 
   return (
     <div
@@ -831,7 +852,7 @@ export function LiquidCluster({
             });
           };
 
-          const baseClass = `relative z-10 shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 ${roundedClass} text-xs font-medium transition-colors duration-200 select-none touch-manipulation active:scale-[0.97] ${
+          const baseClass = `relative z-10 shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 ${roundedClass} text-xs font-medium transition-[color,background-color,transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] select-none touch-manipulation active:scale-[0.96] ${
             isActive ? "text-white font-semibold" : "text-slate-300 hover:text-white"
           } ${itemClassName}`;
 

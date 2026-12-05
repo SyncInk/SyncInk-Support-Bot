@@ -25,6 +25,7 @@ export interface LiquidBodyConfig {
   element: HTMLElement;
   group?: string;
   tier?: "page" | "chrome";
+  renderBackend?: "webgl" | "css";
   magnetic?: boolean;
   magneticStrength?: number;
   magneticRange?: number;
@@ -43,6 +44,7 @@ export interface LiquidBodyRuntime {
   id: string;
   config: LiquidBodyConfig;
   tier: "page" | "chrome";
+  renderBackend: "webgl" | "css";
   nestDepth: number;
   groupHash: number;
   /** Document-space rest center (or viewport center if fixed/sticky) */
@@ -76,7 +78,7 @@ export interface LiquidBodyRuntime {
   mergeX: number;
   mergeY: number;
   mergeStrength: number;
-  /** 0 when completely idle; >0 when hovered, pressed, dragged, or bridging */
+  /** 0 when completely idle; >0 when displaced, pressed, dragged, or bridging */
   interactWeight: number;
   hovered: boolean;
   pressed: boolean;
@@ -88,6 +90,7 @@ export interface LiquidBodyRuntime {
   lastCollisionAt: number;
   lastSyncedScrollY: number;
   dirtyMeasure: boolean;
+  lastCssSignature: string;
 }
 
 export type GlobalLiquidListener = (
@@ -95,9 +98,9 @@ export type GlobalLiquidListener = (
   pointer: { x: number; y: number; vx: number; vy: number; active: boolean }
 ) => void;
 
-const DEFAULT_STIFFNESS = 185;
-const DEFAULT_DAMPING = 23.5; // Near-critical viscous damping (zeta ~ 0.86)
-const DEFAULT_MAX_SHIFT = 140;
+const DEFAULT_STIFFNESS = 220;
+const DEFAULT_DAMPING = 26.0; // Near-critical smooth viscous damping (zeta ~ 0.88)
+const DEFAULT_MAX_SHIFT = 96;
 
 function hashGroup(group?: string): number {
   if (!group) return 0;
@@ -157,7 +160,7 @@ class LiquidPhysicsEngine {
   private elementSet = new WeakSet<HTMLElement>();
   private impulses: LiquidImpulse[] = [];
   private globalListeners = new Set<GlobalLiquidListener>();
-  private glRenderListeners = new Set<() => void>();
+  private glRenderListeners = new Set<(fromStep?: boolean) => void>();
   private rafId: number | null = null;
   private lastTick = 0;
   private wakeUntil = 0;
@@ -182,6 +185,7 @@ class LiquidPhysicsEngine {
     origDy: number;
     moved: boolean;
     pointerId: number;
+    pointerType: string;
   } | null = null;
 
   constructor() {
@@ -208,21 +212,34 @@ class LiquidPhysicsEngine {
       this.pointer.y = py;
       this.pointer.active = e.pointerType !== "touch" || this.pointer.down;
 
-      // Active drag handling
-      if (this.dragState) {
+      // Active drag handling (guarded against accidental touch scroll hijack)
+      if (this.dragState && this.dragState.pointerId === e.pointerId) {
         const ds = this.dragState;
-        const moveDist = Math.hypot(px - ds.startX, py - ds.startY);
-        if (!ds.moved && moveDist > 6) {
+        const deltaX = px - ds.startX;
+        const deltaY = py - ds.startY;
+        const moveDist = Math.hypot(deltaX, deltaY);
+
+        if (!ds.moved && moveDist > 8) {
+          // On touch screens, if the gesture is primarily vertical, yield cleanly to native scroll
+          if (ds.pointerType === "touch" && Math.abs(deltaY) > Math.abs(deltaX) * 1.25) {
+            ds.body.pressed = false;
+            ds.body.dragging = false;
+            ds.body.config.element.classList.remove("lg-dragging-active");
+            this.dragState = null;
+            this.wake(450);
+            return;
+          }
           ds.moved = true;
           ds.body.dragging = true;
           ds.body.config.element.classList.add("lg-dragging-active");
         }
+
         if (ds.moved && !this.reducedMotion) {
           const maxShift = ds.body.config.maxShift ?? DEFAULT_MAX_SHIFT;
-          const nextDx = Math.max(-maxShift, Math.min(maxShift, ds.origDx + (px - ds.startX)));
-          const nextDy = Math.max(-maxShift * 0.7, Math.min(maxShift * 0.7, ds.origDy + (py - ds.startY)));
-          ds.body.vx = (nextDx - ds.body.dx) * 24;
-          ds.body.vy = (nextDy - ds.body.dy) * 24;
+          const nextDx = Math.max(-maxShift, Math.min(maxShift, ds.origDx + deltaX));
+          const nextDy = Math.max(-maxShift * 0.68, Math.min(maxShift * 0.68, ds.origDy + deltaY));
+          ds.body.vx = (nextDx - ds.body.dx) * 20;
+          ds.body.vy = (nextDy - ds.body.dy) * 20;
           ds.body.dx = nextDx;
           ds.body.dy = nextDy;
           this.wake(900);
@@ -230,7 +247,9 @@ class LiquidPhysicsEngine {
         }
       }
 
-      // Check hovered element & wake only if hovering over or right beside a registered glass box
+      if (e.pointerType === "touch" && !this.pointer.down) return;
+
+      // Check hovered element & wake only for optical highlight tracking (never fuses adjacent cards!)
       const targetEl = document.elementFromPoint(px, py) as HTMLElement | null;
       let hitBody: LiquidBodyRuntime | null = null;
       this.bodies.forEach((b) => {
@@ -240,31 +259,13 @@ class LiquidPhysicsEngine {
           if (isHit) {
             this.refreshBodyRect(b);
           }
-          this.wake(500);
+          this.wake(420);
         }
         if (isHit) hitBody = b;
       });
 
       if (hitBody) {
-        this.wake(450);
-      } else {
-        // Check if cursor is in the merge gap between any two sibling boxes in the same group
-        const sx = window.scrollX || 0;
-        const sy = window.scrollY || 0;
-        let nearAnyGap = false;
-        this.bodies.forEach((b) => {
-          const cx = b.isFixed ? b.docCx : b.docCx - sx;
-          const cy = b.isFixed ? b.docCy : b.docCy - sy;
-          if (
-            px >= cx - b.width * 0.5 - 28 &&
-            px <= cx + b.width * 0.5 + 28 &&
-            py >= cy - b.height * 0.5 - 28 &&
-            py <= cy + b.height * 0.5 + 28
-          ) {
-            nearAnyGap = true;
-          }
-        });
-        if (nearAnyGap) this.wake(350);
+        this.wake(320);
       }
     };
 
@@ -302,11 +303,12 @@ class LiquidPhysicsEngine {
         this.emitImpulse({
           x: e.clientX,
           y: e.clientY,
-          strength: 0.95,
-          radius: Math.max(90, Math.min(200, Math.max(b.width, b.height) * 0.65)),
+          strength: 0.85,
+          radius: Math.max(85, Math.min(185, Math.max(b.width, b.height) * 0.6)),
         });
 
-        if (b.config.draggable !== false && !isFormControl) {
+        // Only explicitly draggable bodies initiate drag (buttons & panels stay planted!)
+        if (b.config.draggable === true && !isFormControl) {
           this.dragState = {
             body: b,
             startX: e.clientX,
@@ -315,13 +317,14 @@ class LiquidPhysicsEngine {
             origDy: b.dy,
             moved: false,
             pointerId: e.pointerId,
+            pointerType: e.pointerType,
           };
         }
-        this.wake(950);
+        this.wake(900);
       }
     };
 
-    const handlePointerUp = () => {
+    const releaseDragAndPress = () => {
       this.pointer.down = false;
       if (this.dragState) {
         const { body, moved } = this.dragState;
@@ -330,33 +333,38 @@ class LiquidPhysicsEngine {
         body.config.element.classList.remove("lg-dragging-active");
         if (moved) {
           this.lastDragEndAt = performance.now();
-          body.vx = Math.max(-900, Math.min(900, body.vx * 0.68));
-          body.vy = Math.max(-700, Math.min(700, body.vy * 0.68));
+          body.vx = Math.max(-720, Math.min(720, body.vx * 0.55));
+          body.vy = Math.max(-560, Math.min(560, body.vy * 0.55));
         }
         this.dragState = null;
-        this.wake(950);
-      } else {
-        this.bodies.forEach((b) => {
-          if (b.pressed) {
-            b.pressed = false;
-            this.wake(500);
-          }
-        });
+        this.wake(1000);
       }
+      this.bodies.forEach((b) => {
+        if (b.pressed || b.dragging) {
+          b.pressed = false;
+          b.dragging = false;
+          b.config.element.classList.remove("lg-dragging-active");
+          this.wake(650);
+        }
+      });
     };
 
     const handleClickCapture = (e: MouseEvent) => {
-      // If user just finished dragging a link/button card (>6px), suppress accidental navigation click
-      if (performance.now() - this.lastDragEndAt < 120) {
+      // If user just finished dragging a showcase card (>8px), suppress accidental click navigation once
+      if (performance.now() - this.lastDragEndAt < 140) {
+        this.lastDragEndAt = 0;
         e.preventDefault();
         e.stopPropagation();
       }
     };
 
     const handleScroll = () => {
-      // Zero-reflow arithmetic scroll projection -> repaint WebGL2 optical canvas locked to page elements
+      // Live viewport projection -> synchronous WebGL2 repaint + brief inertia sync
       this.syncViewportFromScroll();
       this.notifyGlCanvas();
+      if (this.hasWebglBodies()) {
+        this.wake(160);
+      }
     };
 
     let resizeTimer = 0;
@@ -370,9 +378,13 @@ class LiquidPhysicsEngine {
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("pointerdown", handlePointerDown, { passive: true });
-    window.addEventListener("pointerup", handlePointerUp, { passive: true });
-    window.addEventListener("pointercancel", handlePointerUp, { passive: true });
+    window.addEventListener("pointerup", releaseDragAndPress, { passive: true });
+    window.addEventListener("pointercancel", releaseDragAndPress, { passive: true });
+    window.addEventListener("blur", releaseDragAndPress, { passive: true });
     window.addEventListener("click", handleClickCapture, true);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) releaseDragAndPress();
+    });
     document.addEventListener("mouseleave", () => {
       this.pointer.active = false;
       this.bodies.forEach((b) => {
@@ -395,13 +407,13 @@ class LiquidPhysicsEngine {
     return () => this.globalListeners.delete(fn);
   }
 
-  public subscribeGlRender(fn: () => void): () => void {
+  public subscribeGlRender(fn: (fromStep?: boolean) => void): () => void {
     this.glRenderListeners.add(fn);
     return () => this.glRenderListeners.delete(fn);
   }
 
-  public notifyGlCanvas() {
-    this.glRenderListeners.forEach((fn) => fn());
+  public notifyGlCanvas(fromStep = false) {
+    this.glRenderListeners.forEach((fn) => fn(fromStep));
   }
 
   public invalidateBounds() {
@@ -500,6 +512,7 @@ class LiquidPhysicsEngine {
       id: config.id,
       config,
       tier: config.tier ?? g.tier,
+      renderBackend: config.renderBackend ?? "webgl",
       nestDepth: g.nestDepth,
       groupHash: hashGroup(config.group),
       docCx: g.docCx,
@@ -536,6 +549,7 @@ class LiquidPhysicsEngine {
       lastCollisionAt: 0,
       lastSyncedScrollY: window.scrollY || 0,
       dirtyMeasure: false,
+      lastCssSignature: "",
     };
 
     this.bodies.set(config.id, runtime);
@@ -577,6 +591,7 @@ class LiquidPhysicsEngine {
   }
 
   private resetAllBodies() {
+    this.dragState = null;
     this.bodies.forEach((body) => {
       body.dx = 0;
       body.dy = 0;
@@ -591,6 +606,10 @@ class LiquidPhysicsEngine {
       body.mergeStrength = 0;
       body.interactWeight = 0;
       body.rippleStrength = 0;
+      body.dragging = false;
+      body.pressed = false;
+      body.hovered = false;
+      body.config.element.classList.remove("lg-dragging-active");
       this.applyBodyStyles(body, performance.now());
     });
     this.notifyGlCanvas();
@@ -600,31 +619,74 @@ class LiquidPhysicsEngine {
    * Returns visible page-tier bodies for the StarKnightt WebGL2 Rounded-Rect Glass Layer.
    * Prioritizes actively interacting bodies + elements intersecting viewport.
    */
-  public getVisiblePageBodies(maxCount = 16): LiquidBodyRuntime[] {
-    if (this.boundsDirty) {
-      this.boundsDirty = false;
-      this.bodies.forEach((b) => {
-        if (b.dirtyMeasure) this.refreshBodyRect(b);
-      });
-    } else {
-      this.syncViewportFromScroll();
-    }
+  private hasWebglBodies(): boolean {
+    let found = false;
+    this.bodies.forEach((b) => {
+      if (!found && b.renderBackend === "webgl" && b.tier === "page" && b.config.element.isConnected) {
+        found = true;
+      }
+    });
+    return found;
+  }
 
-    const vh = typeof window !== "undefined" ? window.innerHeight : 900;
-    const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
+  /**
+   * Returns visible page-tier WebGL2 bodies with LIVE getBoundingClientRect()
+   * measurements relative to the fixed canvas origin — guarantees 0px transform/scroll offset.
+   */
+  public getVisiblePageBodies(
+    maxCount = 28,
+    originX = 0,
+    originY = 0,
+    viewW = 1440,
+    viewH = 900,
+    fromStep = false
+  ): LiquidBodyRuntime[] {
+    const vh = viewH || (typeof window !== "undefined" ? window.innerHeight : 900);
+    const vw = viewW || (typeof window !== "undefined" ? window.innerWidth : 1440);
+    const sx = typeof window !== "undefined" ? window.scrollX || 0 : 0;
+    const sy = typeof window !== "undefined" ? window.scrollY || 0 : 0;
     const visible: LiquidBodyRuntime[] = [];
 
     this.bodies.forEach((b) => {
-      if (b.tier !== "page" || !b.config.element.isConnected) return;
-      if (b.width < 12 || b.height < 12) return;
+      const el = b.config.element;
+      if (b.renderBackend === "css" || b.tier !== "page" || !el.isConnected) {
+        delete el.dataset.lgGl;
+        return;
+      }
+
+      if (!fromStep) {
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 12 || rect.height < 12) {
+          delete el.dataset.lgGl;
+          return;
+        }
+        const liveCx = rect.left - originX + rect.width * 0.5;
+        const liveCy = rect.top - originY + rect.height * 0.5;
+        b.width = rect.width;
+        b.height = rect.height;
+        b.cx = liveCx - b.dx;
+        b.cy = liveCy - b.dy;
+        b.docCx = b.cx + (b.isFixed ? 0 : sx);
+        b.docCy = b.cy + (b.isFixed ? 0 : sy);
+        b.dirtyMeasure = false;
+      } else if (originX !== 0 || originY !== 0) {
+        b.cx -= originX;
+        b.cy -= originY;
+      }
+
+      if (b.width < 12 || b.height < 12) {
+        delete el.dataset.lgGl;
+        return;
+      }
+
       const top = b.cy + b.dy - b.height * 0.5;
       const bot = b.cy + b.dy + b.height * 0.5;
       const left = b.cx + b.dx - b.width * 0.5;
       const right = b.cx + b.dx + b.width * 0.5;
-      if (bot >= -40 && top <= vh + 40 && right >= -40 && left <= vw + 40) {
+      if (bot >= -140 && top <= vh + 140 && right >= -80 && left <= vw + 80) {
         visible.push(b);
       } else {
-        delete b.config.element.dataset.lgGl;
+        delete el.dataset.lgGl;
       }
     });
 
@@ -662,11 +724,33 @@ class LiquidPhysicsEngine {
     const dt = Math.min(0.032, Math.max(0.004, rawDt || 0.016));
 
     this.impulses = this.impulses.filter((imp) => now - imp.bornAt < 1400);
-    this.syncViewportFromScroll();
 
-    const activeBodies = Array.from(this.bodies.values()).filter(
-      (b) => b.width > 0 && b.height > 0 && b.config.element.isConnected
-    );
+    // FastDOM Read Phase: batch live rects for WebGL2 bodies before physics/DOM writes
+    const activeBodies: LiquidBodyRuntime[] = [];
+    const scrollX = window.scrollX || 0;
+    const scrollY = window.scrollY || 0;
+    this.bodies.forEach((b) => {
+      if (!b.config.element.isConnected) return;
+      if (b.renderBackend === "webgl" && b.tier === "page") {
+        const rect = b.config.element.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          b.width = rect.width;
+          b.height = rect.height;
+          b.cx = rect.left + rect.width * 0.5 - b.dx;
+          b.cy = rect.top + rect.height * 0.5 - b.dy;
+          b.docCx = b.cx + (b.isFixed ? 0 : scrollX);
+          b.docCy = b.cy + (b.isFixed ? 0 : scrollY);
+          b.dirtyMeasure = false;
+          activeBodies.push(b);
+        }
+      } else if (b.width > 0 && b.height > 0) {
+        if (!b.isFixed) {
+          b.cx = b.docCx - scrollX;
+          b.cy = b.docCy - scrollY;
+        }
+        activeBodies.push(b);
+      }
+    });
 
     for (const b of activeBodies) {
       b.mergeX = 0;
@@ -677,101 +761,108 @@ class LiquidPhysicsEngine {
     const vh = window.innerHeight;
     const n = activeBodies.length;
 
-    // 1. Pairwise Proximity Surface Tension, Bridging, Collision Deformation & Separation
+    // 1. Pairwise Same-Group Sibling Attach / Collision / Clean Detach
+    // Strictly requires matching non-zero groupHash and matching nestDepth (no parent/child or idle-grid gluing!)
     for (let i = 0; i < n; i++) {
       const a = activeBodies[i];
+      if (a.groupHash === 0 || a.config.collision === false) continue;
       const ay = a.cy + a.dy;
-      if (ay + a.height * 0.5 < -100 || ay - a.height * 0.5 > vh + 100) continue;
+      if (ay + a.height * 0.5 < -140 || ay - a.height * 0.5 > vh + 140) continue;
       const ax = a.cx + a.dx;
 
       for (let j = i + 1; j < n; j++) {
         const b = activeBodies[j];
-        if (a.tier !== b.tier) continue;
+        if (a.tier !== b.tier || a.groupHash !== b.groupHash || a.nestDepth !== b.nestDepth || b.config.collision === false) {
+          continue;
+        }
 
         const bx = b.cx + b.dx;
         const by = b.cy + b.dy;
-        if (by + b.height * 0.5 < -100 || by - b.height * 0.5 > vh + 100) continue;
+        if (by + b.height * 0.5 < -140 || by - b.height * 0.5 > vh + 140) continue;
+
+        // Relative displacement from rest ensures at-rest/hovered siblings NEVER attract or glue together
+        const relMoved = Math.hypot(a.dx - b.dx, a.dy - b.dy) > 3.5 || a.dragging || b.dragging;
+        if (!relMoved) continue;
 
         const overlapX = (a.width + b.width) * 0.5 - Math.abs(bx - ax);
         const overlapY = (a.height + b.height) * 0.5 - Math.abs(by - ay);
         const gapX = -overlapX;
         const gapY = -overlapY;
         const edgeDist = Math.hypot(Math.max(0, gapX), Math.max(0, gapY));
+        const mergeRange = a.dragging || b.dragging ? 26 : 16;
 
-        const sameGroup = a.groupHash !== 0 && a.groupHash === b.groupHash;
-        const pullRange = sameGroup ? 54 : 34;
+        const dxCenters = bx - ax;
+        const dyCenters = by - ay;
+        const centerLen = Math.max(1, Math.hypot(dxCenters, dyCenters));
+        const dirX = dxCenters / centerLen;
+        const dirY = dyCenters / centerLen;
 
-        // Check if cursor is near the facing seam between a & b
-        const midX = (ax + bx) * 0.5;
-        const midY = (ay + by) * 0.5;
-        const ptrNearSeam =
-          this.pointer.active &&
-          edgeDist < pullRange &&
-          Math.hypot(this.pointer.x - midX, this.pointer.y - midY) < Math.max(a.width, b.width) * 0.65;
-
-        const aDisplaced = Math.hypot(a.dx, a.dy) > 1.0 || a.dragging || a.pressed || a.hovered;
-        const bDisplaced = Math.hypot(b.dx, b.dy) > 1.0 || b.dragging || b.pressed || b.hovered;
+        // Positive sepVel means centers are actively separating apart -> crisp pinch-off & zero suction!
+        const sepVel = (b.vx - a.vx) * dirX + (b.vy - a.vy) * dirY;
+        const activePullAway =
+          (a.dragging && a.vx * dirX + a.vy * dirY < -28) ||
+          (b.dragging && b.vx * dirX + b.vy * dirY > 28) ||
+          sepVel > 40;
 
         if (overlapX > 0 && overlapY > 0) {
-          // Physical contact / overlap: transfer collision momentum + merge smoothly
+          // Physical overlap / contact: elastic momentum transfer + liquid bridge
           const nx = overlapX < overlapY ? (bx >= ax ? 1 : -1) : 0;
           const ny = overlapX >= overlapY ? (by >= ay ? 1 : -1) : 0;
-          const pen = Math.min(overlapX, overlapY, 44);
-          const imp = Math.min(pen * 18, 650) * dt;
+          const pen = Math.min(overlapX, overlapY, 38);
+          const imp = Math.min(pen * 18, 420) * dt;
 
           if (a.dragging && !b.dragging) {
-            b.dx += nx * pen * 0.44;
-            b.dy += ny * pen * 0.44;
-            b.vx += nx * imp * 1.5;
-            b.vy += ny * imp * 1.5;
+            b.vx += nx * imp * 1.45;
+            b.vy += ny * imp * 1.45;
           } else if (b.dragging && !a.dragging) {
-            a.dx -= nx * pen * 0.44;
-            a.dy -= ny * pen * 0.44;
-            a.vx -= nx * imp * 1.5;
-            a.vy -= ny * imp * 1.5;
-          } else if (aDisplaced || bDisplaced) {
-            a.vx -= nx * imp * 0.7;
-            a.vy -= ny * imp * 0.7;
-            b.vx += nx * imp * 0.7;
-            b.vy += ny * imp * 0.7;
+            a.vx -= nx * imp * 1.45;
+            a.vy -= ny * imp * 1.45;
+          } else if (sepVel < 25) {
+            // Gently separate non-dragged overlapping neighbors so they never get glued on release
+            a.vx -= nx * imp * 0.85;
+            a.vy -= ny * imp * 0.85;
+            b.vx += nx * imp * 0.85;
+            b.vy += ny * imp * 0.85;
           }
 
-          if (aDisplaced || bDisplaced) {
-            a.mergeX += nx;
-            a.mergeY += ny;
-            a.mergeStrength = 1;
-            b.mergeX -= nx;
-            b.mergeY -= ny;
-            b.mergeStrength = 1;
-            a.lastCollisionAt = now;
-            b.lastCollisionAt = now;
-          }
-        } else if (edgeDist < pullRange && (aDisplaced || bDisplaced || ptrNearSeam)) {
-          // Approaching / separating liquid bridge meniscus envelope!
-          const prox = Math.max(0, 1 - edgeDist / pullRange);
-          const dx = bx - ax;
-          const dy = by - ay;
-          const len = Math.max(1, Math.hypot(dx, dy));
-          const nx = dx / len;
-          const ny = dy / len;
-
-          const attract = prox * (sameGroup ? 130 : 75) * dt;
-          if (!a.dragging && (b.dragging || b.pressed || ptrNearSeam)) {
-            a.vx += nx * attract;
-            a.vy += ny * attract;
-          }
-          if (!b.dragging && (a.dragging || a.pressed || ptrNearSeam)) {
-            b.vx -= nx * attract;
-            b.vy -= ny * attract;
-          }
-
-          const bw = prox * (a.dragging || b.dragging ? 1.0 : 0.75);
+          const bw = activePullAway ? 0.35 : 1.0;
           a.mergeX += nx * bw;
           a.mergeY += ny * bw;
           a.mergeStrength = Math.max(a.mergeStrength, bw);
           b.mergeX -= nx * bw;
           b.mergeY -= ny * bw;
           b.mergeStrength = Math.max(b.mergeStrength, bw);
+          a.lastCollisionAt = now;
+          b.lastCollisionAt = now;
+        } else if (edgeDist < mergeRange) {
+          const prox = Math.max(0, 1 - edgeDist / mergeRange);
+          const dragApproaching =
+            (a.dragging && a.vx * dirX + a.vy * dirY > 12) ||
+            (b.dragging && b.vx * dirX + b.vy * dirY < -12);
+
+          // Tiny surface tension pull ONLY while actively dragging toward neighbor (0 when released/separating!)
+          if (dragApproaching && !activePullAway) {
+            const attract = prox * 32 * dt;
+            if (!a.dragging && b.dragging) {
+              a.vx += dirX * attract;
+              a.vy += dirY * attract;
+            }
+            if (!b.dragging && a.dragging) {
+              b.vx -= dirX * attract;
+              b.vy -= dirY * attract;
+            }
+          }
+
+          const detachFade = activePullAway ? 0.25 : a.dragging || b.dragging ? 1.0 : 0.65;
+          const bw = prox * detachFade;
+          if (bw > 0.06) {
+            a.mergeX += dirX * bw;
+            a.mergeY += dirY * bw;
+            a.mergeStrength = Math.max(a.mergeStrength, bw);
+            b.mergeX -= dirX * bw;
+            b.mergeY -= dirY * bw;
+            b.mergeStrength = Math.max(b.mergeStrength, bw);
+          }
         }
       }
     }
@@ -812,7 +903,13 @@ class LiquidPhysicsEngine {
       }
 
       // Hookean critically-damped spring return when not actively dragged
-      if (!body.dragging && cfg.elastic !== false) {
+      if (body.dragging) {
+        // Decay velocity cleanly when pointer pauses mid-drag so elongation relaxes smoothly
+        body.vx *= Math.exp(-14 * dt);
+        body.vy *= Math.exp(-14 * dt);
+        if (Math.abs(body.vx) < 1) body.vx = 0;
+        if (Math.abs(body.vy) < 1) body.vy = 0;
+      } else if (cfg.elastic !== false) {
         const fx = -k * body.dx - c * body.vx;
         const fy = -k * body.dy - c * body.vy;
         body.vx += (fx / mass) * dt;
@@ -831,11 +928,18 @@ class LiquidPhysicsEngine {
       }
 
       // Snap tiny sub-pixel spring residue completely to rest so idle elements sit stone-still
-      if (!body.dragging && !body.hovered && !body.pressed && Math.hypot(body.dx, body.dy) < 0.08 && Math.hypot(body.vx, body.vy) < 1.2) {
+      if (
+        !body.dragging &&
+        !body.pressed &&
+        body.mergeStrength < 0.02 &&
+        Math.hypot(body.dx, body.dy) < 0.12 &&
+        Math.hypot(body.vx, body.vy) < 1.5
+      ) {
         body.dx = 0;
         body.dy = 0;
         body.vx = 0;
         body.vy = 0;
+        body.mergeStrength = 0;
       }
 
       // StarKnightt click press compression pulse (in shader only!)
@@ -854,7 +958,7 @@ class LiquidPhysicsEngine {
       if (body.mergeStrength > 0.02) {
         const mxAbs = Math.abs(body.mergeX);
         const myAbs = Math.abs(body.mergeY);
-        const bulge = Math.min(0.06, body.mergeStrength * 0.045);
+        const bulge = Math.min(0.055, body.mergeStrength * 0.042);
         if (mxAbs >= myAbs) {
           targetSx += bulge * 0.6;
           targetSy += bulge * 0.4;
@@ -866,14 +970,17 @@ class LiquidPhysicsEngine {
       body.sx += (targetSx - body.sx) * Math.min(1, 18 * dt);
       body.sy += (targetSy - body.sy) * Math.min(1, 18 * dt);
 
+      // Keep interactWeight strictly for drag/bridge/press kinematics (hover glow travels separately!)
       const targetInteract = Math.max(
         body.dragging ? 1 : 0,
-        body.pressed ? 0.9 : 0,
-        body.hovered ? 0.65 : 0,
+        body.pressed ? 0.65 : 0,
         body.mergeStrength,
         Math.min(1, Math.hypot(body.dx, body.dy) / 18)
       );
-      body.interactWeight += (targetInteract - body.interactWeight) * Math.min(1, 14 * dt);
+      body.interactWeight += (targetInteract - body.interactWeight) * Math.min(1, 16 * dt);
+      if (body.interactWeight < 0.004 && targetInteract === 0) {
+        body.interactWeight = 0;
+      }
 
       if (body.rippleStrength > 0.005) {
         body.rippleStrength *= Math.exp(-3.6 * dt);
@@ -890,6 +997,7 @@ class LiquidPhysicsEngine {
         Math.abs(body.dx) * 8 +
         Math.abs(body.dy) * 8 +
         body.glow * 8 +
+        body.mergeStrength * 12 +
         body.interactWeight * 8 +
         body.rippleStrength * 20 +
         (pressAge < 0.9 ? 10 : 0);
@@ -898,7 +1006,7 @@ class LiquidPhysicsEngine {
     this.globalListeners.forEach((cb) => {
       cb(this.impulses, this.pointer);
     });
-    this.notifyGlCanvas();
+    this.notifyGlCanvas(true);
 
     if (now < this.wakeUntil || this.impulses.length > 0 || this.dragState !== null || totalEnergy > 0.35) {
       this.rafId = requestAnimationFrame(this.step);
@@ -912,14 +1020,29 @@ class LiquidPhysicsEngine {
     if (!el.isConnected) return;
 
     const rippleAge = body.lastRippleAt ? Math.min(1, (now - body.lastRippleAt) / 620) : 1;
-    el.style.setProperty("--lg-dx", `${body.dx.toFixed(2)}px`);
-    el.style.setProperty("--lg-dy", `${body.dy.toFixed(2)}px`);
-    el.style.setProperty("--lg-angle", `${body.lightAngle.toFixed(1)}deg`);
-    el.style.setProperty("--lg-glow", body.glow.toFixed(3));
-    el.style.setProperty("--lg-ripple-x", `${body.lastRippleX.toFixed(1)}%`);
-    el.style.setProperty("--lg-ripple-y", `${body.lastRippleY.toFixed(1)}%`);
-    el.style.setProperty("--lg-ripple-s", body.rippleStrength.toFixed(3));
-    el.style.setProperty("--lg-ripple-p", rippleAge.toFixed(3));
+    const dxStr = body.dx === 0 ? "0px" : `${body.dx.toFixed(2)}px`;
+    const dyStr = body.dy === 0 ? "0px" : `${body.dy.toFixed(2)}px`;
+    const angleStr = `${body.lightAngle.toFixed(1)}deg`;
+    const glowStr = body.glow.toFixed(3);
+    const ripStr = body.rippleStrength.toFixed(3);
+    const ripAgeStr = rippleAge.toFixed(3);
+
+    const sig = `${dxStr}|${dyStr}|${angleStr}|${glowStr}|${ripStr}|${ripAgeStr}`;
+    if (sig === body.lastCssSignature) return;
+    body.lastCssSignature = sig;
+
+    if (body.config.renderBackend !== "css") {
+      el.style.setProperty("--lg-dx", dxStr);
+      el.style.setProperty("--lg-dy", dyStr);
+    }
+    el.style.setProperty("--lg-angle", angleStr);
+    el.style.setProperty("--lg-glow", glowStr);
+    if (body.rippleStrength > 0 || rippleAge < 1) {
+      el.style.setProperty("--lg-ripple-x", `${body.lastRippleX.toFixed(1)}%`);
+      el.style.setProperty("--lg-ripple-y", `${body.lastRippleY.toFixed(1)}%`);
+      el.style.setProperty("--lg-ripple-s", ripStr);
+      el.style.setProperty("--lg-ripple-p", ripAgeStr);
+    }
   }
 }
 

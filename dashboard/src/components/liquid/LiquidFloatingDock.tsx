@@ -97,10 +97,19 @@ export function LiquidFloatingDock() {
   const activeIndex = DOCK_ITEMS.findIndex((item) =>
     item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)
   );
+  const activeIndexRef = useRef(activeIndex);
+  activeIndexRef.current = activeIndex;
+
+  useEffect(() => {
+    wakeRef.current();
+  }, [activeIndex]);
 
   useEffect(() => {
     const dock = dockRef.current;
-    if (!dock || collapsed) return;
+    if (!dock || collapsed) {
+      wakeRef.current = () => {};
+      return;
+    }
 
     let raf = 0;
     let lastTs = performance.now();
@@ -141,7 +150,8 @@ export function LiquidFloatingDock() {
       const dt = Math.min(0.032, Math.max(0.004, (now - lastTs) * 0.001));
       lastTs = now;
 
-      const primaryIdx = activeIndex >= 0 ? activeIndex : 0;
+      const curIdx = activeIndexRef.current;
+      const primaryIdx = curIdx >= 0 ? curIdx : 0;
       const targetBox = cachedBoxes[primaryIdx] || null;
       if (!targetBox) {
         raf = 0;
@@ -149,7 +159,12 @@ export function LiquidFloatingDock() {
       }
 
       if (!spring.init || reducedMotion) {
-        const initBox = !reducedMotion && DOCK_PERSIST_BOX ? DOCK_PERSIST_BOX : targetBox;
+        const canHydrate =
+          !reducedMotion &&
+          DOCK_PERSIST_BOX &&
+          DOCK_PERSIST_BOX.w > 8 &&
+          Math.abs(DOCK_PERSIST_BOX.h - targetBox.h) < 12;
+        const initBox = canHydrate && DOCK_PERSIST_BOX ? DOCK_PERSIST_BOX : targetBox;
         spring.x = initBox.x;
         spring.y = initBox.y;
         spring.w = initBox.w;
@@ -162,8 +177,8 @@ export function LiquidFloatingDock() {
         spring.trailOp = 0;
         spring.init = true;
       } else {
-        const k = 285;
-        const c = 29;
+        const k = 310;
+        const c = 31;
         spring.vx += ((targetBox.x - spring.x) * k - spring.vx * c) * dt;
         spring.vy += ((targetBox.y - spring.y) * k - spring.vy * c) * dt;
         spring.vw += ((targetBox.w - spring.w) * (k * 1.15) - spring.vw * c) * dt;
@@ -173,15 +188,15 @@ export function LiquidFloatingDock() {
         spring.w = Math.max(12, spring.w + spring.vw * dt);
         spring.h = Math.max(12, spring.h + spring.vh * dt);
 
-        const tailFollow = 1 - Math.exp(-11 * dt);
+        const tailFollow = 1 - Math.exp(-13 * dt);
         spring.tailX += (spring.x - spring.tailX) * tailFollow;
         spring.tailY += (spring.y - spring.tailY) * tailFollow;
         spring.tailW += (spring.w - spring.tailW) * tailFollow;
         spring.tailH += (spring.h - spring.tailH) * tailFollow;
 
         const sep = Math.hypot(spring.x - spring.tailX, spring.y - spring.tailY);
-        const targetTrailOp = Math.min(1, sep / 22);
-        spring.trailOp += (targetTrailOp - spring.trailOp) * (1 - Math.exp(-16 * dt));
+        const targetTrailOp = sep > 4 ? Math.min(1, sep / 24) : 0;
+        spring.trailOp += (targetTrailOp - spring.trailOp) * (1 - Math.exp(-18 * dt));
       }
 
       DOCK_PERSIST_BOX = targetBox;
@@ -193,20 +208,20 @@ export function LiquidFloatingDock() {
 
       if (fillPathRef.current) {
         fillPathRef.current.setAttribute("d", dMain);
-        fillPathRef.current.style.opacity = activeIndex >= 0 ? "1" : "0";
+        fillPathRef.current.style.opacity = curIdx >= 0 ? "1" : "0";
       }
       if (rimPathRef.current) {
         rimPathRef.current.setAttribute("d", dMain);
-        rimPathRef.current.style.opacity = activeIndex >= 0 ? "1" : "0";
+        rimPathRef.current.style.opacity = curIdx >= 0 ? "1" : "0";
       }
 
       if (satPathRef.current && bridgePathRef.current) {
-        if (!reducedMotion && spring.trailOp > 0.04 && activeIndex >= 0) {
+        if (!reducedMotion && spring.trailOp > 0.04 && curIdx >= 0) {
           satPathRef.current.setAttribute(
             "d",
             dockCapsulePath(spring.tailX, spring.tailY, spring.tailW, spring.tailH, 0.95, 0.92)
           );
-          satPathRef.current.style.opacity = (spring.trailOp * 0.42).toFixed(3);
+          satPathRef.current.style.opacity = (spring.trailOp * 0.38).toFixed(3);
           bridgePathRef.current.setAttribute(
             "d",
             dockMeniscusBridge(
@@ -221,7 +236,7 @@ export function LiquidFloatingDock() {
               spring.trailOp
             )
           );
-          bridgePathRef.current.style.opacity = (spring.trailOp * 0.58).toFixed(3);
+          bridgePathRef.current.style.opacity = (spring.trailOp * 0.52).toFixed(3);
         } else {
           satPathRef.current.style.opacity = "0";
           bridgePathRef.current.style.opacity = "0";
@@ -249,6 +264,10 @@ export function LiquidFloatingDock() {
     wakeRef.current = wake;
 
     wake();
+    const settleTimer = window.setTimeout(() => {
+      measureDock();
+      wake();
+    }, 60);
 
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
@@ -260,35 +279,41 @@ export function LiquidFloatingDock() {
     }
 
     const onResize = () => {
+      DOCK_PERSIST_BOX = null;
       measureDock();
       wake();
     };
 
     window.addEventListener("resize", onResize, { passive: true });
     return () => {
+      wakeRef.current = () => {};
+      window.clearTimeout(settleTimer);
       if (raf) cancelAnimationFrame(raf);
       ro?.disconnect();
       window.removeEventListener("resize", onResize);
     };
-  }, [activeIndex, reducedMotion, collapsed]);
+  }, [reducedMotion, collapsed]);
 
   return hideOnRoute ? null : (
-    <div
-      className={`fixed bottom-4 z-40 pointer-events-none max-w-[calc(100vw-24px)] ${
-        collapsed ? "right-4" : "left-1/2 -translate-x-1/2"
-      }`}
-    >
-      <AnimatePresence mode="wait">
+    <div className="fixed bottom-4 right-4 z-40 pointer-events-none max-w-[calc(100vw-32px)] grid items-end justify-items-end">
+      <AnimatePresence initial={false}>
         {collapsed ? (
           <motion.button
             key="dock-pill-min"
             type="button"
-            initial={{ opacity: 0, y: 12, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.92 }}
+            data-lg-manual="true"
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.88 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={
+              reducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.88, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }
+            }
+            transition={{ type: "spring", stiffness: 360, damping: 28, mass: 0.8 }}
+            style={{ gridArea: "1 / 1", transformOrigin: "bottom right" }}
             onClick={() => setCollapsed(false)}
             aria-label="Expand Liquid Dock"
-            className="pointer-events-auto liquid-glass liquid-glass-capsule px-3.5 py-1.5 rounded-full text-[11px] font-medium text-slate-200 hover:text-white flex items-center gap-1.5 shadow-elevated touch-manipulation"
+            className="pointer-events-auto liquid-glass-btn liquid-btn-glass px-3.5 py-2 rounded-full text-[11px] font-medium text-slate-100 hover:text-white flex items-center gap-1.5 shadow-elevated touch-manipulation"
           >
             <ChevronUp className="w-3.5 h-3.5 text-blue-400" />
             <span>Dock</span>
@@ -297,11 +322,17 @@ export function LiquidFloatingDock() {
           <motion.div
             key="dock-expanded"
             ref={dockRef}
-            initial={{ opacity: 0, y: 18, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 14, scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 320, damping: 26 }}
-            className="pointer-events-auto liquid-glass liquid-glass-capsule lg-chromatic px-2.5 py-1.5 rounded-full flex items-center gap-1 shadow-elevated relative"
+            data-lg-manual="true"
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.86 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={
+              reducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.86, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }
+            }
+            transition={{ type: "spring", stiffness: 330, damping: 28, mass: 0.85 }}
+            style={{ gridArea: "1 / 1", transformOrigin: "bottom right" }}
+            className="pointer-events-auto liquid-glass liquid-glass-capsule lg-chromatic px-2.5 py-1.5 rounded-full flex items-center gap-1 shadow-elevated relative overflow-x-auto no-scrollbar max-w-full"
           >
             <svg
               aria-hidden="true"
@@ -338,10 +369,10 @@ export function LiquidFloatingDock() {
                   href={item.href}
                   prefetch={item.href.startsWith("/dashboard") ? false : undefined}
                   onPointerDown={(e) =>
-                    liquidEngine.emitImpulse({ x: e.clientX, y: e.clientY, strength: 0.85, radius: 130 })
+                    liquidEngine.emitImpulse({ x: e.clientX, y: e.clientY, strength: 0.78, radius: 120 })
                   }
                   aria-label={item.label}
-                  className={`relative z-10 flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium transition-colors touch-manipulation active:scale-[0.96] ${
+                  className={`relative z-10 shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium transition-[color,background-color,transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] touch-manipulation hover:bg-white/[0.06] active:scale-[0.95] ${
                     isActive ? "text-white font-semibold" : "text-slate-300 hover:text-white"
                   }`}
                 >
@@ -351,13 +382,13 @@ export function LiquidFloatingDock() {
               );
             })}
 
-            <div className="w-px h-4 bg-white/[0.12] mx-0.5 relative z-10" />
+            <div className="w-px h-4 bg-white/[0.12] mx-0.5 relative z-10 shrink-0" />
 
             <button
               type="button"
               onClick={() => setCollapsed(true)}
               aria-label="Minimize Liquid Dock"
-              className="relative z-10 p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-white/[0.08] transition-colors touch-manipulation"
+              className="relative z-10 shrink-0 p-1.5 rounded-full text-slate-300 hover:text-white hover:bg-white/[0.09] transition-[color,background-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.92] touch-manipulation"
             >
               <ChevronDown className="w-3.5 h-3.5" />
             </button>

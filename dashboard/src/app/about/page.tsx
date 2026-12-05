@@ -350,6 +350,8 @@ export default function AboutPage() {
                     key={bot.id}
                     variant="surface"
                     physics
+                    draggable
+                    maxShift={84}
                     physicsGroup="about-ecosystem"
                     magnetic={0.18}
                     onClick={() => {
@@ -365,7 +367,7 @@ export default function AboutPage() {
                         document.getElementById("bots")?.scrollIntoView({ behavior: "smooth" });
                       }
                     }}
-                    className={`p-4 rounded-2xl cursor-pointer select-none text-left transition-colors ${
+                    className={`p-4 rounded-2xl cursor-grab active:cursor-grabbing select-none text-left transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       active ? "ring-1 ring-white/25" : ""
                     }`}
                   >
@@ -576,7 +578,7 @@ export default function AboutPage() {
                             href={bot.primaryAction.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex-1 sm:flex-initial h-9 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition-colors inline-flex items-center justify-center gap-1.5 active:scale-[0.98] touch-manipulation"
+                            className="motion-btn-smooth flex-1 sm:flex-initial h-9 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 touch-manipulation"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                             <span>{bot.primaryAction.label}</span>
@@ -584,7 +586,7 @@ export default function AboutPage() {
                         ) : (
                           <Link
                             href={bot.primaryAction.href}
-                            className="flex-1 sm:flex-initial h-9 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition-colors inline-flex items-center justify-center gap-1.5 active:scale-[0.98] touch-manipulation"
+                            className="motion-btn-smooth flex-1 sm:flex-initial h-9 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 touch-manipulation"
                           >
                             <Shield className="w-3.5 h-3.5" />
                             <span>{bot.primaryAction.label}</span>
@@ -594,7 +596,7 @@ export default function AboutPage() {
                         {bot.secondaryAction && (
                           <Link
                             href={bot.secondaryAction.href}
-                            className="flex-1 sm:flex-initial h-9 px-3.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-200 hover:text-white text-xs font-medium transition-colors inline-flex items-center justify-center gap-1.5 touch-manipulation"
+                            className="motion-btn-smooth flex-1 sm:flex-initial h-9 px-3.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-200 hover:text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 touch-manipulation"
                           >
                             {bot.id === "radio" ? (
                               <Radio className="w-3.5 h-3.5 text-slate-400" />
@@ -608,7 +610,7 @@ export default function AboutPage() {
                         {bot.tertiaryAction && (
                           <Link
                             href={bot.tertiaryAction.href}
-                            className="h-9 px-3 rounded-lg bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.06] text-slate-300 hover:text-white text-xs font-medium transition-colors inline-flex items-center justify-center gap-1.5 touch-manipulation"
+                            className="motion-btn-smooth h-9 px-3 rounded-lg bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.06] text-slate-300 hover:text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 touch-manipulation"
                           >
                             <span>{bot.tertiaryAction.label}</span>
                             <ArrowRight className="w-3 h-3 text-slate-400" />

@@ -64,6 +64,8 @@ export function LiquidPhysicsStage() {
               key={card.id}
               variant="surface"
               physics
+              draggable
+              maxShift={96}
               physicsGroup="hero-services"
               magnetic={0.18}
               onClick={() => router.push(card.href)}
@@ -76,7 +78,7 @@ export function LiquidPhysicsStage() {
                 }
               }}
               aria-label={`Open ${card.label} console`}
-              className="group p-4 sm:p-5 rounded-2xl cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              className="group p-4 sm:p-5 rounded-2xl cursor-grab active:cursor-grabbing select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
             >
               <div className="relative z-10 flex items-start justify-between gap-2 mb-3">
                 <div
@@ -84,7 +86,7 @@ export function LiquidPhysicsStage() {
                 >
                   <Icon className={`w-4 h-4 ${card.iconTint}`} />
                 </div>
-                <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-white group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
+                <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-white group-hover:translate-x-0.5 transition-[color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0 mt-0.5" />
               </div>
               <div className="relative z-10 font-semibold text-sm text-white tracking-tight">
                 {card.label}
