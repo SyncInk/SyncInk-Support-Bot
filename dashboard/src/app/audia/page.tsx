@@ -529,13 +529,15 @@ export default function AudiaSpecPage() {
               </span>
               <span className="text-[#A1A4B8]/40 hidden sm:inline">•</span>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.03] border border-white/[0.07] text-[#A1A4B8]">
-                <Image
-                  src="/syncink-main-logo.png"
-                  alt="SyncInk"
-                  width={13}
-                  height={13}
-                  className="object-contain"
-                />
+                <div className="relative h-4 w-4 rounded-full overflow-hidden bg-black border border-purple-400/30 shrink-0">
+                  <Image
+                    src="/syncink-main-logo.png"
+                    alt="SyncInk"
+                    fill
+                    sizes="16px"
+                    className="object-cover scale-[1.52]"
+                  />
+                </div>
                 <span className="font-semibold text-[#F8F8FC] text-[11px]">SyncInk Technologies</span>
               </div>
             </motion.div>

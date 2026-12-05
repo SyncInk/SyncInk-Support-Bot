@@ -73,39 +73,57 @@ vec2 rippleOffset(vec2 frag, out float rippleCrest) {
   return off;
 }
 
-vec3 sampleLiquidBackdrop(vec2 p, float t, float scrollPhase) {
-  // Smooth double-octave domain warp so fluids glide seamlessly underneath every transparent glass card
+vec3 sampleLiquidBackdrop(vec2 frag, vec2 p, float t, float scrollPhase, vec2 rippleOff) {
+  // Smooth domain-warped fluid field driving both organic grid refraction & SyncInk logo-gradient currents
   vec2 q = vec2(
-    sin(p.y * 1.45 + t * 0.34 + scrollPhase * 0.55) + 0.52 * cos(p.x * 1.9 - t * 0.27),
-    cos(p.x * 1.35 - t * 0.31 - scrollPhase * 0.42) + 0.52 * sin(p.y * 1.7 + t * 0.29)
+    sin(p.y * 1.45 + t * 0.36 + scrollPhase * 0.55) + 0.50 * cos(p.x * 1.85 - t * 0.28),
+    cos(p.x * 1.35 - t * 0.32 - scrollPhase * 0.42) + 0.50 * sin(p.y * 1.65 + t * 0.30)
   );
 
-  vec2 w = p + q * 0.32;
-  float driftA = sin(w.x * 2.35 + w.y * 1.45 + t * 0.52 + scrollPhase);
-  float driftB = cos(w.y * 2.15 - w.x * 1.65 - t * 0.41 + scrollPhase * 0.7);
-  float silk = 0.5 + 0.5 * sin(driftA * 1.35 + driftB * 1.15);
+  vec2 w = p + q * 0.30;
+  float driftA = sin(w.x * 2.25 + w.y * 1.40 + t * 0.50 + scrollPhase);
+  float driftB = cos(w.y * 2.05 - w.x * 1.55 - t * 0.40 + scrollPhase * 0.7);
+  float silk = 0.5 + 0.5 * sin(driftA * 1.30 + driftB * 1.15);
 
-  // Specular caustic ribbon curving cleanly along the fluid wave crest
-  float ridge = smoothstep(0.68, 0.96, 1.0 - abs(sin(w.x * 1.85 - w.y * 1.25 + t * 0.46)));
-  float secondaryFlow = 0.5 + 0.5 * cos((w.x + w.y) * 1.75 - t * 0.38);
+  float ridge = smoothstep(0.70, 0.97, 1.0 - abs(sin(w.x * 1.80 - w.y * 1.20 + t * 0.44)));
+  float secondaryFlow = 0.5 + 0.5 * cos((w.x + w.y) * 1.65 - t * 0.36);
 
-  // Restraint palette: deep midnight obsidian -> optical navy current -> sapphire caustic silk
-  vec3 obsidian = vec3(0.015, 0.020, 0.044);
-  vec3 indigoCurrent = vec3(0.036, 0.068, 0.165);
-  vec3 sapphireSilk = vec3(0.068, 0.135, 0.310);
-  vec3 cyanCaustic = vec3(0.115, 0.255, 0.460);
+  // SyncInk obsidian canvas (#04050b) infused subtly with logo gradient colors (#5865F2 -> #8B5CF6 -> #C4B5FD)
+  vec3 obsidianBase = vec3(0.0157, 0.0196, 0.0431);
+  vec3 logoIndigo = vec3(0.345, 0.396, 0.949);
+  vec3 logoViolet = vec3(0.545, 0.361, 0.965);
+  vec3 logoLavender = vec3(0.769, 0.710, 0.992);
 
-  vec3 col = mix(obsidian, indigoCurrent, smoothstep(0.18, 0.88, silk));
-  col = mix(col, sapphireSilk, smoothstep(0.44, 0.96, secondaryFlow) * 0.62);
-  col += cyanCaustic * ridge * 0.22;
+  vec3 col = obsidianBase;
+  col += logoIndigo * smoothstep(0.24, 0.92, silk) * 0.085;
+  col += logoViolet * smoothstep(0.42, 0.96, secondaryFlow) * 0.075;
+  col += logoLavender * ridge * 0.048;
 
-  // Gentle overhead zenith depth so hero cards sit in clear studio lighting
-  float zenith = smoothstep(1.15, -0.25, p.y);
-  col += vec3(0.038, 0.062, 0.145) * zenith * 0.58;
+  // Overhead subtle violet-indigo zenith ambient veil keeping hero crisp & deep obsidian
+  float zenith = smoothstep(1.05, -0.35, p.y);
+  col += mix(logoIndigo, logoViolet, clamp(p.x * 0.5 + 0.5, 0.0, 1.0)) * zenith * 0.042;
 
-  // Ultra-soft vignette toward bottom-corners to ground the viewport
-  float vig = smoothstep(1.38, 0.25, length(p * vec2(0.75, 0.85)));
-  col *= (0.72 + 0.28 * vig);
+  // Clean 48px optical architectural drafting grid gently warped by the fluid currents & tap ripples
+  float stepPx = 48.0 * uDpr;
+  vec2 liquidWarp = q * (4.2 * uDpr);
+  vec2 gCoord = frag + rippleOff + liquidWarp + vec2(0.0, scrollPhase * 120.0 * uDpr);
+  vec2 cell = abs(fract(gCoord / stepPx - 0.5) - 0.5) * stepPx;
+  float lineMask = 1.0 - smoothstep(0.0, max(1.15, 1.05 * uDpr), min(cell.x, cell.y));
+
+  // Micro cross-ticks at alternate intersections matching StarKnightt / SyncInk optical stage
+  vec2 majorCoord = gCoord + stepPx * 0.5;
+  vec2 mCell = abs(fract(majorCoord / (stepPx * 2.0) - 0.5) - 0.5) * (stepPx * 2.0);
+  float crossMask =
+    (1.0 - smoothstep(0.0, max(1.1, 1.0 * uDpr), mCell.x)) * step(mCell.y, 4.0 * uDpr) +
+    (1.0 - smoothstep(0.0, max(1.1, 1.0 * uDpr), mCell.y)) * step(mCell.x, 4.0 * uDpr);
+  crossMask = min(1.0, crossMask);
+
+  vec3 gridTint = mix(vec3(0.58, 0.64, 0.76), logoLavender, ridge * 0.45);
+  col = mix(col, col + gridTint * 0.055, lineMask * 0.85);
+  col = mix(col, col + logoLavender * 0.075, crossMask * 0.75);
+
+  float vig = smoothstep(1.45, 0.25, length(p * vec2(0.75, 0.85)));
+  col *= (0.76 + 0.24 * vig);
 
   return col;
 }
@@ -118,15 +136,15 @@ void main() {
   float minDim = max(min(uRes.x, uRes.y), 1.0);
   vec2 p = ((frag + roff) - uRes * 0.5) / minDim;
 
-  vec3 col = sampleLiquidBackdrop(p, uTime, uScroll);
+  vec3 col = sampleLiquidBackdrop(frag, p, uTime, uScroll, roff);
 
-  // Chromatic micro-shimmer along expanding click/tap wave crests
+  // Subtle violet-indigo chromatic dispersion shimmer along expanding tap wave rings
   if (rippleCrest > 0.01) {
-    vec2 shift = normalize(roff + vec2(0.0001)) * (0.006 * rippleCrest);
-    float r = sampleLiquidBackdrop(p + shift, uTime, uScroll).r;
-    float b = sampleLiquidBackdrop(p - shift, uTime, uScroll).b;
+    vec2 shift = normalize(roff + vec2(0.0001)) * (4.0 * uDpr * rippleCrest);
+    float r = sampleLiquidBackdrop(frag + shift, p + shift / minDim, uTime, uScroll, roff).r;
+    float b = sampleLiquidBackdrop(frag - shift, p - shift / minDim, uTime, uScroll, roff).b;
     col = mix(col, vec3(r, col.g, b), min(0.65, rippleCrest));
-    col += vec3(0.24, 0.42, 0.72) * rippleCrest * 0.16;
+    col += vec3(0.45, 0.34, 0.92) * rippleCrest * 0.14;
   }
 
   outColor = vec4(col, 1.0);
@@ -176,11 +194,18 @@ const FRAGMENT_SHADER_GL1 = `
     );
     vec2 w = p + q * 0.32;
     float silk = 0.5 + 0.5 * sin(sin(w.x * 2.35 + w.y * 1.45 + u_time * 0.52 + u_scroll) * 1.35 + cos(w.y * 2.15 - w.x * 1.65 - u_time * 0.41) * 1.15);
-    float ridge = smoothstep(0.68, 0.96, 1.0 - abs(sin(w.x * 1.85 - w.y * 1.25 + u_time * 0.46)));
+    float ridge = smoothstep(0.70, 0.97, 1.0 - abs(sin(w.x * 1.80 - w.y * 1.20 + u_time * 0.44)));
 
-    vec3 col = mix(vec3(0.015, 0.020, 0.044), vec3(0.042, 0.078, 0.188), silk);
-    col += vec3(0.105, 0.225, 0.420) * ridge * 0.20;
-    col += vec3(0.22, 0.38, 0.68) * crest * 0.14;
+    vec3 col = vec3(0.0157, 0.0196, 0.0431);
+    col += vec3(0.345, 0.396, 0.949) * silk * 0.08;
+    col += vec3(0.545, 0.361, 0.965) * ridge * 0.06;
+
+    float stepPx = 48.0 * u_dpr;
+    vec2 gCoord = frag + off + q * (4.0 * u_dpr) + vec2(0.0, u_scroll * 120.0 * u_dpr);
+    vec2 cell = abs(fract(gCoord / stepPx - 0.5) - 0.5) * stepPx;
+    float lineMask = 1.0 - smoothstep(0.0, max(1.15, 1.05 * u_dpr), min(cell.x, cell.y));
+    col += vec3(0.58, 0.64, 0.76) * 0.05 * lineMask;
+    col += vec3(0.45, 0.34, 0.92) * crest * 0.14;
     gl_FragColor = vec4(col, 1.0);
   }
 `;

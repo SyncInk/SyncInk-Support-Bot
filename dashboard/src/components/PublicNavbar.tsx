@@ -198,13 +198,13 @@ export function PublicNavbar() {
               href="/"
               className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-full p-0.5"
             >
-              <div className="relative flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full liquid-glass liquid-glass-pill group-hover:scale-105 transition-transform">
+              <div className="relative h-8 w-8 sm:h-9 sm:w-9 rounded-full overflow-hidden border border-purple-400/35 bg-black shadow-[0_0_16px_rgba(124,58,237,0.28)] group-hover:scale-105 transition-transform shrink-0">
                 <Image
                   src="/syncink-main-logo.png"
                   alt="SyncInk Logo"
-                  width={22}
-                  height={22}
-                  className="object-contain drop-shadow"
+                  fill
+                  sizes="36px"
+                  className="object-cover scale-[1.52]"
                 />
               </div>
 

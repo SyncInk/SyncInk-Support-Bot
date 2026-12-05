@@ -61,13 +61,13 @@ export function PublicFooter() {
               href="/"
               className="inline-flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-xl"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl liquid-glass liquid-glass-subtle">
+              <div className="relative h-8 w-8 rounded-full overflow-hidden border border-purple-400/35 bg-black shadow-[0_0_14px_rgba(124,58,237,0.25)] shrink-0">
                 <Image
                   src="/syncink-main-logo.png"
                   alt="SyncInk"
-                  width={18}
-                  height={18}
-                  className="object-contain"
+                  fill
+                  sizes="32px"
+                  className="object-cover scale-[1.52]"
                 />
               </div>
               <div className="flex items-center gap-2">

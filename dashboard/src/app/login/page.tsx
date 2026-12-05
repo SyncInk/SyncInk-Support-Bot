@@ -83,13 +83,13 @@ function LoginForm() {
       <LiquidGlass variant="surface" accent="blue" physics className="rounded-2xl p-6 sm:p-8">
         {/* Top Logo & Branding */}
         <div className="flex flex-col items-center text-center relative z-10">
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl liquid-glass liquid-glass-capsule">
+          <div className="relative mb-4 h-12 w-12 rounded-2xl overflow-hidden border border-purple-400/35 bg-black shadow-[0_0_20px_rgba(124,58,237,0.3)] shrink-0">
             <Image
               src="/syncink-main-logo.png"
               alt="SyncInk"
-              width={28}
-              height={28}
-              className="object-contain"
+              fill
+              sizes="48px"
+              className="object-cover scale-[1.52]"
             />
           </div>
 

@@ -350,7 +350,7 @@ export default function AboutPage() {
                 tagline="Drag lenses together to merge · Click a droplet to filter below"
                 backgroundColor="#04050b"
                 textColor="#f8fafc"
-                accentColors={[]}
+                accentColors={["#5865f2", "#7c3aed", "#a78bfa"]}
                 frost={0.03}
                 magnification={1.15}
                 refraction={0.58}

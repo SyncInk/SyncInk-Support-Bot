@@ -80,13 +80,13 @@ export function TicketMarketingFrame({
               prefetch={false}
               className="flex items-center gap-3 group focus:outline-none relative z-10"
             >
-              <div className="relative flex h-9 w-9 items-center justify-center rounded-full liquid-glass liquid-glass-pill group-hover:scale-105 transition-transform">
+              <div className="relative h-9 w-9 rounded-full overflow-hidden border border-purple-400/35 bg-black shadow-[0_0_16px_rgba(124,58,237,0.28)] group-hover:scale-105 transition-transform shrink-0">
                 <Image
                   src="/syncink-main-logo.png"
                   alt="SyncInk"
-                  width={20}
-                  height={20}
-                  className="object-contain"
+                  fill
+                  sizes="36px"
+                  className="object-cover scale-[1.52]"
                 />
               </div>
               <div className="flex flex-col">
