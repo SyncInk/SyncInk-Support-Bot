@@ -132,85 +132,39 @@ class LiquidPhysicsEngine {
     this.scroll.y = window.scrollY || 0;
     this.scroll.lastY = this.scroll.y;
 
-    const handlePointerMove = (e: PointerEvent) => {
-      const now = performance.now();
-      const dt = Math.max(8, now - (this.pointer.lastMoveAt || now));
-      const nx = e.clientX;
-      const ny = e.clientY;
-      if (this.pointer.active) {
-        const rawVx = ((nx - this.pointer.x) / dt) * 1000;
-        const rawVy = ((ny - this.pointer.y) / dt) * 1000;
-        this.pointer.vx = Math.max(-2400, Math.min(2400, this.pointer.vx * 0.45 + rawVx * 0.55));
-        this.pointer.vy = Math.max(-2400, Math.min(2400, this.pointer.vy * 0.45 + rawVy * 0.55));
-      } else {
-        this.pointer.smoothX = nx;
-        this.pointer.smoothY = ny;
-      }
-      this.pointer.x = nx;
-      this.pointer.y = ny;
-      this.pointer.active = true;
-      this.pointer.isTouch = e.pointerType === "touch";
-      this.pointer.lastMoveAt = now;
-
-      // Update CSS root pointer vars cleanly for global ambient highlights
-      document.documentElement.style.setProperty("--lg-cursor-x", `${nx}px`);
-      document.documentElement.style.setProperty("--lg-cursor-y", `${ny}px`);
-
-      this.wake(650);
-    };
-
     const handlePointerDown = (e: PointerEvent) => {
       this.pointer.down = true;
       this.pointer.x = e.clientX;
       this.pointer.y = e.clientY;
       this.pointer.smoothX = e.clientX;
       this.pointer.smoothY = e.clientY;
-      this.pointer.active = true;
+      this.pointer.active = false;
       this.pointer.isTouch = e.pointerType === "touch";
 
       this.emitImpulse({
         x: e.clientX,
         y: e.clientY,
-        vx: this.pointer.vx * 0.2,
-        vy: this.pointer.vy * 0.2,
-        strength: 1.0,
+        vx: 0,
+        vy: 0,
+        strength: 0.9,
         radius: 170,
       });
-      this.wake(900);
+      this.wake(850);
     };
 
     const handlePointerUp = () => {
       this.pointer.down = false;
-      this.wake(750);
-    };
-
-    const handlePointerLeave = () => {
       this.pointer.active = false;
-      this.pointer.down = false;
       this.wake(600);
     };
 
-    const handleScroll = () => {
-      const y = window.scrollY || 0;
-      const dy = y - this.scroll.lastY;
-      this.scroll.lastY = y;
-      this.scroll.y = y;
-      this.scroll.vy = Math.max(-1800, Math.min(1800, dy * 18));
-      this.lastBoundsSync = 0; // force rect refresh on scroll
-      this.wake(500);
-    };
-
-    window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("pointerdown", handlePointerDown, { passive: true });
     window.addEventListener("pointerup", handlePointerUp, { passive: true });
     window.addEventListener("pointercancel", handlePointerUp, { passive: true });
-    document.addEventListener("mouseleave", handlePointerLeave, { passive: true });
-    window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener(
       "resize",
       () => {
         this.lastBoundsSync = 0;
-        this.wake(400);
       },
       { passive: true }
     );
@@ -386,22 +340,8 @@ class LiquidPhysicsEngine {
     });
   }
 
-  private syncBoundingBoxes(now: number) {
-    // Re-read rects periodically (every ~90ms while active, or after scroll/resize)
-    if (now - this.lastBoundsSync < 90) return;
-    this.lastBoundsSync = now;
-    this.bodies.forEach((body) => {
-      const el = body.config.element;
-      if (!el.isConnected) return;
-      const rect = el.getBoundingClientRect();
-      // Recover untransformed rest dimensions and center coordinates
-      const curSx = body.sx || 1;
-      const curSy = body.sy || 1;
-      body.width = rect.width / curSx;
-      body.height = rect.height / curSy;
-      body.cx = rect.left + rect.width * 0.5 - body.dx;
-      body.cy = rect.top + rect.height * 0.5 - body.dy;
-    });
+  private syncBoundingBoxes(_now: number) {
+    // Bounds are only captured on registration or resize — avoid per-frame DOM reflow while scrolling or idling.
   }
 
   private step = (now: number) => {
@@ -412,17 +352,9 @@ class LiquidPhysicsEngine {
     // Expire impulses older than 1.4s
     this.impulses = this.impulses.filter((imp) => now - imp.bornAt < 1400);
 
-    // Smooth pointer inertia
-    if (this.pointer.active) {
-      const lerp = 1 - Math.exp(-22 * dt);
-      this.pointer.smoothX += (this.pointer.x - this.pointer.smoothX) * lerp;
-      this.pointer.smoothY += (this.pointer.y - this.pointer.smoothY) * lerp;
-    }
-    this.pointer.vx *= Math.exp(-9 * dt);
-    this.pointer.vy *= Math.exp(-9 * dt);
-    this.scroll.vy *= Math.exp(-8 * dt);
-
-    this.syncBoundingBoxes(now);
+    this.pointer.vx = 0;
+    this.pointer.vy = 0;
+    this.scroll.vy = 0;
 
     const activeBodies = Array.from(this.bodies.values()).filter(
       (b) => b.width > 0 && b.height > 0 && b.config.element.isConnected
@@ -542,70 +474,27 @@ class LiquidPhysicsEngine {
       }
     }
 
-    // 2. Single-body integration (Magnetic field, scroll inertia, spring return, anisotropic elastic deformation)
+    // 2. Single-body integration (Fixed studio light, spring press/drag return, anisotropic deformation)
     let totalEnergy = 0;
 
     for (const body of activeBodies) {
       const cfg = body.config;
-      const inView = body.cy + body.height > -160 && body.cy - body.height < window.innerHeight + 160;
-      if (!inView && Math.abs(body.dx) < 0.05 && Math.abs(body.dy) < 0.05) {
-        continue;
-      }
-
       const mass = cfg.mass ?? 1;
       const k = cfg.stiffness ?? DEFAULT_STIFFNESS;
       const c = cfg.damping ?? DEFAULT_DAMPING;
       const maxShift = cfg.maxShift ?? DEFAULT_MAX_SHIFT;
 
-      // Magnetic attraction toward cursor / finger
-      let targetGlow = body.hovered || body.dragging ? 0.92 : 0;
-      if (this.pointer.active && cfg.magnetic !== false) {
-        const px = this.pointer.smoothX;
-        const py = this.pointer.smoothY;
-        const curX = body.cx + body.dx;
-        const curY = body.cy + body.dy;
-        const dxp = px - curX;
-        const dyp = py - curY;
-        const dist = Math.hypot(dxp, dyp);
-        const range = cfg.magneticRange ?? Math.max(body.width, body.height) * 0.7 + 90;
-
-        // Compute normalized local highlight coordinates inside element box
-        const lx = (px - (curX - body.width * 0.5)) / Math.max(1, body.width);
-        const ly = (py - (curY - body.height * 0.5)) / Math.max(1, body.height);
-        body.localX += (Math.max(-0.4, Math.min(1.4, lx)) - body.localX) * Math.min(1, 16 * dt);
-        body.localY += (Math.max(-0.4, Math.min(1.4, ly)) - body.localY) * Math.min(1, 16 * dt);
-
-        // Rotate Fresnel specular edge angle smoothly toward active cursor/touch light source
-        const angleRad = Math.atan2(dyp, dxp);
-        const targetAngle = (angleRad * 180) / Math.PI + 90;
-        let angleDiff = ((targetAngle - body.lightAngle + 540) % 360) - 180;
-        body.lightAngle += angleDiff * Math.min(1, 12 * dt);
-
-        if (dist < range) {
-          const proximity = 1 - dist / range;
-          const easeProx = proximity * proximity;
-          targetGlow = Math.max(targetGlow, easeProx * 0.85);
-
-          if (!body.dragging && (cfg.magneticStrength ?? 0.16) > 0) {
-            const strength = (cfg.magneticStrength ?? 0.16) * (body.hovered ? 1.25 : 0.72);
-            const pullFx = Math.max(-maxShift, Math.min(maxShift, dxp * strength)) - body.dx;
-            const pullFy = Math.max(-maxShift, Math.min(maxShift, dyp * strength)) - body.dy;
-            body.vx += (pullFx * k * 0.38) * dt;
-            body.vy += (pullFy * k * 0.38) * dt;
-          }
-        }
-      } else {
-        body.localX += (0.5 - body.localX) * Math.min(1, 6 * dt);
-        body.localY += (0.18 - body.localY) * Math.min(1, 6 * dt);
-      }
-
+      // Steady overhead studio rim light (zero cursor spotlight tracking)
+      body.localX = 0.28;
+      body.localY = 0.1;
+      body.lightAngle = 132;
+      const targetGlow = body.hovered || body.dragging ? 0.45 : 0;
       body.glow += (targetGlow - body.glow) * Math.min(1, 10 * dt);
 
       // Hookean spring return + viscous damping (when not actively dragged)
       if (!body.dragging && cfg.elastic !== false) {
-        const scrollLagY = Math.max(-180, Math.min(180, this.scroll.vy * 0.045));
         const springFx = -k * body.dx - c * body.vx;
-        const springFy = -k * body.dy - c * body.vy + scrollLagY;
+        const springFy = -k * body.dy - c * body.vy;
 
         body.vx += (springFx / mass) * dt;
         body.vy += (springFy / mass) * dt;
@@ -693,14 +582,10 @@ class LiquidPhysicsEngine {
       });
     }
 
-    const pointerSpeed = Math.hypot(this.pointer.vx, this.pointer.vy);
     const keepAwake =
       now < this.wakeUntil ||
       this.impulses.length > 0 ||
-      this.pointer.down ||
-      pointerSpeed > 4 ||
-      Math.abs(this.scroll.vy) > 4 ||
-      totalEnergy > 0.35;
+      totalEnergy > 0.45;
 
     if (keepAwake) {
       this.rafId = requestAnimationFrame(this.step);

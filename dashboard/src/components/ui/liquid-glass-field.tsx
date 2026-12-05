@@ -203,14 +203,6 @@ void evalField(
     wSum += w;
   }
 
-  // Subtle cursor meniscus pull when pointer hovers close to any glass edge
-  if (uProbe.z > 0.02) {
-    float probeR = (10.0 + uProbe.w * 8.0) * uDpr;
-    float dp = length(frag - uProbe.xy) - probeR;
-    float bridged = sminCubic(field, dp + 10.0 * uDpr, 16.0 * uDpr);
-    field = mix(field, min(field, bridged), uProbe.z * 0.42);
-  }
-
   if (wSum > 0.0) {
     effCenter = weightedC / wSum;
     effRadius = weightedR / wSum;
@@ -284,9 +276,8 @@ void main() {
     glass = mix(vec3(lum), glass, 1.16);
     glass = mix(glass, glass * (0.85 + blendTint * 0.30), 0.22);
 
-    // Dynamic lighting tracks active pointer/touch across merged droplets
-    vec2 pNorm = uProbe.z > 0.01 ? (uProbe.xy / max(uRes, vec2(1.0))) - 0.5 : vec2(0.0);
-    vec3 L = normalize(vec3(-0.32 + pNorm.x * 0.75, 0.56 + pNorm.y * 0.55, 0.76));
+    // Steady studio top-left key light without pointer hotspot chasing
+    vec3 L = normalize(vec3(-0.34, 0.58, 0.76));
     vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
     float ndh = max(dot(N, H), 0.0);
     float spec = pow(ndh, 90.0) * 0.85 + pow(ndh, 18.0) * 0.16;
@@ -654,6 +645,7 @@ export function LiquidGlassField({
     };
 
     const onMove = (e: PointerEvent) => {
+      if (dragIdx < 0) return;
       const [gx, gy] = toGl(e);
       const dx = gx - probeX;
       const dy = gy - probeY;
@@ -661,16 +653,14 @@ export function LiquidGlassField({
       probeY = gy;
       probeActive = true;
 
-      if (dragIdx >= 0) {
-        dragDist += Math.hypot(dx, dy);
-        const node = simNodes[dragIdx];
-        const nextX = Math.max(node.r * 0.6, Math.min(canvas.width - node.r * 0.6, gx - dragOffX));
-        const nextY = Math.max(node.r * 0.6, Math.min(canvas.height - node.r * 0.6, gy - dragOffY));
-        node.vx = (nextX - node.x) * 24;
-        node.vy = (nextY - node.y) * 24;
-        node.x = nextX;
-        node.y = nextY;
-      }
+      dragDist += Math.hypot(dx, dy);
+      const node = simNodes[dragIdx];
+      const nextX = Math.max(node.r * 0.6, Math.min(canvas.width - node.r * 0.6, gx - dragOffX));
+      const nextY = Math.max(node.r * 0.6, Math.min(canvas.height - node.r * 0.6, gy - dragOffY));
+      node.vx = (nextX - node.x) * 24;
+      node.vy = (nextY - node.y) * 24;
+      node.x = nextX;
+      node.y = nextY;
       wake(1400);
     };
 
@@ -824,7 +814,7 @@ export function LiquidGlassField({
       gl.uniform1f(uMergeK, mergeRadius * dpr);
       gl.uniform4fv(uNodes, nodeData);
       gl.uniform4fv(uMotions, motionData);
-      gl.uniform4f(uProbe, probeX, probeY, probeSmooth, probePressing ? 1 : 0);
+      gl.uniform4f(uProbe, 0, 0, 0, 0);
       gl.uniform1i(uRippleCount, ripples.length);
       gl.uniform4fv(uRipples, rippleData);
 
@@ -832,7 +822,6 @@ export function LiquidGlassField({
 
       const keepAlive =
         dragIdx >= 0 ||
-        probeSmooth > 0.02 ||
         ripples.length > 0 ||
         maxMotion > 0.35 ||
         ms < wakeUntil;

@@ -1,8 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown, Search, HelpCircle, MessageSquare, Shield, CheckCircle2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronDown, Search, HelpCircle, MessageSquare } from "lucide-react";
 import { TicketMarketingFrame } from "@/components/TicketMarketingFrame";
+import { LiquidGlass, LiquidCluster } from "@/components/liquid/LiquidSurface";
+import { spring } from "@/lib/motion-tokens";
 
 const SUPPORT_URL = "https://discord.gg/PmxfJwmQuB";
 
@@ -97,7 +100,7 @@ export default function DedicatedFaqsPage() {
           placeholder="Search questions by topic (e.g. transcripts, permissions, setup, categories)..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full bg-[#121622] border border-white/10 rounded-xl pl-10 pr-10 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500/60 focus:ring-1 focus:ring-purple-500/60 transition-all"
+          className="liquid-glass-input w-full rounded-xl pl-10 pr-10 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-none"
         />
         {search && (
           <button
@@ -111,33 +114,27 @@ export default function DedicatedFaqsPage() {
       </div>
 
       {/* Category Filters and Controls */}
-      <div className="flex flex-col sm:flex-row justify-between items-center gap-3 mb-6">
-        <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 w-full sm:w-auto overflow-x-auto no-scrollbar pb-1 sm:pb-0">
-          {[
+      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 mb-6">
+        <LiquidCluster
+          persistKey="ticket-faq-topics"
+          scrollable
+          activeId={categoryFilter}
+          onSelect={(id) => {
+            setCategoryFilter(id);
+            setOpenIndices([0]);
+          }}
+          pillTint="rgba(147, 51, 234, 0.44)"
+          className="p-1 rounded-2xl liquid-glass liquid-glass-capsule"
+          roundedClass="rounded-xl"
+          items={[
             { id: "all", label: `All Topics (${FAQS.length})` },
             { id: "setup", label: "Setup & Config" },
             { id: "permissions", label: "Permissions" },
             { id: "transcripts", label: "Transcripts" },
             { id: "customization", label: "Customization" },
-            { id: "dashboard", label: "Dashboard Access" }
-          ].map((tab) => {
-            const isActive = categoryFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border touch-manipulation ${
-                  isActive
-                    ? "bg-purple-600/15 text-white border-purple-500/30"
-                    : "text-slate-300 hover:text-white hover:bg-white/[0.05] border-transparent"
-                }`}
-                onClick={() => setCategoryFilter(tab.id)}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+            { id: "dashboard", label: "Dashboard Access" },
+          ]}
+        />
 
         <div className="flex items-center gap-2 text-xs text-slate-400 self-end sm:self-auto">
           <button type="button" onClick={expandAll} className="hover:text-purple-400 transition-colors">
@@ -150,49 +147,72 @@ export default function DedicatedFaqsPage() {
         </div>
       </div>
 
-      {/* FAQ Accordion List */}
-      <div className="space-y-3">
-        {filteredFaqs.length === 0 ? (
-          <div className="rounded-2xl border border-white/[0.08] bg-[#0e121d] p-10 text-center">
-            <HelpCircle className="h-8 w-8 text-slate-500 mx-auto mb-3" />
-            <h3 className="text-base font-bold text-white mb-1.5">No questions match your search</h3>
-            <p className="text-xs text-slate-400 max-w-sm mx-auto">
-              Try searching with different keywords or ask our team in the official support server.
-            </p>
-          </div>
-        ) : (
-          filteredFaqs.map((faq, index) => {
-            const isOpen = openIndices.includes(index);
-            return (
-              <div
-                key={faq.question}
-                className="group rounded-2xl border border-white/[0.08] bg-[#0e121d] hover:border-purple-500/30 transition-all overflow-hidden"
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleIndex(index)}
-                  className="w-full px-5 py-4 text-left flex justify-between items-center gap-4 text-white text-sm font-bold group-hover:text-purple-300 transition-colors"
+      {/* FAQ Accordion List with Immediate Smooth Category Transition */}
+      <motion.div
+        key={`${categoryFilter}-${search.trim().toLowerCase()}`}
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+        className="space-y-3"
+      >
+          {filteredFaqs.length === 0 ? (
+            <LiquidGlass variant="surface" className="rounded-2xl p-10 text-center">
+              <HelpCircle className="h-8 w-8 text-slate-400 mx-auto mb-3 relative z-10" />
+              <h3 className="text-base font-bold text-white mb-1.5 relative z-10">
+                No questions match your search
+              </h3>
+              <p className="text-xs text-slate-400 max-w-sm mx-auto relative z-10">
+                Try searching with different keywords or ask our team in the official support server.
+              </p>
+            </LiquidGlass>
+          ) : (
+            filteredFaqs.map((faq, index) => {
+              const isOpen = openIndices.includes(index);
+              return (
+                <LiquidGlass
+                  key={faq.question}
+                  variant="surface"
+                  className="group rounded-2xl overflow-hidden"
                 >
-                  <span>{faq.question}</span>
-                  <ChevronDown
-                    className={`h-4 w-4 text-purple-400 shrink-0 transition-transform duration-200 ${
-                      isOpen ? "rotate-180" : "rotate-0"
-                    }`}
-                  />
-                </button>
-                {isOpen && (
-                  <div className="px-5 pb-5 pt-3 border-t border-white/[0.06] text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    <p>{faq.answer}</p>
-                  </div>
-                )}
-              </div>
-            );
-          })
-        )}
-      </div>
+                  <button
+                    type="button"
+                    onClick={() => toggleIndex(index)}
+                    className="w-full px-4 sm:px-5 py-4 text-left flex justify-between items-center gap-4 text-white text-sm font-bold group-hover:text-purple-200 transition-colors touch-manipulation relative z-10"
+                  >
+                    <span>{faq.question}</span>
+                    <ChevronDown
+                      className={`h-4 w-4 text-purple-300 shrink-0 transition-transform duration-300 ${
+                        isOpen ? "rotate-180" : "rotate-0"
+                      }`}
+                    />
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={spring.liquid}
+                        className="overflow-hidden relative z-10"
+                      >
+                        <div className="px-4 sm:px-5 pb-5 pt-3 border-t border-white/[0.08] text-xs sm:text-sm text-slate-300 leading-relaxed">
+                          <p>{faq.answer}</p>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </LiquidGlass>
+              );
+            })
+          )}
+      </motion.div>
 
       {/* Still Have Questions Box */}
-      <div className="p-6 rounded-2xl bg-[#0e121d] border border-white/[0.08] hover:border-purple-500/30 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 mt-8">
+      <LiquidGlass
+        variant="elevated"
+        chromatic
+        className="p-5 sm:p-6 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 mt-8"
+      >
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 text-purple-300 font-bold text-sm sm:text-base">
             <MessageSquare className="w-5 h-5 text-purple-400" />
@@ -206,12 +226,12 @@ export default function DedicatedFaqsPage() {
           href={SUPPORT_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs sm:text-sm font-bold text-white transition-all shrink-0 shadow-lg shadow-purple-950/50 border border-purple-400/40"
+          className="liquid-glass-btn liquid-btn-purple inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white shrink-0 relative z-10 touch-manipulation"
         >
           <span>Ask on Discord Support Server</span>
           <MessageSquare className="w-4 h-4" />
         </a>
-      </div>
+      </LiquidGlass>
     </TicketMarketingFrame>
   );
 }

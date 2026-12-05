@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, AnimatePresence, MotionConfig } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 import {
   Shield,
   Lock,
@@ -370,7 +370,7 @@ export default function AboutPage() {
           </section>
 
           {/* Mobile Sticky Jump Strip */}
-          <div className="lg:hidden sticky top-20 z-30 bg-[#050814]/55 backdrop-blur-md border-b border-white/[0.08] px-4 py-2">
+          <div className="lg:hidden sticky top-20 z-30 liquid-glass liquid-glass-capsule border-x-0 px-4 py-2">
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-6xl mx-auto">
               <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400 shrink-0 pr-1">
                 Sections
@@ -480,10 +480,11 @@ export default function AboutPage() {
 
               {/* Liquid Metaball Filter Tabs */}
               <LiquidCluster
+                persistKey="about-bot-suite"
                 activeId={selectedBot}
                 onSelect={(id) => setSelectedBot(id as BotFilter)}
                 scrollable
-                className="p-1 rounded-full liquid-glass liquid-glass-capsule shrink-0"
+                className="p-1 rounded-full liquid-glass liquid-glass-capsule shrink-0 max-w-full"
                 pillTint="rgba(88, 101, 242, 0.52)"
                 items={[
                   { id: "all", label: "All bots" },
@@ -495,16 +496,16 @@ export default function AboutPage() {
               />
             </div>
 
-            <AnimatePresence mode="popLayout">
-              <div className="space-y-5">
+            <motion.div
+              key={selectedBot}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-5"
+            >
                 {visibleBots.map((bot) => (
-                  <motion.article
+                  <article
                     key={bot.id}
-                    layout
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={spring.liquid}
                     className="liquid-glass liquid-glass-surface lg-chromatic p-5 sm:p-7 rounded-2xl"
                   >
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5 border-b border-white/[0.06]">
@@ -611,10 +612,9 @@ export default function AboutPage() {
                         </div>
                       ))}
                     </div>
-                  </motion.article>
+                  </article>
                 ))}
-              </div>
-            </AnimatePresence>
+            </motion.div>
           </section>
 
           {/* Interactive Architecture Breakdown */}
@@ -639,60 +639,63 @@ export default function AboutPage() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-              {/* Layer Selector (Horizontal Rail on Mobile, Vertical Stack on Desktop) */}
-              <div className="lg:col-span-5 flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible no-scrollbar pb-1 lg:pb-0">
-                {ARCHITECTURE_LAYERS.map((layer) => {
-                  const Icon = layer.icon;
-                  const active = activeLayer === layer.id;
-                  return (
-                    <button
-                      key={layer.id}
-                      type="button"
-                      onClick={() => setActiveLayer(layer.id)}
-                      className={`shrink-0 lg:w-full text-left p-3.5 sm:p-4 rounded-xl border transition-colors flex items-center gap-3 touch-manipulation ${
-                        active
-                          ? "bg-[#0c0f18] border-white/[0.18] text-white"
-                          : "bg-white/[0.02] border-white/[0.06] text-slate-400 hover:text-slate-200 hover:border-white/[0.1]"
-                      }`}
-                    >
-                      <div
-                        className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${
-                          active
-                            ? "bg-blue-600/15 border-blue-500/30 text-blue-400"
-                            : "bg-white/[0.03] border-white/[0.06] text-slate-400"
-                        }`}
-                      >
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs sm:text-sm font-medium text-white whitespace-nowrap lg:whitespace-normal">
-                          {layer.title}
+              {/* Layer Selector (Liquid Droplet Rail: Horizontal on Mobile, Vertical on Desktop) */}
+              <div className="lg:col-span-5 min-w-0">
+                <LiquidCluster
+                  persistKey="about-arch-layers"
+                  verticalOnDesktop
+                  scrollable
+                  activeId={activeLayer}
+                  onSelect={(id) => setActiveLayer(id)}
+                  roundedClass="rounded-xl"
+                  className="p-1.5 rounded-2xl liquid-glass liquid-glass-surface border border-white/[0.08]"
+                  itemClassName="!px-3 sm:!px-3.5 !py-2.5 lg:!py-3.5 !justify-start lg:!justify-between !text-left lg:!w-full"
+                  pillTint="rgba(59, 130, 246, 0.34)"
+                  items={ARCHITECTURE_LAYERS.map((layer) => {
+                    const Icon = layer.icon;
+                    const active = activeLayer === layer.id;
+                    return {
+                      id: layer.id,
+                      label: (
+                        <div className="flex items-center gap-2.5 sm:gap-3 lg:w-full min-w-0">
+                          <div
+                            className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center shrink-0 border transition-colors ${
+                              active
+                                ? "bg-blue-500/20 border-blue-400/40 text-blue-300"
+                                : "bg-white/[0.04] border-white/[0.08] text-slate-400"
+                            }`}
+                          >
+                            <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                          </div>
+                          <div className="min-w-0 lg:flex-1 text-left">
+                            <div className="text-xs sm:text-sm font-medium text-white whitespace-nowrap lg:whitespace-normal">
+                              {layer.title}
+                            </div>
+                            <div className="text-[11px] font-mono text-slate-400 hidden lg:block truncate">
+                              {layer.tag}
+                            </div>
+                          </div>
+                          <ChevronRight
+                            className={`w-4 h-4 ml-auto hidden lg:block transition-transform ${
+                              active ? "text-blue-200 translate-x-0.5" : "text-slate-500"
+                            }`}
+                          />
                         </div>
-                        <div className="text-[11px] font-mono text-slate-500 hidden sm:block">
-                          {layer.tag}
-                        </div>
-                      </div>
-                      <ChevronRight
-                        className={`w-4 h-4 ml-auto hidden lg:block transition-transform ${
-                          active ? "text-slate-200 translate-x-0.5" : "text-slate-600"
-                        }`}
-                      />
-                    </button>
-                  );
-                })}
+                      ),
+                    };
+                  })}
+                />
               </div>
 
-              {/* Detail Panel */}
+              {/* Detail Panel (Direct GPU Transition — zero exit blank flash) */}
               <div className="lg:col-span-7">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={currentLayer.id}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={spring.liquid}
-                    className="liquid-glass liquid-glass-elevated lg-chromatic p-6 sm:p-8 rounded-2xl space-y-5"
-                  >
+                <motion.div
+                  key={currentLayer.id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  className="liquid-glass liquid-glass-elevated lg-chromatic p-5 sm:p-8 rounded-2xl space-y-5"
+                >
                     <div className="flex items-start justify-between gap-3 pb-4 border-b border-white/[0.06]">
                       <div>
                         <div className="font-mono text-[11px] text-blue-400 mb-1">
@@ -721,7 +724,6 @@ export default function AboutPage() {
                       ))}
                     </ul>
                   </motion.div>
-                </AnimatePresence>
               </div>
             </div>
           </section>

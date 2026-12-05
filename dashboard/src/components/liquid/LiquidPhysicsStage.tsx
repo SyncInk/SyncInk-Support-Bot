@@ -155,13 +155,6 @@ const SDF_FRAG_GL2 = `#version 300 es
 
     field = sminCubic(sminCubic(sminCubic(d0, d1, k), d2, k), d3, k);
 
-    if (u_probe.z > 0.02) {
-      float probeR = (8.0 + u_probe.w * 8.0) * u_dpr;
-      float dp = length(p - u_probe.xy) - probeR;
-      float bridged = sminCubic(field, dp + 9.0 * u_dpr, 18.0 * u_dpr);
-      field = mix(field, min(field, bridged), u_probe.z * 0.48);
-    }
-
     float w0 = exp(-max(0.0, d0) / (18.0 * u_dpr)) + 0.001;
     float w1 = exp(-max(0.0, d1) / (18.0 * u_dpr)) + 0.001;
     float w2 = exp(-max(0.0, d2) / (18.0 * u_dpr)) + 0.001;
@@ -229,8 +222,7 @@ const SDF_FRAG_GL2 = `#version 300 es
     vec3 N = normalize(vec3(-dhdx * 0.72, -dhdy * 0.72, 1.0));
     vec3 V = vec3(0.0, 0.0, 1.0);
 
-    vec2 lightShift = u_probe.z > 0.01 ? ((u_probe.xy / u_res) - 0.5) * vec2(0.75, 0.5) : vec2(0.0);
-    vec3 L = normalize(vec3(-0.28 + lightShift.x, -0.58 + lightShift.y, 0.78));
+    vec3 L = normalize(vec3(-0.32, -0.58, 0.78));
     vec3 H = normalize(L + V);
 
     float cosTheta = clamp(dot(N, V), 0.0, 1.0);
@@ -321,15 +313,6 @@ const SDF_FRAG = `
     field = sminCubic(field, d2, k);
     field = sminCubic(field, d3, k);
 
-    // Cursor / touch proximity meniscus attraction (when pointer glides near a glass boundary)
-    if (u_probe.z > 0.02) {
-      float probeR = (8.0 + u_probe.w * 8.0) * u_dpr;
-      float dp = length(p - u_probe.xy) - probeR;
-      // Blend weakly unless pointer is directly touching/pulling the glass boundary
-      float bridged = sminCubic(field, dp + 9.0 * u_dpr, 18.0 * u_dpr);
-      field = mix(field, min(field, bridged), u_probe.z * 0.48);
-    }
-
     // Smooth optical color weighting across touching nodes
     float w0 = exp(-max(0.0, d0) / (18.0 * u_dpr)) + 0.001;
     float w1 = exp(-max(0.0, d1) / (18.0 * u_dpr)) + 0.001;
@@ -409,9 +392,8 @@ const SDF_FRAG = `
     vec3 N = normalize(vec3(-dhdx * 0.72, -dhdy * 0.72, 1.0));
     vec3 V = vec3(0.0, 0.0, 1.0);
 
-    // Dynamic light source tracking overhead studio light + subtle pointer influence
-    vec2 lightShift = u_probe.z > 0.01 ? ((u_probe.xy / u_res) - 0.5) * vec2(0.75, 0.5) : vec2(0.0);
-    vec3 L = normalize(vec3(-0.28 + lightShift.x, -0.58 + lightShift.y, 0.78));
+    // Steady diagonal overhead studio lighting (zero cursor spotlight wobble)
+    vec3 L = normalize(vec3(-0.32, -0.58, 0.78));
     vec3 H = normalize(L + V);
 
     // Schlick Fresnel grazing reflectance
@@ -928,19 +910,13 @@ export function LiquidPhysicsStage() {
         gl.uniform4fv(uCenters, centersArr);
         gl.uniform4fv(uKinematics, kinArr);
         gl.uniform3fv(uTints, tintsArr);
-        gl.uniform4f(
-          uProbe,
-          pointerLocal.current.x * dpr,
-          pointerLocal.current.y * dpr,
-          probeSmooth,
-          pointerLocal.current.press
-        );
+        gl.uniform4f(uProbe, 0, 0, 0, 0);
         gl.uniform4fv(uRipples, ripplesArr);
         gl.drawArrays(gl.TRIANGLES, 0, isWebGL2 ? 3 : 6);
       }
 
       const activeWaves = ripplesRef.current.length > 0;
-      if (now < wakeUntil || totalEnergy > 0.35 || activeWaves || dragMeta.current !== null || probeSmooth > 0.04) {
+      if (now < wakeUntil || totalEnergy > 0.35 || activeWaves || dragMeta.current !== null) {
         raf = requestAnimationFrame(step);
       } else {
         raf = 0;
@@ -950,39 +926,31 @@ export function LiquidPhysicsStage() {
     raf = requestAnimationFrame(step);
 
     const onPointerMove = (e: PointerEvent) => {
+      if (dragMeta.current === null) return;
       const s = stageRef.current;
       if (!s) return;
       const rect = s.getBoundingClientRect();
       pointerLocal.current.x = e.clientX - rect.left;
       pointerLocal.current.y = e.clientY - rect.top;
-      const inside =
-        e.clientX >= rect.left - 36 &&
-        e.clientX <= rect.right + 36 &&
-        e.clientY >= rect.top - 36 &&
-        e.clientY <= rect.bottom + 36;
-      pointerLocal.current.active = inside ? 1 : 0;
+      pointerLocal.current.active = 1;
 
-      if (dragMeta.current !== null) {
-        const d = dragMeta.current;
-        const node = nodesRef.current[d.index];
-        const now = performance.now();
-        const dt = Math.max(8, now - d.lastTime);
-        const nx = d.origX + (e.clientX - d.startX);
-        const ny = d.origY + (e.clientY - d.startY);
+      const d = dragMeta.current;
+      const node = nodesRef.current[d.index];
+      const now = performance.now();
+      const dt = Math.max(8, now - d.lastTime);
+      const nx = d.origX + (e.clientX - d.startX);
+      const ny = d.origY + (e.clientY - d.startY);
 
-        node.vx = ((nx - node.x) / dt) * 1000;
-        node.vy = ((ny - node.y) / dt) * 1000;
-        node.x = Math.max(-210, Math.min(210, nx));
-        node.y = Math.max(-44, Math.min(44, ny));
-        node.dragDist = Math.hypot(e.clientX - d.startX, e.clientY - d.startY);
+      node.vx = ((nx - node.x) / dt) * 1000;
+      node.vy = ((ny - node.y) / dt) * 1000;
+      node.x = Math.max(-210, Math.min(210, nx));
+      node.y = Math.max(-44, Math.min(44, ny));
+      node.dragDist = Math.hypot(e.clientX - d.startX, e.clientY - d.startY);
 
-        d.lastX = e.clientX;
-        d.lastY = e.clientY;
-        d.lastTime = now;
-        wake(950);
-      } else if (inside) {
-        wake(450);
-      }
+      d.lastX = e.clientX;
+      d.lastY = e.clientY;
+      d.lastTime = now;
+      wake(950);
     };
 
     const onPointerUp = () => {

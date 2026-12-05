@@ -224,9 +224,10 @@ export function PublicNavbar() {
           {/* ========================================================= */}
           <nav className="hidden md:flex items-center gap-1 relative z-10">
             <LiquidCluster
+              persistKey="syncink-main-nav"
               activeId={activeNavId}
-              className="p-1 rounded-full bg-white/[0.03] border border-white/[0.08]"
-              pillTint="rgba(88, 101, 242, 0.42)"
+              className="p-1 rounded-full liquid-glass liquid-glass-subtle border border-white/[0.10]"
+              pillTint="rgba(88, 101, 242, 0.46)"
               items={[
                 { id: "bots", label: "Bots", href: "/#bots" },
                 { id: "about", label: "About", href: "/about" },
@@ -241,7 +242,10 @@ export function PublicNavbar() {
                 type="button"
                 onClick={() => setResourcesOpen((prev) => !prev)}
                 className={`liquid-glass-btn px-3 py-1.5 rounded-full text-xs font-medium transition-all focus:outline-none touch-manipulation ${
-                  resourcesOpen
+                  resourcesOpen ||
+                  ["/audia", "/faq", "/rules", "/report", "/privacy", "/terms", "/verify"].some((p) =>
+                    pathname.startsWith(p)
+                  )
                     ? "liquid-btn-glass text-white border-white/25"
                     : "liquid-btn-ghost text-slate-300 hover:text-white border-transparent"
                 }`}
@@ -520,7 +524,7 @@ export function PublicNavbar() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.98 }}
               transition={spring.liquid}
-              className="md:hidden mt-2 rounded-3xl liquid-glass-dropdown lg-chromatic overflow-hidden"
+              className="md:hidden mt-2 rounded-2xl liquid-glass-dropdown lg-chromatic overflow-hidden"
             >
               <div className="p-4 space-y-3">
             {currentUser && (

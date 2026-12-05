@@ -69,10 +69,11 @@ function dockMeniscusBridge(
   return `M ${startX.toFixed(1)} ${top1.toFixed(1)} C ${midX.toFixed(1)} ${topMid.toFixed(1)}, ${midX.toFixed(1)} ${topMid.toFixed(1)}, ${endX.toFixed(1)} ${top2.toFixed(1)} L ${endX.toFixed(1)} ${bot2.toFixed(1)} C ${midX.toFixed(1)} ${botMid.toFixed(1)}, ${midX.toFixed(1)} ${botMid.toFixed(1)}, ${startX.toFixed(1)} ${bot1.toFixed(1)} Z`;
 }
 
+let DOCK_PERSIST_BOX: { x: number; y: number; w: number; h: number } | null = null;
+
 /**
  * Floating Liquid Glass Dock:
- * Parabolic cursor magnification, neighbor fluid displacement, and a 60fps
- * spring-coupled analytical SVG meniscus membrane linking active and hovered items.
+ * Smooth zero-cursor SVG meniscus liquid droplet gliding across active route anchors.
  */
 export function LiquidFloatingDock() {
   const pathname = usePathname() || "/";
@@ -84,9 +85,7 @@ export function LiquidFloatingDock() {
     pathname.startsWith("/dashboard/tickets") ||
     pathname.startsWith("/dashboard/admin") ||
     pathname === "/login";
-  const [collapsed, setCollapsed] = useState(false);
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const hoveredIdRef = useRef<string | null>(null);
+  const [collapsed, setCollapsed] = useState(true);
   const dockRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const fillPathRef = useRef<SVGPathElement>(null);
@@ -100,21 +99,11 @@ export function LiquidFloatingDock() {
   );
 
   useEffect(() => {
-    hoveredIdRef.current = hoveredId;
-    wakeRef.current();
-  }, [hoveredId]);
-
-  useEffect(() => {
     const dock = dockRef.current;
     if (!dock || collapsed) return;
 
-    let pointerX = -9999;
-    let pointerActive = false;
     let raf = 0;
     let lastTs = performance.now();
-
-    const scaleCurrent = new Array(DOCK_ITEMS.length).fill(1);
-    const shiftCurrent = new Array(DOCK_ITEMS.length).fill(0);
 
     const spring = {
       x: 0,
@@ -125,159 +114,126 @@ export function LiquidFloatingDock() {
       vy: 0,
       vw: 0,
       vh: 0,
-      satX: 0,
-      satY: 0,
-      satW: 0,
-      satH: 0,
-      satOp: 0,
+      tailX: 0,
+      tailY: 0,
+      tailW: 0,
+      tailH: 0,
+      trailOp: 0,
       init: false,
     };
 
-    const anchorBox = (idx: number) => {
-      const el = itemRefs.current[idx];
-      if (!el) return null;
-      return {
-        x: el.offsetLeft + shiftCurrent[idx],
-        y: el.offsetTop - (scaleCurrent[idx] - 1) * 18,
-        w: el.offsetWidth,
-        h: el.offsetHeight,
-      };
+    const cachedBoxes: { x: number; y: number; w: number; h: number }[] = [];
+    const measureDock = () => {
+      for (let i = 0; i < DOCK_ITEMS.length; i++) {
+        const el = itemRefs.current[i];
+        if (!el) continue;
+        cachedBoxes[i] = {
+          x: el.offsetLeft,
+          y: el.offsetTop,
+          w: el.offsetWidth,
+          h: el.offsetHeight,
+        };
+      }
     };
+    measureDock();
 
     const tick = (now: number) => {
       const dt = Math.min(0.032, Math.max(0.004, (now - lastTs) * 0.001));
       lastTs = now;
-      let dirty = false;
 
-      // 1. Parabolic magnification + horizontal fluid neighbor separation
-      for (let i = 0; i < DOCK_ITEMS.length; i++) {
-        const el = itemRefs.current[i];
-        if (!el) continue;
-
-        let targetScale = 1;
-        let targetShift = 0;
-        if (pointerActive && !reducedMotion) {
-          const rect = el.getBoundingClientRect();
-          const cx = rect.left + rect.width * 0.5 - shiftCurrent[i];
-          const dist = pointerX - cx;
-          const absDist = Math.abs(dist);
-          const influence = 110;
-          if (absDist < influence) {
-            const p = Math.cos((absDist / influence) * (Math.PI * 0.5));
-            targetScale = 1 + p * 0.22;
-            targetShift = -Math.sign(dist) * p * (1 - p) * 14;
-          }
-        }
-
-        const ds = targetScale - scaleCurrent[i];
-        const dx = targetShift - shiftCurrent[i];
-        scaleCurrent[i] += ds * (reducedMotion ? 1 : 0.22);
-        shiftCurrent[i] += dx * (reducedMotion ? 1 : 0.22);
-
-        if (!reducedMotion && (Math.abs(ds) > 0.002 || Math.abs(dx) > 0.04)) dirty = true;
-
-        const liftY = -(scaleCurrent[i] - 1) * 18;
-        el.style.transform = `translate3d(${shiftCurrent[i].toFixed(2)}px, ${liftY.toFixed(2)}px, 0) scale(${scaleCurrent[i].toFixed(4)})`;
-      }
-
-      // 2. Spring-coupled active SVG bead + hovered meniscus neck bridge
       const primaryIdx = activeIndex >= 0 ? activeIndex : 0;
-      const targetBox = anchorBox(primaryIdx);
-      if (targetBox) {
-        if (!spring.init || reducedMotion) {
-          spring.x = targetBox.x;
-          spring.y = targetBox.y;
-          spring.w = targetBox.w;
-          spring.h = targetBox.h;
-          spring.vx = spring.vy = spring.vw = spring.vh = 0;
-          spring.init = true;
+      const targetBox = cachedBoxes[primaryIdx] || null;
+      if (!targetBox) {
+        raf = 0;
+        return;
+      }
+
+      if (!spring.init || reducedMotion) {
+        const initBox = !reducedMotion && DOCK_PERSIST_BOX ? DOCK_PERSIST_BOX : targetBox;
+        spring.x = initBox.x;
+        spring.y = initBox.y;
+        spring.w = initBox.w;
+        spring.h = initBox.h;
+        spring.tailX = initBox.x;
+        spring.tailY = initBox.y;
+        spring.tailW = initBox.w;
+        spring.tailH = initBox.h;
+        spring.vx = spring.vy = spring.vw = spring.vh = 0;
+        spring.trailOp = 0;
+        spring.init = true;
+      } else {
+        const k = 285;
+        const c = 29;
+        spring.vx += ((targetBox.x - spring.x) * k - spring.vx * c) * dt;
+        spring.vy += ((targetBox.y - spring.y) * k - spring.vy * c) * dt;
+        spring.vw += ((targetBox.w - spring.w) * (k * 1.15) - spring.vw * c) * dt;
+        spring.vh += ((targetBox.h - spring.h) * (k * 1.15) - spring.vh * c) * dt;
+        spring.x += spring.vx * dt;
+        spring.y += spring.vy * dt;
+        spring.w = Math.max(12, spring.w + spring.vw * dt);
+        spring.h = Math.max(12, spring.h + spring.vh * dt);
+
+        const tailFollow = 1 - Math.exp(-11 * dt);
+        spring.tailX += (spring.x - spring.tailX) * tailFollow;
+        spring.tailY += (spring.y - spring.tailY) * tailFollow;
+        spring.tailW += (spring.w - spring.tailW) * tailFollow;
+        spring.tailH += (spring.h - spring.tailH) * tailFollow;
+
+        const sep = Math.hypot(spring.x - spring.tailX, spring.y - spring.tailY);
+        const targetTrailOp = Math.min(1, sep / 22);
+        spring.trailOp += (targetTrailOp - spring.trailOp) * (1 - Math.exp(-16 * dt));
+      }
+
+      DOCK_PERSIST_BOX = targetBox;
+
+      const speed = Math.hypot(spring.vx, spring.vy);
+      const sx = reducedMotion ? 1 : 1 + Math.min(0.18, Math.abs(spring.vx) / 2200);
+      const sy = reducedMotion ? 1 : Math.max(0.88, 1 - Math.min(0.12, speed / 2800));
+      const dMain = dockCapsulePath(spring.x, spring.y, spring.w, spring.h, sx, sy);
+
+      if (fillPathRef.current) {
+        fillPathRef.current.setAttribute("d", dMain);
+        fillPathRef.current.style.opacity = activeIndex >= 0 ? "1" : "0";
+      }
+      if (rimPathRef.current) {
+        rimPathRef.current.setAttribute("d", dMain);
+        rimPathRef.current.style.opacity = activeIndex >= 0 ? "1" : "0";
+      }
+
+      if (satPathRef.current && bridgePathRef.current) {
+        if (!reducedMotion && spring.trailOp > 0.04 && activeIndex >= 0) {
+          satPathRef.current.setAttribute(
+            "d",
+            dockCapsulePath(spring.tailX, spring.tailY, spring.tailW, spring.tailH, 0.95, 0.92)
+          );
+          satPathRef.current.style.opacity = (spring.trailOp * 0.42).toFixed(3);
+          bridgePathRef.current.setAttribute(
+            "d",
+            dockMeniscusBridge(
+              spring.x,
+              spring.y,
+              spring.w,
+              spring.h,
+              spring.tailX,
+              spring.tailY,
+              spring.tailW,
+              spring.tailH,
+              spring.trailOp
+            )
+          );
+          bridgePathRef.current.style.opacity = (spring.trailOp * 0.58).toFixed(3);
         } else {
-          const k = 260;
-          const c = 30;
-          spring.vx += ((targetBox.x - spring.x) * k - spring.vx * c) * dt;
-          spring.vy += ((targetBox.y - spring.y) * k - spring.vy * c) * dt;
-          spring.vw += ((targetBox.w - spring.w) * (k * 1.15) - spring.vw * c) * dt;
-          spring.vh += ((targetBox.h - spring.h) * (k * 1.15) - spring.vh * c) * dt;
-          spring.x += spring.vx * dt;
-          spring.y += spring.vy * dt;
-          spring.w = Math.max(12, spring.w + spring.vw * dt);
-          spring.h = Math.max(12, spring.h + spring.vh * dt);
-        }
-
-        const speed = Math.hypot(spring.vx, spring.vy);
-        const sx = reducedMotion ? 1 : 1 + Math.min(0.06, Math.abs(spring.vx) / 3600);
-        const sy = reducedMotion ? 1 : Math.max(0.95, 1 - Math.min(0.04, speed / 4800));
-        const dMain = dockCapsulePath(spring.x, spring.y, spring.w, spring.h, sx, sy);
-
-        if (fillPathRef.current) {
-          fillPathRef.current.setAttribute("d", dMain);
-          fillPathRef.current.style.opacity = activeIndex >= 0 ? "1" : "0";
-        }
-        if (rimPathRef.current) {
-          rimPathRef.current.setAttribute("d", dMain);
-          rimPathRef.current.style.opacity = activeIndex >= 0 ? "1" : "0";
-        }
-
-        const hovIdx = hoveredIdRef.current
-          ? DOCK_ITEMS.findIndex((d) => d.id === hoveredIdRef.current)
-          : -1;
-        const hovBox = hovIdx >= 0 && hovIdx !== primaryIdx ? anchorBox(hovIdx) : null;
-        if (hovBox && !reducedMotion) {
-          if (spring.satOp < 0.04) {
-            spring.satX = hovBox.x;
-            spring.satY = hovBox.y;
-            spring.satW = hovBox.w;
-            spring.satH = hovBox.h;
-          }
-          const lerp = 1 - Math.exp(-20 * dt);
-          spring.satX += (hovBox.x - spring.satX) * lerp;
-          spring.satY += (hovBox.y - spring.satY) * lerp;
-          spring.satW += (hovBox.w - spring.satW) * lerp;
-          spring.satH += (hovBox.h - spring.satH) * lerp;
-          spring.satOp += (1 - spring.satOp) * lerp;
-        } else {
-          spring.satOp += (0 - spring.satOp) * Math.min(1, 14 * dt);
-        }
-
-        if (satPathRef.current && bridgePathRef.current) {
-          if (spring.satOp > 0.02) {
-            satPathRef.current.setAttribute(
-              "d",
-              dockCapsulePath(spring.satX, spring.satY, spring.satW, spring.satH)
-            );
-            satPathRef.current.style.opacity = (spring.satOp * 0.55).toFixed(3);
-            bridgePathRef.current.setAttribute(
-              "d",
-              dockMeniscusBridge(
-                spring.x,
-                spring.y,
-                spring.w,
-                spring.h,
-                spring.satX,
-                spring.satY,
-                spring.satW,
-                spring.satH,
-                spring.satOp
-              )
-            );
-            bridgePathRef.current.style.opacity = (spring.satOp * 0.65).toFixed(3);
-          } else {
-            satPathRef.current.style.opacity = "0";
-            bridgePathRef.current.style.opacity = "0";
-          }
-        }
-
-        const delta =
-          Math.abs(targetBox.x - spring.x) +
-          Math.abs(targetBox.w - spring.w) +
-          Math.abs(spring.vx) +
-          spring.satOp * 5;
-        if (!reducedMotion && (delta > 0.25 || pointerActive || spring.satOp > 0.03)) {
-          dirty = true;
+          satPathRef.current.style.opacity = "0";
+          bridgePathRef.current.style.opacity = "0";
         }
       }
 
-      if (dirty) {
+      const delta =
+        Math.abs(targetBox.x - spring.x) +
+        Math.abs(targetBox.w - spring.w) +
+        Math.abs(spring.vx) +
+        spring.trailOp * 6;
+      if (!reducedMotion && (delta > 0.25 || spring.trailOp > 0.04)) {
         raf = requestAnimationFrame(tick);
       } else {
         raf = 0;
@@ -292,42 +248,36 @@ export function LiquidFloatingDock() {
     };
     wakeRef.current = wake;
 
-    const onMove = (e: PointerEvent) => {
-      const rect = dock.getBoundingClientRect();
-      if (
-        e.clientX >= rect.left - 24 &&
-        e.clientX <= rect.right + 24 &&
-        e.clientY >= rect.top - 28 &&
-        e.clientY <= rect.bottom + 24
-      ) {
-        pointerX = e.clientX;
-        pointerActive = true;
-      } else {
-        pointerActive = false;
-      }
-      wake();
-    };
-
-    const onLeave = () => {
-      pointerActive = false;
-      wake();
-    };
-
     wake();
-    window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("resize", wake, { passive: true });
-    dock.addEventListener("pointerleave", onLeave, { passive: true });
 
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => {
+        measureDock();
+        wake();
+      });
+      ro.observe(dock);
+    }
+
+    const onResize = () => {
+      measureDock();
+      wake();
+    };
+
+    window.addEventListener("resize", onResize, { passive: true });
     return () => {
       if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("resize", wake);
-      dock.removeEventListener("pointerleave", onLeave);
+      ro?.disconnect();
+      window.removeEventListener("resize", onResize);
     };
   }, [activeIndex, reducedMotion, collapsed]);
 
   return hideOnRoute ? null : (
-    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 pointer-events-none max-w-[calc(100vw-24px)]">
+    <div
+      className={`fixed bottom-4 z-40 pointer-events-none max-w-[calc(100vw-24px)] ${
+        collapsed ? "right-4" : "left-1/2 -translate-x-1/2"
+      }`}
+    >
       <AnimatePresence mode="wait">
         {collapsed ? (
           <motion.button
@@ -359,14 +309,14 @@ export function LiquidFloatingDock() {
             >
               <defs>
                 <linearGradient id={dockRimId} x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="rgba(255,255,255,0.34)" />
-                  <stop offset="55%" stopColor="rgba(165,200,255,0.10)" />
+                  <stop offset="0%" stopColor="rgba(255,255,255,0.42)" />
+                  <stop offset="55%" stopColor="rgba(165,200,255,0.12)" />
                   <stop offset="100%" stopColor="rgba(255,255,255,0.06)" />
                 </linearGradient>
               </defs>
-              <path ref={bridgePathRef} fill="rgba(88, 101, 242, 0.34)" style={{ opacity: 0 }} />
-              <path ref={satPathRef} fill="rgba(255, 255, 255, 0.085)" style={{ opacity: 0 }} />
-              <path ref={fillPathRef} fill="rgba(88, 101, 242, 0.38)" style={{ opacity: 0 }} />
+              <path ref={bridgePathRef} fill="rgba(88, 101, 242, 0.36)" style={{ opacity: 0 }} />
+              <path ref={satPathRef} fill="rgba(88, 101, 242, 0.36)" style={{ opacity: 0 }} />
+              <path ref={fillPathRef} fill="rgba(88, 101, 242, 0.42)" style={{ opacity: 0 }} />
               <path
                 ref={rimPathRef}
                 fill="none"
@@ -379,7 +329,6 @@ export function LiquidFloatingDock() {
             {DOCK_ITEMS.map((item, idx) => {
               const Icon = item.icon;
               const isActive = idx === activeIndex;
-              const isHovered = hoveredId === item.id;
               return (
                 <Link
                   key={item.id}
@@ -388,22 +337,15 @@ export function LiquidFloatingDock() {
                   }}
                   href={item.href}
                   prefetch={item.href.startsWith("/dashboard") ? false : undefined}
-                  onPointerEnter={() => {
-                    const box = itemRefs.current[idx];
-                    if (box && dockRef.current) {
-                      setHoveredId(item.id);
-                    }
-                  }}
-                  onPointerLeave={() => setHoveredId((prev) => (prev === item.id ? null : prev))}
                   onPointerDown={(e) =>
                     liquidEngine.emitImpulse({ x: e.clientX, y: e.clientY, strength: 0.85, radius: 130 })
                   }
                   aria-label={item.label}
-                  className={`relative z-10 flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium transition-colors touch-manipulation ${
-                    isActive ? "text-white" : "text-slate-300 hover:text-white"
+                  className={`relative z-10 flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium transition-colors touch-manipulation active:scale-[0.96] ${
+                    isActive ? "text-white font-semibold" : "text-slate-300 hover:text-white"
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${isActive || isHovered ? item.accent : "text-slate-400"}`} />
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? item.accent : "text-slate-400"}`} />
                   <span className="hidden sm:inline">{item.label}</span>
                 </Link>
               );

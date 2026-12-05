@@ -392,6 +392,11 @@ export function LiquidButton({
    into its new resting shape seamlessly at 60fps.
    ═══════════════════════════════════════════════════════════════════════ */
 
+const CLUSTER_PERSIST_CACHE = new Map<
+  string,
+  { x: number; y: number; w: number; h: number; cw: number }
+>();
+
 export interface LiquidClusterItemDef {
   id: string;
   label: React.ReactNode;
@@ -410,6 +415,8 @@ interface LiquidClusterProps {
   pillTint?: string;
   roundedClass?: string;
   scrollable?: boolean;
+  verticalOnDesktop?: boolean;
+  persistKey?: string;
 }
 
 export function LiquidCluster({
@@ -418,20 +425,30 @@ export function LiquidCluster({
   onSelect,
   className = "",
   itemClassName = "",
-  pillTint = "rgba(99, 128, 255, 0.34)",
+  pillTint = "rgba(99, 128, 255, 0.42)",
   roundedClass = "rounded-full",
   scrollable = false,
+  verticalOnDesktop = false,
+  persistKey,
 }: LiquidClusterProps) {
   const rimGradId = useId();
+  const fillGradId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Record<string, HTMLElement | null>>({});
   const fillPathRef = useRef<SVGPathElement>(null);
   const rimPathRef = useRef<SVGPathElement>(null);
   const satPathRef = useRef<SVGPathElement>(null);
   const bridgePathRef = useRef<SVGPathElement>(null);
+  const itemsRef = useRef(items);
+  itemsRef.current = items;
+  const itemsKey = items.map((i) => i.id).join("|");
   const { reducedMotion } = useLiquid();
 
-  // Damped fluid spring state stored in refs for zero React re-renders
+  // Cached local layout coordinates relative to trackRef (zero per-frame getBoundingClientRect!)
+  const boxCacheRef = useRef<Map<string, { x: number; y: number; w: number; h: number }>>(new Map());
+
+  // Damped two-body liquid droplet spring state (lead bead + trailing meniscus neck)
   const springState = useRef({
     x: 0,
     y: 0,
@@ -441,12 +458,11 @@ export function LiquidCluster({
     vy: 0,
     vw: 0,
     vh: 0,
-    satX: 0,
-    satY: 0,
-    satW: 0,
-    satH: 0,
-    satOpacity: 0,
-    targetHoveredId: "" as string,
+    tailX: 0,
+    tailY: 0,
+    tailW: 0,
+    tailH: 0,
+    trailOp: 0,
     initialized: false,
     raf: 0 as number,
     lastTs: 0,
@@ -456,20 +472,56 @@ export function LiquidCluster({
   useEffect(() => {
     const st = springState.current;
     const container = containerRef.current;
-    if (!container) return;
+    const track = trackRef.current;
+    if (!container || !track) return;
 
-    const getBox = (id: string) => {
-      const node = itemRefs.current[id];
-      if (!node) return null;
-      const cRect = container.getBoundingClientRect();
-      const nRect = node.getBoundingClientRect();
-      return {
-        x: nRect.left - cRect.left + container.scrollLeft,
-        y: nRect.top - cRect.top + container.scrollTop,
-        w: nRect.width,
-        h: nRect.height,
-      };
+    const measureAll = () => {
+      const nextMap = new Map<string, { x: number; y: number; w: number; h: number }>();
+      for (const item of itemsRef.current) {
+        const node = itemRefs.current[item.id];
+        if (!node) continue;
+        // Compute offset coordinates relative directly to trackRef
+        let ox = node.offsetLeft;
+        let oy = node.offsetTop;
+        let op = node.offsetParent as HTMLElement | null;
+        while (op && op !== track && track.contains(op)) {
+          ox += op.offsetLeft;
+          oy += op.offsetTop;
+          op = op.offsetParent as HTMLElement | null;
+        }
+        nextMap.set(item.id, {
+          x: ox,
+          y: oy,
+          w: node.offsetWidth,
+          h: node.offsetHeight,
+        });
+      }
+      boxCacheRef.current = nextMap;
     };
+
+    measureAll();
+    const settleTimer = window.setTimeout(() => {
+      measureAll();
+      st.wake?.();
+    }, 60);
+
+    // Auto-scroll active pill smoothly into view on scrollable mobile category rails
+    if (scrollable && activeId) {
+      const box = boxCacheRef.current.get(activeId);
+      if (box && container.scrollWidth > container.clientWidth) {
+        const targetScrollLeft = Math.max(
+          0,
+          Math.min(
+            container.scrollWidth - container.clientWidth,
+            box.x - container.clientWidth * 0.5 + box.w * 0.5
+          )
+        );
+        container.scrollTo?.({
+          left: targetScrollLeft,
+          behavior: reducedMotion ? "auto" : "smooth",
+        });
+      }
+    }
 
     const capsulePath = (x: number, y: number, w: number, h: number, sX = 1, sY = 1) => {
       if (w < 4 || h < 4) return "";
@@ -479,7 +531,9 @@ export function LiquidCluster({
       const py = y - dh * 0.5;
       const pw = Math.max(4, w + dw);
       const ph = Math.max(4, h + dh);
-      const r = roundedClass.includes("full") ? Math.min(pw * 0.5, ph * 0.5) : Math.min(12, pw * 0.5, ph * 0.5);
+      const r = roundedClass.includes("full")
+        ? Math.min(pw * 0.5, ph * 0.5)
+        : Math.min(12, pw * 0.5, ph * 0.5);
       return `M ${(px + r).toFixed(2)} ${py.toFixed(2)} L ${(px + pw - r).toFixed(2)} ${py.toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${(px + pw).toFixed(2)} ${(py + r).toFixed(2)} L ${(px + pw).toFixed(2)} ${(py + ph - r).toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${(px + pw - r).toFixed(2)} ${(py + ph).toFixed(2)} L ${(px + r).toFixed(2)} ${(py + ph).toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${px.toFixed(2)} ${(py + ph - r).toFixed(2)} L ${px.toFixed(2)} ${(py + r).toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${(px + r).toFixed(2)} ${py.toFixed(2)} Z`;
     };
 
@@ -495,8 +549,7 @@ export function LiquidCluster({
       weight: number
     ) => {
       if (weight <= 0.04) return "";
-      // Only bridge items aligned roughly horizontally within surface-tension proximity
-      if (Math.abs((ay + ah * 0.5) - (by + bh * 0.5)) > Math.max(ah, bh) * 0.65) return "";
+      if (Math.abs(ay + ah * 0.5 - (by + bh * 0.5)) > Math.max(ah, bh) * 0.72) return "";
       const aLeft = ax;
       const aRight = ax + aw;
       const bLeft = bx;
@@ -519,18 +572,18 @@ export function LiquidCluster({
       }
 
       const gap = x2 - x1;
-      if (gap < -6 || gap > 52) return "";
+      if (gap < -10 || gap > 140) return "";
 
-      const startX = x1 - 5;
-      const endX = x2 + 5;
+      const startX = x1 - 6;
+      const endX = x2 + 6;
       const midX = (startX + endX) * 0.5;
-      const waistPinch = Math.min(0.36, Math.max(0.06, (gap / 52) * 0.34)) * Math.min(h1, h2);
-      const top1 = y1 + 1.5;
-      const top2 = y2 + 1.5;
-      const bot1 = y1 + h1 - 1.5;
-      const bot2 = y2 + h2 - 1.5;
-      const topMid = (top1 + top2) * 0.5 + waistPinch * (1.2 - weight * 0.4);
-      const botMid = (bot1 + bot2) * 0.5 - waistPinch * (1.2 - weight * 0.4);
+      const waistPinch = Math.min(0.4, Math.max(0.08, (gap / 140) * 0.36)) * Math.min(h1, h2);
+      const top1 = y1 + 2;
+      const top2 = y2 + 2;
+      const bot1 = y1 + h1 - 2;
+      const bot2 = y2 + h2 - 2;
+      const topMid = (top1 + top2) * 0.5 + waistPinch * (1.25 - weight * 0.45);
+      const botMid = (bot1 + bot2) * 0.5 - waistPinch * (1.25 - weight * 0.45);
 
       return `M ${startX.toFixed(1)} ${top1.toFixed(1)} C ${midX.toFixed(1)} ${topMid.toFixed(1)}, ${midX.toFixed(1)} ${topMid.toFixed(1)}, ${endX.toFixed(1)} ${top2.toFixed(1)} L ${endX.toFixed(1)} ${bot2.toFixed(1)} C ${midX.toFixed(1)} ${botMid.toFixed(1)}, ${midX.toFixed(1)} ${botMid.toFixed(1)}, ${startX.toFixed(1)} ${bot1.toFixed(1)} Z`;
     };
@@ -539,84 +592,129 @@ export function LiquidCluster({
       const dt = Math.min(0.032, Math.max(0.004, (now - (st.lastTs || now)) * 0.001));
       st.lastTs = now;
 
-      const target = getBox(activeId) || (items[0] ? getBox(items[0].id) : null);
-      if (target) {
-        if (!st.initialized || reducedMotion) {
+      const cache = boxCacheRef.current;
+      const target = cache.get(activeId) || null;
+      if (!target) {
+        if (fillPathRef.current) fillPathRef.current.style.opacity = "0";
+        if (rimPathRef.current) rimPathRef.current.style.opacity = "0";
+        if (satPathRef.current) satPathRef.current.style.opacity = "0";
+        if (bridgePathRef.current) bridgePathRef.current.style.opacity = "0";
+        st.raf = 0;
+        return;
+      }
+
+      if (!st.initialized || reducedMotion) {
+        const persisted = persistKey && !reducedMotion ? CLUSTER_PERSIST_CACHE.get(persistKey) : undefined;
+        const canHydrate =
+          persisted &&
+          persisted.w > 4 &&
+          Math.abs(persisted.cw - track.clientWidth) < 60 &&
+          Math.abs(persisted.h - target.h) < 16;
+        if (canHydrate && persisted) {
+          st.x = persisted.x;
+          st.y = persisted.y;
+          st.w = persisted.w;
+          st.h = persisted.h;
+          st.tailX = persisted.x;
+          st.tailY = persisted.y;
+          st.tailW = persisted.w;
+          st.tailH = persisted.h;
+        } else {
           st.x = target.x;
           st.y = target.y;
           st.w = target.w;
           st.h = target.h;
-          st.vx = 0;
-          st.vy = 0;
-          st.vw = 0;
-          st.vh = 0;
-          st.initialized = true;
-        } else {
-          // Viscous critically damped spring (smooth fluid settling, zero rubbery oscillation)
-          const k = 260;
-          const d = 31;
-
-          const ax = (target.x - st.x) * k - st.vx * d;
-          const ay = (target.y - st.y) * k - st.vy * d;
-          const aw = (target.w - st.w) * (k * 1.15) - st.vw * (d * 1.08);
-          const ah = (target.h - st.h) * (k * 1.15) - st.vh * (d * 1.08);
-
-          st.vx += ax * dt;
-          st.vy += ay * dt;
-          st.vw += aw * dt;
-          st.vh += ah * dt;
-
-          st.x += st.vx * dt;
-          st.y += st.vy * dt;
-          st.w = Math.max(12, st.w + st.vw * dt);
-          st.h = Math.max(12, st.h + st.vh * dt);
+          st.tailX = target.x;
+          st.tailY = target.y;
+          st.tailW = target.w;
+          st.tailH = target.h;
         }
+        st.vx = 0;
+        st.vy = 0;
+        st.vw = 0;
+        st.vh = 0;
+        st.trailOp = 0;
+        st.initialized = true;
+      } else {
+        // Snappy viscous spring: liquid droplet stretches mid-flight and settles crisply on arrival
+        const k = 340;
+        const d = 31;
 
-        const speed = Math.hypot(st.vx, st.vy);
-        const stretchX = reducedMotion ? 1 : 1 + Math.min(0.055, Math.abs(st.vx) / 4200);
-        const squashY = reducedMotion ? 1 : Math.max(0.96, 1 - Math.min(0.04, speed / 5400));
+        const ax = (target.x - st.x) * k - st.vx * d;
+        const ay = (target.y - st.y) * k - st.vy * d;
+        const aw = (target.w - st.w) * (k * 1.15) - st.vw * (d * 1.04);
+        const ah = (target.h - st.h) * (k * 1.15) - st.vh * (d * 1.04);
 
-        const dMain = capsulePath(st.x, st.y, st.w, st.h, stretchX, squashY);
-        if (fillPathRef.current) {
-          fillPathRef.current.setAttribute("d", dMain);
-          fillPathRef.current.style.opacity = "1";
-        }
-        if (rimPathRef.current) {
-          rimPathRef.current.setAttribute("d", dMain);
-          rimPathRef.current.style.opacity = "1";
-        }
+        st.vx += ax * dt;
+        st.vy += ay * dt;
+        st.vw += aw * dt;
+        st.vh += ah * dt;
+
+        st.x += st.vx * dt;
+        st.y += st.vy * dt;
+        st.w = Math.max(12, st.w + st.vw * dt);
+        st.h = Math.max(12, st.h + st.vh * dt);
+
+        // Faster tail recovery so settled capsules stay razor-sharp without lingering blur behind neighbors
+        const tailFollow = 1 - Math.exp(-17 * dt);
+        st.tailX += (st.x - st.tailX) * tailFollow;
+        st.tailY += (st.y - st.tailY) * tailFollow;
+        st.tailW += (st.w - st.tailW) * tailFollow;
+        st.tailH += (st.h - st.tailH) * tailFollow;
+
+        const sepDist = Math.hypot(st.x - st.tailX, st.y - st.tailY);
+        const targetTrailOp = sepDist > 4 ? Math.min(1, sepDist / 28) : 0;
+        st.trailOp += (targetTrailOp - st.trailOp) * (1 - Math.exp(-20 * dt));
       }
 
-      const hoverBox = st.targetHoveredId && st.targetHoveredId !== activeId ? getBox(st.targetHoveredId) : null;
-      if (hoverBox && !reducedMotion) {
-        const lerp = 1 - Math.exp(-20 * dt);
-        st.satX += (hoverBox.x - st.satX) * lerp;
-        st.satY += (hoverBox.y - st.satY) * lerp;
-        st.satW += (hoverBox.w - st.satW) * lerp;
-        st.satH += (hoverBox.h - st.satH) * lerp;
-        st.satOpacity += (1 - st.satOpacity) * lerp;
-      } else {
-        st.satOpacity += (0 - st.satOpacity) * Math.min(1, 14 * dt);
+      if (persistKey) {
+        CLUSTER_PERSIST_CACHE.set(persistKey, {
+          x: target.x,
+          y: target.y,
+          w: target.w,
+          h: target.h,
+          cw: track.clientWidth,
+        });
+      }
+
+      const speed = Math.hypot(st.vx, st.vy);
+      const vxRatio = speed > 1 ? Math.abs(st.vx) / speed : 1;
+      const vyRatio = 1 - vxRatio;
+      const stretchX = reducedMotion
+        ? 1
+        : 1 + Math.min(0.22, (Math.abs(st.vx) / 2100) * (0.4 + 0.6 * vxRatio)) - Math.min(0.08, (Math.abs(st.vy) / 2400) * vyRatio);
+      const squashY = reducedMotion
+        ? 1
+        : 1 + Math.min(0.16, (Math.abs(st.vy) / 2100) * vyRatio) - Math.min(0.12, (speed / 2800) * vxRatio);
+
+      const dMain = capsulePath(st.x, st.y, st.w, st.h, stretchX, squashY);
+      if (fillPathRef.current) {
+        fillPathRef.current.setAttribute("d", dMain);
+        fillPathRef.current.style.opacity = "1";
+      }
+      if (rimPathRef.current) {
+        rimPathRef.current.setAttribute("d", dMain);
+        rimPathRef.current.style.opacity = "1";
       }
 
       if (satPathRef.current && bridgePathRef.current) {
-        if (st.satOpacity > 0.02 && target) {
-          const dSat = capsulePath(st.satX, st.satY, st.satW, st.satH);
+        if (!reducedMotion && st.trailOp > 0.05) {
+          const dTail = capsulePath(st.tailX, st.tailY, st.tailW, st.tailH, 0.94, 0.92);
           const dBridge = meniscusBridgePath(
             st.x,
             st.y,
             st.w,
             st.h,
-            st.satX,
-            st.satY,
-            st.satW,
-            st.satH,
-            st.satOpacity
+            st.tailX,
+            st.tailY,
+            st.tailW,
+            st.tailH,
+            st.trailOp
           );
-          satPathRef.current.setAttribute("d", dSat);
-          satPathRef.current.style.opacity = (st.satOpacity * 0.45).toFixed(3);
+          satPathRef.current.setAttribute("d", dTail);
+          satPathRef.current.style.opacity = (st.trailOp * 0.34).toFixed(3);
           bridgePathRef.current.setAttribute("d", dBridge);
-          bridgePathRef.current.style.opacity = (st.satOpacity * 0.6).toFixed(3);
+          bridgePathRef.current.style.opacity = (st.trailOp * 0.48).toFixed(3);
         } else {
           satPathRef.current.style.opacity = "0";
           bridgePathRef.current.style.opacity = "0";
@@ -624,12 +722,15 @@ export function LiquidCluster({
       }
 
       const delta =
-        (target ? Math.abs(target.x - st.x) + Math.abs(target.y - st.y) + Math.abs(target.w - st.w) + Math.abs(target.h - st.h) : 0) +
+        Math.abs(target.x - st.x) +
+        Math.abs(target.y - st.y) +
+        Math.abs(target.w - st.w) +
+        Math.abs(target.h - st.h) +
         Math.abs(st.vx) +
         Math.abs(st.vy) +
-        (st.targetHoveredId ? 1 : st.satOpacity * 5);
+        st.trailOp * 6;
 
-      if (!reducedMotion && (delta > 0.25 || st.satOpacity > 0.03)) {
+      if (!reducedMotion && (delta > 0.35 || st.trailOp > 0.05)) {
         st.raf = requestAnimationFrame(tick);
       } else {
         st.raf = 0;
@@ -648,80 +749,79 @@ export function LiquidCluster({
 
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(() => wake());
+      ro = new ResizeObserver(() => {
+        measureAll();
+        wake();
+      });
       ro.observe(container);
+      ro.observe(track);
       Object.values(itemRefs.current).forEach((el) => {
         if (el) ro?.observe(el);
       });
     }
 
-    window.addEventListener("resize", wake, { passive: true });
+    const onResize = () => {
+      measureAll();
+      wake();
+    };
+
+    window.addEventListener("resize", onResize, { passive: true });
     return () => {
       st.wake = null;
+      window.clearTimeout(settleTimer);
       if (st.raf) cancelAnimationFrame(st.raf);
       st.raf = 0;
       ro?.disconnect();
-      window.removeEventListener("resize", wake);
+      window.removeEventListener("resize", onResize);
     };
-  }, [activeId, items, reducedMotion, roundedClass]);
-
-  const wakeCluster = () => {
-    springState.current.wake?.();
-  };
+  }, [activeId, itemsKey, reducedMotion, roundedClass, persistKey, scrollable]);
 
   return (
     <div
       ref={containerRef}
       className={`relative ${scrollable ? "overflow-x-auto sm:overflow-visible no-scrollbar" : ""} ${className}`}
     >
-      {/* Razor-Sharp Analytical Vector Meniscus Membrane (zero Gaussian blur halo!) */}
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 w-full h-full z-0 overflow-visible"
+      {/* Unified Coordinate Track: SVG + Items Scroll Together 1:1 */}
+      <div
+        ref={trackRef}
+        className={`relative flex items-center gap-1 ${
+          verticalOnDesktop
+            ? "w-max min-w-full lg:w-full lg:flex-col lg:items-stretch lg:gap-1.5"
+            : scrollable
+            ? "w-max sm:w-auto sm:flex-wrap min-w-full"
+            : "min-w-full"
+        }`}
       >
-        <defs>
-          <linearGradient id={rimGradId} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="rgba(255,255,255,0.34)" />
-            <stop offset="50%" stopColor="rgba(186,216,255,0.08)" />
-            <stop offset="100%" stopColor="rgba(255,255,255,0.06)" />
-          </linearGradient>
-        </defs>
-        <path ref={bridgePathRef} fill={pillTint} style={{ opacity: 0 }} />
-        <path ref={satPathRef} fill="rgba(255,255,255,0.09)" style={{ opacity: 0 }} />
-        <path ref={fillPathRef} fill={pillTint} style={{ opacity: 0 }} />
-        <path
-          ref={rimPathRef}
-          fill="none"
-          stroke={`url(#${rimGradId})`}
-          strokeWidth="1"
-          style={{ opacity: 0 }}
-        />
-      </svg>
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 w-full h-full z-0 overflow-visible"
+        >
+          <defs>
+            <linearGradient id={fillGradId} x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="rgba(255,255,255,0.20)" />
+              <stop offset="22%" stopColor={pillTint} />
+              <stop offset="100%" stopColor={pillTint} stopOpacity="0.82" />
+            </linearGradient>
+            <linearGradient id={rimGradId} x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="rgba(255,255,255,0.48)" />
+              <stop offset="48%" stopColor="rgba(186,216,255,0.12)" />
+              <stop offset="100%" stopColor="rgba(255,255,255,0.08)" />
+            </linearGradient>
+          </defs>
+          <path ref={bridgePathRef} fill={`url(#${fillGradId})`} style={{ opacity: 0 }} />
+          <path ref={satPathRef} fill={pillTint} style={{ opacity: 0 }} />
+          <path ref={fillPathRef} fill={`url(#${fillGradId})`} style={{ opacity: 0 }} />
+          <path
+            ref={rimPathRef}
+            fill="none"
+            stroke={`url(#${rimGradId})`}
+            strokeWidth="1"
+            style={{ opacity: 0 }}
+          />
+        </svg>
 
-      {/* Crisp Interactive Foreground Row */}
-      <div className={`relative z-10 flex items-center gap-1 ${scrollable ? "sm:flex-wrap" : ""}`}>
         {items.map((item) => {
           const isActive = item.id === activeId;
-          const handleHover = () => {
-            springState.current.targetHoveredId = item.id;
-            const box = itemRefs.current[item.id];
-            const container = containerRef.current;
-            if (box && container && springState.current.satOpacity < 0.05) {
-              const cRect = container.getBoundingClientRect();
-              const nRect = box.getBoundingClientRect();
-              springState.current.satX = nRect.left - cRect.left + container.scrollLeft;
-              springState.current.satY = nRect.top - cRect.top + container.scrollTop;
-              springState.current.satW = nRect.width;
-              springState.current.satH = nRect.height;
-            }
-            wakeCluster();
-          };
-          const handleLeave = () => {
-            if (springState.current.targetHoveredId === item.id) {
-              springState.current.targetHoveredId = "";
-              wakeCluster();
-            }
-          };
           const handlePress = (e: React.PointerEvent<HTMLElement>) => {
             liquidEngine.emitImpulse({
               x: e.clientX,
@@ -731,8 +831,8 @@ export function LiquidCluster({
             });
           };
 
-          const baseClass = `relative shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 ${roundedClass} text-xs font-medium transition-colors duration-150 select-none touch-manipulation ${
-            isActive ? "text-white" : "text-slate-300 hover:text-white"
+          const baseClass = `relative z-10 shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 ${roundedClass} text-xs font-medium transition-colors duration-200 select-none touch-manipulation active:scale-[0.97] ${
+            isActive ? "text-white font-semibold" : "text-slate-300 hover:text-white"
           } ${itemClassName}`;
 
           if (item.href) {
@@ -745,8 +845,6 @@ export function LiquidCluster({
                 href={item.href}
                 prefetch={item.href.startsWith("/dashboard") || item.href.startsWith("/api/") ? false : undefined}
                 aria-label={item.ariaLabel}
-                onPointerEnter={handleHover}
-                onPointerLeave={handleLeave}
                 onPointerDown={handlePress}
                 onClick={() => {
                   item.onClick?.();
@@ -767,8 +865,6 @@ export function LiquidCluster({
                 itemRefs.current[item.id] = el;
               }}
               aria-label={item.ariaLabel}
-              onPointerEnter={handleHover}
-              onPointerLeave={handleLeave}
               onPointerDown={handlePress}
               onClick={() => {
                 item.onClick?.();

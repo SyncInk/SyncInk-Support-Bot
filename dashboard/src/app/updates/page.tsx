@@ -944,9 +944,10 @@ export default function UpdatesPage() {
 
               {/* Liquid Metaball Tab Switcher */}
               <LiquidCluster
+                persistKey="updates-main-tabs"
                 activeId={activeTab}
                 onSelect={(id) => setActiveTab(id as "curated" | "commits")}
-                className="p-1 rounded-full liquid-glass liquid-glass-capsule shrink-0"
+                className="p-1 rounded-full liquid-glass liquid-glass-capsule shrink-0 max-w-full"
                 pillTint="rgba(88, 101, 242, 0.55)"
                 items={[
                   {
@@ -1011,10 +1012,11 @@ export default function UpdatesPage() {
               <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 min-w-0">
                 {activeTab === "curated" && (
                   <LiquidCluster
+                    persistKey="updates-category-tabs"
                     activeId={selectedCategory}
                     onSelect={(id) => setSelectedCategory(id)}
-                    className="p-1 rounded-full bg-white/[0.04] border border-white/[0.08] max-w-full"
-                    pillTint="rgba(255, 255, 255, 0.28)"
+                    className="p-1 rounded-full liquid-glass liquid-glass-subtle max-w-full"
+                    pillTint="rgba(99, 128, 255, 0.44)"
                     scrollable
                     items={CATEGORY_FILTERS.map((cat) => ({
                       id: cat.id,
@@ -1058,6 +1060,7 @@ export default function UpdatesPage() {
                 <span className="hidden sm:inline">Product</span>
               </span>
               <LiquidCluster
+                persistKey="updates-product-tabs"
                 activeId={selectedProduct}
                 onSelect={(id) => setSelectedProduct(id)}
                 scrollable
@@ -1079,7 +1082,7 @@ export default function UpdatesPage() {
 
           {/* Mobile Quick-Jump Version Bar */}
           {!loading && activeTab === "curated" && filteredReleases.length > 1 && (
-            <div className="lg:hidden sticky top-20 z-30 -mx-4 px-4 py-2 mb-4 bg-[#060916]/75 backdrop-blur-xl border-b border-white/[0.08]">
+            <div className="lg:hidden sticky top-20 z-30 -mx-4 px-4 py-2 mb-4 liquid-glass liquid-glass-capsule border-x-0 rounded-none">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 shrink-0">
                   Jump
@@ -1116,39 +1119,39 @@ export default function UpdatesPage() {
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="h-36 liquid-glass liquid-glass-surface rounded-3xl animate-pulse"
+                  className="h-36 liquid-glass liquid-glass-surface rounded-2xl animate-pulse"
                 />
               ))}
             </div>
           ) : activeTab === "curated" ? (
                 <motion.div
-                  key="curated-view"
-                  initial={{ opacity: 0, y: 4 }}
+                  key={`curated-${selectedCategory}-${selectedProduct}`}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.14 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                   className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-w-0"
                 >
                   {/* Releases Timeline Feed */}
                   <div className="lg:col-span-9 min-w-0">
                     {filteredReleases.length === 0 ? (
-                      <div className="text-center py-14 bg-[#0c0f18] border border-white/[0.08] rounded-xl px-4">
-                        <Bookmark className="w-8 h-8 text-slate-500 mx-auto mb-3 opacity-60" />
-                        <h3 className="text-sm sm:text-base font-semibold text-white">
+                      <LiquidGlass variant="surface" className="text-center py-14 rounded-2xl px-4">
+                        <Bookmark className="w-8 h-8 text-slate-400 mx-auto mb-3 opacity-70 relative z-10" />
+                        <h3 className="text-sm sm:text-base font-semibold text-white relative z-10">
                           No release notes match your filter
                         </h3>
-                        <p className="text-xs text-slate-400 mt-1 mb-4">
+                        <p className="text-xs text-slate-400 mt-1 mb-4 relative z-10">
                           Try clearing the search query or switching products.
                         </p>
                         {hasActiveFilters && (
                           <button
                             type="button"
                             onClick={resetFilters}
-                            className="h-9 px-4 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition-colors"
+                            className="liquid-glass-btn liquid-btn-primary h-9 px-4 rounded-full text-xs font-medium text-white relative z-10 touch-manipulation"
                           >
                             Reset filters
                           </button>
                         )}
-                      </div>
+                      </LiquidGlass>
                     ) : (
                       <div className="relative space-y-4 sm:space-y-5">
                         {/* Vertical Timeline Rail */}
@@ -1236,10 +1239,10 @@ export default function UpdatesPage() {
               ) : (
                 /* Live Commit Feed View */
                 <motion.div
-                  key="commits-view"
-                  initial={{ opacity: 0, y: 4 }}
+                  key={`commits-${selectedProduct}`}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.14 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                   className="space-y-3 min-w-0"
                 >
                   {filteredCommits.length === 0 ? (

@@ -107,9 +107,10 @@ export function TicketMarketingFrame({
             {/* Desktop Liquid Metaball Navigation */}
             <nav className="hidden lg:flex items-center relative z-10">
               <LiquidCluster
+                persistKey="ticket-marketing-nav"
                 activeId={activeId}
-                className="p-1 rounded-full bg-white/[0.03] border border-white/[0.08]"
-                pillTint="rgba(139, 92, 246, 0.38)"
+                className="p-1 rounded-full liquid-glass liquid-glass-subtle border border-white/[0.10]"
+                pillTint="rgba(139, 92, 246, 0.44)"
                 items={navLinks.map((item) => {
                   const Icon = item.icon;
                   const isActive = pathname === item.href || active === item.id;
@@ -169,7 +170,7 @@ export function TicketMarketingFrame({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.98 }}
               transition={spring.liquid}
-              className="lg:hidden mt-2 overflow-hidden rounded-3xl liquid-glass-dropdown lg-chromatic"
+              className="lg:hidden mt-2 overflow-hidden rounded-2xl liquid-glass-dropdown lg-chromatic"
             >
             <div className="px-4 pt-3 pb-5 space-y-1">
               {navLinks.map((item) => {

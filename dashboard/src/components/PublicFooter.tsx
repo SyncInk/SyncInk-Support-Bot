@@ -52,7 +52,7 @@ export function PublicFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="w-full relative mt-8 border-t border-white/[0.1] bg-[#060916]/60 backdrop-blur-2xl text-slate-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]">
+    <footer className="w-full relative mt-8 liquid-glass liquid-glass-surface border-t border-white/[0.12] border-x-0 border-b-0 text-slate-400">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8">
           {/* Brand Column */}
