@@ -526,7 +526,7 @@ function ReleaseCard({
               transition={{ duration: 0.24, ease: ease.inOut }}
               className="overflow-hidden border-t border-white/[0.06]"
             >
-              <div className="p-4 sm:p-6 bg-[#090c14]/70 space-y-5">
+              <div className="p-4 sm:p-6 bg-white/[0.015] space-y-5">
                 {/* In-card Section Filter Switcher (only when multiple change categories exist) */}
                 {availableSections.length > 2 && (
                   <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
@@ -948,7 +948,7 @@ export default function UpdatesPage() {
                 activeId={activeTab}
                 onSelect={(id) => setActiveTab(id as "curated" | "commits")}
                 className="p-1 rounded-full liquid-glass liquid-glass-capsule shrink-0 max-w-full"
-                pillTint="rgba(88, 101, 242, 0.55)"
+                pillTint="rgba(255, 255, 255, 0.16)"
                 items={[
                   {
                     id: "curated",
@@ -1016,7 +1016,7 @@ export default function UpdatesPage() {
                     activeId={selectedCategory}
                     onSelect={(id) => setSelectedCategory(id)}
                     className="p-1 rounded-full liquid-glass liquid-glass-subtle max-w-full"
-                    pillTint="rgba(99, 128, 255, 0.44)"
+                    pillTint="rgba(255, 255, 255, 0.16)"
                     scrollable
                     items={CATEGORY_FILTERS.map((cat) => ({
                       id: cat.id,
@@ -1066,7 +1066,7 @@ export default function UpdatesPage() {
                 scrollable
                 className="p-0.5 rounded-full min-w-0 flex-1"
                 itemClassName="!px-2.5 !py-1 !text-[11px]"
-                pillTint="rgba(88, 101, 242, 0.55)"
+                pillTint="rgba(255, 255, 255, 0.16)"
                 items={PRODUCT_FILTERS.map((prod) => ({
                   id: prod,
                   label: (

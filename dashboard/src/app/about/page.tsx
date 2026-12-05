@@ -29,7 +29,6 @@ import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { spring, transition } from "@/lib/motion-tokens";
 import { LiquidGlass, LiquidButton, LiquidCluster } from "@/components/liquid/LiquidSurface";
-import { LiquidGlassField } from "@/components/ui/liquid-glass-field";
 
 type BotFilter = "all" | "ticket" | "voice" | "radio" | "security";
 
@@ -342,30 +341,49 @@ export default function AboutPage() {
                 </div>
               </div>
             </motion.div>
-            {/* Interactive WebGL2 Optical Field (StarKnightt foundation + Multi-Surface SDF) */}
-            <div className="mt-8 h-52 sm:h-64 rounded-2xl border border-white/[0.09] overflow-hidden relative">
-              <LiquidGlassField
-                text={["SyncInk", "Ecosystem"]}
-                subText="Interactive Optical Architecture"
-                tagline="Drag lenses together to merge · Click a droplet to filter below"
-                backgroundColor="#04050b"
-                textColor="#f8fafc"
-                accentColors={["#5865f2", "#7c3aed", "#a78bfa"]}
-                frost={0.03}
-                magnification={1.15}
-                refraction={0.58}
-                mergeRadius={26}
-                nodes={[
-                  { id: "ticket", x: 0.20, y: 0.50, radius: 44, tint: "#60a5fa" },
-                  { id: "voice", x: 0.40, y: 0.50, radius: 44, tint: "#22d3ee" },
-                  { id: "radio", x: 0.60, y: 0.50, radius: 44, tint: "#a78bfa" },
-                  { id: "security", x: 0.80, y: 0.50, radius: 44, tint: "#34d399" },
-                ]}
-                onNodeClick={(id) => {
-                  setSelectedBot(id as BotFilter);
-                  document.getElementById("bots")?.scrollIntoView({ behavior: "smooth" });
-                }}
-              />
+            {/* Real Optical Liquid Glass Platform Modules (Interactive Cards — zero circular lenses) */}
+            <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              {BOT_SPECS.map((bot) => {
+                const active = selectedBot === bot.id;
+                return (
+                  <LiquidGlass
+                    key={bot.id}
+                    variant="surface"
+                    physics
+                    physicsGroup="about-ecosystem"
+                    magnetic={0.18}
+                    onClick={() => {
+                      setSelectedBot(bot.id);
+                      document.getElementById("bots")?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedBot(bot.id);
+                        document.getElementById("bots")?.scrollIntoView({ behavior: "smooth" });
+                      }
+                    }}
+                    className={`p-4 rounded-2xl cursor-pointer select-none text-left transition-colors ${
+                      active ? "ring-1 ring-white/25" : ""
+                    }`}
+                  >
+                    <div className="relative z-10 flex items-center justify-between gap-2 mb-2">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                        {bot.availability}
+                      </span>
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-500" />
+                    </div>
+                    <div className="relative z-10 text-sm font-semibold text-white">
+                      {bot.name}
+                    </div>
+                    <div className="relative z-10 text-[11px] text-slate-400 mt-1 line-clamp-2">
+                      {bot.tagline}
+                    </div>
+                  </LiquidGlass>
+                );
+              })}
             </div>
           </section>
 
@@ -485,7 +503,7 @@ export default function AboutPage() {
                 onSelect={(id) => setSelectedBot(id as BotFilter)}
                 scrollable
                 className="p-1 rounded-full liquid-glass liquid-glass-capsule shrink-0 max-w-full"
-                pillTint="rgba(88, 101, 242, 0.52)"
+                pillTint="rgba(255, 255, 255, 0.16)"
                 items={[
                   { id: "all", label: "All bots" },
                   { id: "ticket", label: "Ticket" },
@@ -650,7 +668,7 @@ export default function AboutPage() {
                   roundedClass="rounded-xl"
                   className="p-1.5 rounded-2xl liquid-glass liquid-glass-surface border border-white/[0.08]"
                   itemClassName="!px-3 sm:!px-3.5 !py-2.5 lg:!py-3.5 !justify-start lg:!justify-between !text-left lg:!w-full"
-                  pillTint="rgba(59, 130, 246, 0.34)"
+                  pillTint="rgba(255, 255, 255, 0.16)"
                   items={ARCHITECTURE_LAYERS.map((layer) => {
                     const Icon = layer.icon;
                     const active = activeLayer === layer.id;

@@ -123,7 +123,7 @@ export default function DedicatedFaqsPage() {
             setCategoryFilter(id);
             setOpenIndices([0]);
           }}
-          pillTint="rgba(147, 51, 234, 0.44)"
+          pillTint="rgba(255, 255, 255, 0.16)"
           className="p-1 rounded-2xl liquid-glass liquid-glass-capsule"
           roundedClass="rounded-xl"
           items={[
@@ -226,7 +226,7 @@ export default function DedicatedFaqsPage() {
           href={SUPPORT_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="liquid-glass-btn liquid-btn-purple inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white shrink-0 relative z-10 touch-manipulation"
+          className="liquid-glass-btn liquid-btn-glass inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white shrink-0 relative z-10 touch-manipulation"
         >
           <span>Ask on Discord Support Server</span>
           <MessageSquare className="w-4 h-4" />

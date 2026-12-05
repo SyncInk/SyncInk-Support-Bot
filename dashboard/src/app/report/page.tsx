@@ -478,7 +478,7 @@ export default function ReportPortalPage() {
               activeId={activeTab}
               onSelect={(id) => setActiveTab(id as "submit" | "cases")}
               className="p-1 rounded-full liquid-glass liquid-glass-capsule w-fit"
-              pillTint="rgba(88, 101, 242, 0.52)"
+              pillTint="rgba(255, 255, 255, 0.16)"
               items={[
                 {
                   id: "submit",

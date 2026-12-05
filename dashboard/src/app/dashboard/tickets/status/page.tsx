@@ -96,8 +96,8 @@ export default function DedicatedStatusPage() {
     >
       <div className="space-y-6">
         {/* Main Operational Banner */}
-        <div className="rounded-xl border border-emerald-500/25 bg-[#0c1412] p-5 sm:p-6">
-          <div className="flex items-center gap-3.5">
+        <div className="liquid-glass liquid-glass-surface rounded-xl border-emerald-500/25 p-5 sm:p-6">
+          <div className="flex items-center gap-3.5 relative z-10">
             <span className="relative flex h-3 w-3 shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500" />
@@ -113,17 +113,17 @@ export default function DedicatedStatusPage() {
 
         {/* Quick Highlights Bar */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="p-5 rounded-xl bg-[#0c0f18] border border-white/[0.08] flex flex-col gap-1">
-            <span className="text-2xl font-semibold text-white font-mono tabular-nums">99.96%</span>
-            <span className="text-xs text-slate-400">Overall 90-day uptime</span>
+          <div className="liquid-glass liquid-glass-surface p-5 rounded-xl flex flex-col gap-1">
+            <span className="relative z-10 text-2xl font-semibold text-white font-mono tabular-nums">99.96%</span>
+            <span className="relative z-10 text-xs text-slate-400">Overall 90-day uptime</span>
           </div>
-          <div className="p-5 rounded-xl bg-[#0c0f18] border border-white/[0.08] flex flex-col gap-1">
-            <span className="text-2xl font-semibold text-emerald-400 font-mono tabular-nums">21ms</span>
-            <span className="text-xs text-slate-400">Avg cluster latency</span>
+          <div className="liquid-glass liquid-glass-surface p-5 rounded-xl flex flex-col gap-1">
+            <span className="relative z-10 text-2xl font-semibold text-emerald-400 font-mono tabular-nums">21ms</span>
+            <span className="relative z-10 text-xs text-slate-400">Avg cluster latency</span>
           </div>
-          <div className="p-5 rounded-xl bg-[#0c0f18] border border-white/[0.08] flex flex-col gap-1">
-            <span className="text-2xl font-semibold text-purple-300 font-mono tabular-nums">0 Active</span>
-            <span className="text-xs text-slate-400">Service disruptions</span>
+          <div className="liquid-glass liquid-glass-surface p-5 rounded-xl flex flex-col gap-1">
+            <span className="relative z-10 text-2xl font-semibold text-slate-100 font-mono tabular-nums">0 Active</span>
+            <span className="relative z-10 text-xs text-slate-400">Service disruptions</span>
           </div>
         </div>
 
@@ -137,7 +137,7 @@ export default function DedicatedStatusPage() {
             return (
               <div
                 key={comp.id}
-                className="group rounded-2xl border border-white/[0.08] bg-[#0e121d] p-5 sm:p-6 hover:border-purple-500/30 transition-all space-y-4"
+                className="group liquid-glass liquid-glass-surface rounded-2xl p-5 sm:p-6 transition-all space-y-4"
               >
                 <div className="flex justify-between items-center flex-wrap gap-3">
                   <div className="flex items-center gap-3">

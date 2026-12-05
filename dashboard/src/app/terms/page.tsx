@@ -238,7 +238,7 @@ export default function UnifiedTermsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               
               {/* Card 1: Ticket Bot Complete Directory */}
-              <div className="p-5 sm:p-6 rounded-xl bg-[#0c0f18] border border-white/[0.08] space-y-5 flex flex-col justify-between">
+              <div className="liquid-glass liquid-glass-surface p-5 sm:p-6 rounded-xl space-y-5 flex flex-col justify-between">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -308,7 +308,7 @@ export default function UnifiedTermsPage() {
               </div>
 
               {/* Card 2: Voice Bot Complete Directory */}
-              <div className="p-5 sm:p-6 rounded-xl bg-[#0c0f18] border border-white/[0.08] space-y-5 flex flex-col justify-between">
+              <div className="liquid-glass liquid-glass-surface p-5 sm:p-6 rounded-xl space-y-5 flex flex-col justify-between">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">

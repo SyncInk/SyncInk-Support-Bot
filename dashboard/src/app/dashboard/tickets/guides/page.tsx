@@ -79,7 +79,7 @@ export default function DedicatedGuidesPage() {
         {guideSteps.map((step) => (
           <article
             key={step.title}
-            className="group relative rounded-2xl border border-white/[0.08] bg-[#0e121d] p-6 hover:border-purple-500/40 hover:shadow-[0_4px_24px_rgba(139,76,255,0.12)] transition-all duration-300 flex flex-col justify-between"
+            className="group relative liquid-glass liquid-glass-surface rounded-2xl p-6 transition-all duration-300 flex flex-col justify-between"
           >
             <div>
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
@@ -124,22 +124,22 @@ export default function DedicatedGuidesPage() {
       </div>
 
       {/* Assistance Card */}
-      <div className="p-6 rounded-2xl bg-[#0e121d] border border-white/[0.08] hover:border-purple-500/30 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 mt-8">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-purple-300 font-bold text-sm sm:text-base">
-            <ShieldCheck className="w-5 h-5 text-purple-400" />
+      <div className="liquid-glass liquid-glass-surface p-6 rounded-2xl transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 mt-8">
+        <div className="space-y-1.5 relative z-10">
+          <div className="flex items-center gap-2 text-slate-200 font-bold text-sm sm:text-base">
+            <ShieldCheck className="w-5 h-5 text-sky-300" />
             <span>Need Help With Complex Permissions or Customization?</span>
           </div>
           <p className="text-xs sm:text-sm text-slate-400 max-w-2xl leading-relaxed">
             Our support team and developer community are ready to assist you in getting your server configured smoothly.
           </p>
         </div>
-        <div className="flex items-center gap-3 shrink-0 flex-wrap">
+        <div className="flex items-center gap-3 shrink-0 flex-wrap relative z-10">
           <a
             href={SUPPORT_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs sm:text-sm font-bold text-white transition-all shadow-lg shadow-purple-950/50 border border-purple-400/40"
+            className="liquid-glass-btn liquid-btn-primary inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white"
           >
             <span>Join Discord Support</span>
             <ExternalLink className="w-4 h-4" />
@@ -148,7 +148,7 @@ export default function DedicatedGuidesPage() {
             href={INVITE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#161b26] hover:bg-[#1c2331] text-xs sm:text-sm font-semibold text-slate-200 hover:text-white border border-white/10 transition-all"
+            className="liquid-glass-btn liquid-btn-glass inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-200 hover:text-white"
           >
             <span>Invite Bot</span>
           </a>

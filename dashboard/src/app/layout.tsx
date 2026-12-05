@@ -199,7 +199,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: safeJsonLdString(jsonLd) }}
         />
       </head>
-      <body className="min-h-screen bg-[#050711] text-slate-100 font-sans antialiased overflow-x-hidden selection:bg-brand-blue selection:text-white">
+      <body className="min-h-screen bg-[#050609] text-slate-100 font-sans antialiased overflow-x-hidden selection:bg-slate-200 selection:text-[#050609]">
         <LiquidProvider>{children}</LiquidProvider>
       </body>
     </html>

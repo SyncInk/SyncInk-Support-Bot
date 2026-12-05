@@ -932,7 +932,7 @@ export default function RadioDashboardPage() {
               activeId={commandCategory}
               onSelect={(id) => setCommandCategory(id as "all" | "playback" | "queue" | "radio" | "ai")}
               className="p-1 rounded-full liquid-glass liquid-glass-capsule w-fit"
-              pillTint="rgba(168, 85, 247, 0.55)"
+              pillTint="rgba(255, 255, 255, 0.16)"
               scrollable
               items={(["all", "playback", "queue", "radio", "ai"] as const).map((cat) => ({
                 id: cat,

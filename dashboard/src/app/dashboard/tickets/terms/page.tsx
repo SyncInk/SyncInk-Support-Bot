@@ -233,7 +233,7 @@ export default function DedicatedTermsPage() {
             return (
               <div
                 key={idx}
-                className="p-4 rounded-2xl bg-[#0e121d] border border-white/[0.08] flex flex-col gap-1.5"
+                className="liquid-glass liquid-glass-surface p-4 rounded-2xl flex flex-col gap-1.5"
               >
                 <div className="flex items-center gap-2">
                   <Icon className={`w-4 h-4 ${item.color}`} />
@@ -246,7 +246,7 @@ export default function DedicatedTermsPage() {
         </div>
 
         {/* Quick Navigation Anchor Pills */}
-        <div className="flex flex-wrap items-center gap-2 p-4 rounded-2xl bg-[#0e121d] border border-white/[0.08]">
+        <div className="liquid-glass liquid-glass-surface flex flex-wrap items-center gap-2 p-4 rounded-2xl">
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-2 font-mono">Jump to Clause:</span>
           {TERMS_SECTIONS.map((sec) => (
             <a
@@ -289,7 +289,7 @@ export default function DedicatedTermsPage() {
               <div
                 key={sec.id}
                 id={sec.id}
-                className="group relative rounded-2xl border border-white/[0.08] bg-[#0e121d] p-6 hover:border-purple-500/40 hover:shadow-[0_4px_24px_rgba(139,76,255,0.12)] transition-all duration-300 scroll-mt-24"
+                className="group relative liquid-glass liquid-glass-surface rounded-2xl p-6 transition-all duration-300 scroll-mt-24"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
                   <div className="flex items-center gap-3">
@@ -356,10 +356,10 @@ export default function DedicatedTermsPage() {
         </section>
 
         {/* Contact Legal Inquiry Card */}
-        <div className="p-6 rounded-2xl bg-[#0e121d] border border-white/[0.08] hover:border-purple-500/30 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2 text-purple-300 font-bold text-sm sm:text-base">
-              <MessageSquare className="w-5 h-5 text-purple-400" />
+        <div className="liquid-glass liquid-glass-surface p-6 rounded-2xl transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+          <div className="space-y-1.5 relative z-10">
+            <div className="flex items-center gap-2 text-slate-200 font-bold text-sm sm:text-base">
+              <MessageSquare className="w-5 h-5 text-sky-300" />
               <span>Questions or Enterprise Licensing Inquiries?</span>
             </div>
             <p className="text-xs sm:text-sm text-slate-400 max-w-2xl leading-relaxed">
@@ -370,7 +370,7 @@ export default function DedicatedTermsPage() {
             href={SUPPORT_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs sm:text-sm font-bold text-white transition-all shrink-0 shadow-lg shadow-purple-950/50 border border-purple-400/40"
+            className="liquid-glass-btn liquid-btn-primary inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white shrink-0 relative z-10"
           >
             <span>Contact Support Server</span>
             <ExternalLink className="w-4 h-4" />

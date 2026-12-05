@@ -65,8 +65,8 @@ function FeatureItem({
   icon: Icon,
   title,
   description,
-  accentClass = "text-blue-400 bg-blue-500/10",
-  physicsGroup: _physicsGroup,
+  accentClass = "text-sky-300 bg-white/[0.06]",
+  physicsGroup,
 }: {
   icon: React.ElementType;
   title: string;
@@ -76,15 +76,21 @@ function FeatureItem({
 }) {
   const [iconBg, iconColor] = accentClass.split(" ");
   return (
-    <div className="p-3.5 rounded-xl bg-white/[0.015] border border-white/[0.05] hover:border-white/[0.11] hover:bg-white/[0.03] transition-colors space-y-1.5">
-      <div className="flex items-center gap-2.5">
-        <div className={`w-7 h-7 rounded-lg ${iconBg} border border-white/[0.09] flex items-center justify-center shrink-0`}>
+    <LiquidGlass
+      variant="subtle"
+      physics
+      physicsGroup={physicsGroup}
+      magnetic={0.14}
+      className="p-3.5 rounded-xl space-y-1.5 cursor-grab active:cursor-grabbing select-none"
+    >
+      <div className="relative z-10 flex items-center gap-2.5">
+        <div className={`w-7 h-7 rounded-lg ${iconBg} border border-white/[0.12] flex items-center justify-center shrink-0`}>
           <Icon className={`w-3.5 h-3.5 ${iconColor}`} />
         </div>
         <span className="font-medium text-sm text-white">{title}</span>
       </div>
-      <p className="text-xs text-slate-300/85 leading-relaxed pl-[38px]">{description}</p>
-    </div>
+      <p className="relative z-10 text-xs text-slate-300/85 leading-relaxed pl-[38px]">{description}</p>
+    </LiquidGlass>
   );
 }
 
@@ -573,11 +579,11 @@ export default function HomePage() {
                   <LiquidButton
                     href="https://discord.com/oauth2/authorize?client_id=1500567606648897819&permissions=8&scope=bot%20applications.commands"
                     external
-                    tone="purple"
+                    tone="primary"
                     physicsGroup="bot3-cta"
                     className="flex-1 lg:flex-initial h-9 px-4 rounded-full font-medium text-xs"
                   >
-                    <ExternalLink className="w-3.5 h-3.5 text-purple-100" />
+                    <ExternalLink className="w-3.5 h-3.5 text-slate-100" />
                     <span>Invite bot</span>
                   </LiquidButton>
                   <LiquidButton
@@ -610,10 +616,10 @@ export default function HomePage() {
               </div>
 
               {/* Audia AI Embedded Engine Rack with Live Studio Telemetry */}
-              <div className="my-5 p-4 rounded-xl bg-white/[0.02] border border-white/[0.07]">
-                <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <LiquidGlass variant="subtle" physics physicsGroup="bot3-rack" className="my-5 p-4 rounded-xl">
+                <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-white/[0.03] border border-white/[0.09] p-1.5 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-white/[0.04] border border-white/[0.10] p-1.5 flex items-center justify-center shrink-0">
                       <img
                         src="/audia-symbol.png"
                         alt="Audia AI Logo"
@@ -626,7 +632,7 @@ export default function HomePage() {
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold text-white">Audia AI Engine</span>
-                        <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-200 border border-purple-400/25">
+                        <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-white/[0.06] text-slate-200 border border-white/[0.12]">
                           v1.0 Core
                         </span>
                       </div>
@@ -639,12 +645,12 @@ export default function HomePage() {
                   <div className="flex flex-wrap items-center gap-2.5 self-stretch md:self-auto justify-between md:justify-end border-t md:border-t-0 pt-3 md:pt-0 border-white/[0.07]">
                     <div className="flex items-center gap-1.5 text-xs text-slate-300">
                       <span className="text-[11px] font-mono text-slate-400">Commands:</span>
-                      <code className="text-purple-200 font-mono bg-white/[0.04] px-2 py-0.5 rounded-full border border-white/[0.1] text-[11px]">/audia</code>
+                      <code className="text-slate-100 font-mono bg-white/[0.04] px-2 py-0.5 rounded-full border border-white/[0.1] text-[11px]">/audia</code>
                     </div>
                     <LiquidButton
                       href="/audia"
                       tone="glass"
-                      className="text-xs font-medium text-purple-200 px-3 py-1 rounded-full"
+                      className="text-xs font-medium text-slate-100 px-3 py-1 rounded-full"
                     >
                       <span>Engine architecture</span>
                       <ArrowRight className="w-3 h-3" />
@@ -653,7 +659,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Real-Time Studio Telemetry Metrics */}
-                <div className="mt-3.5 pt-3.5 border-t border-white/[0.07] grid grid-cols-2 sm:grid-cols-4 gap-y-3 sm:gap-y-0 sm:divide-x divide-white/[0.07] text-xs">
+                <div className="relative z-10 mt-3.5 pt-3.5 border-t border-white/[0.07] grid grid-cols-2 sm:grid-cols-4 gap-y-3 sm:gap-y-0 sm:divide-x divide-white/[0.07] text-xs">
                   <div className="sm:pr-3">
                     <div className="text-[10px] text-slate-400 font-mono uppercase">Audio format</div>
                     <div className="font-mono text-xs font-medium text-slate-100 mt-0.5">Opus 48kHz Stereo</div>
@@ -674,7 +680,7 @@ export default function HomePage() {
                     <div className="font-mono text-xs font-medium text-emerald-400 mt-0.5">Strict zero-bleed</div>
                   </div>
                 </div>
-              </div>
+              </LiquidGlass>
 
               {/* Genre / Mood Showcase */}
               <div className="pt-1 pb-4">

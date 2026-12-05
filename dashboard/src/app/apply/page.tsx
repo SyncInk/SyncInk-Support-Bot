@@ -1071,7 +1071,7 @@ export default function ApplyPage() {
                   onSelect={(id) => switchRoleTab(id as "staff" | "developer")}
                   className="p-1 rounded-full liquid-glass liquid-glass-capsule w-full sm:w-fit"
                   itemClassName="min-w-[130px] justify-center py-2"
-                  pillTint="rgba(88, 101, 242, 0.48)"
+                  pillTint="rgba(255, 255, 255, 0.16)"
                   items={[
                     {
                       id: "staff",

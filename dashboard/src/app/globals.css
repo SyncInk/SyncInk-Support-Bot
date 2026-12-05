@@ -3,11 +3,11 @@
 @tailwind utilities;
 
 :root {
-  --background: #050711;
-  --surface: rgba(10, 15, 28, 0.18);
-  --surface-card: rgba(12, 18, 34, 0.22);
-  --surface-hover: rgba(20, 29, 52, 0.30);
-  --border: rgba(255, 255, 255, 0.12);
+  --background: #050609;
+  --surface: rgba(12, 14, 20, 0.24);
+  --surface-card: rgba(14, 17, 24, 0.26);
+  --surface-hover: rgba(22, 26, 36, 0.34);
+  --border: rgba(255, 255, 255, 0.11);
   --brand-blue: #5865F2;
   --brand-cyan: #06b6d4;
   --brand-emerald: #10b981;
@@ -16,14 +16,29 @@
 html {
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
+  background-color: #050609;
 }
 
 body {
-  background-color: var(--background);
+  background-color: #050609;
   color: #f1f5f9;
   font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   overflow-x: hidden;
+}
+
+/* ─── Strictly Static Near-Black Square Grid Background ─────────────── */
+.lg-static-grid-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #050609;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.036) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.036) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-position: 0 0;
 }
 
 code,
@@ -39,17 +54,16 @@ pre,
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(5, 7, 17, 0.7);
+  background: #050609;
 }
 ::-webkit-scrollbar-thumb {
   background: rgba(148, 163, 184, 0.22);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(99, 128, 255, 0.65);
+  background: rgba(203, 213, 225, 0.45);
 }
 
-/* Hide scrollbars cleanly for swipeable mobile rails */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -59,13 +73,12 @@ pre,
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   LIVING LIQUID GLASS — CRYSTAL-CLEAR OPTICAL MATERIAL SYSTEM
+   REAL OPTICAL LIQUID GLASS MATERIAL SYSTEM
    ───────────────────────────────────────────────────────────────────────
-   Engineered to look like translucent optical glass & water, NOT cloudy frothing:
-   1. Ultra-clear transmission with restrained optical micro-refraction (6-12px)
-   2. Directional Schlick-inspired Fresnel rim + whisper chromatic edge dispersion
-   3. Dynamic cursor specular glide & fluid wave contact ripples
-   4. Soft-body GPU displacement vars (--lg-*) with viscous fluid damping
+   Clear optical quartz appearance + sharp undistorted content layer.
+   When `data-lg-gl="true"` is active on page elements, WebGL2 (#version 300 es)
+   renders the curved-edge refraction, chromatic dispersion, Fresnel bevel,
+   and multi-box `sminCubic` liquid bridging directly behind the content.
    ═══════════════════════════════════════════════════════════════════════ */
 
 :where(.liquid-glass, .liquid-glass-card, .liquid-glass-btn, .glass-panel, .glass-card) {
@@ -73,126 +86,119 @@ pre,
 }
 
 .liquid-glass {
-  --lg-lx: 50%;
-  --lg-ly: 12%;
   --lg-angle: 138deg;
   --lg-glow: 0;
-  --lg-accent: rgba(255, 255, 255, 0.04);
   --lg-dx: 0px;
   --lg-dy: 0px;
-  --lg-sx: 1;
-  --lg-sy: 1;
-  --lg-skew-x: 0deg;
-  --lg-skew-y: 0deg;
   --lg-ripple-x: 50%;
   --lg-ripple-y: 50%;
   background:
     linear-gradient(
-      158deg,
-      rgba(255, 255, 255, 0.068) 0%,
-      rgba(255, 255, 255, 0.015) 44%,
-      rgba(8, 12, 24, 0.12) 100%
-    ),
-    rgba(8, 12, 24, 0.10);
-  backdrop-filter: blur(11px) saturate(165%) contrast(106%) brightness(106%);
-  -webkit-backdrop-filter: blur(11px) saturate(165%) contrast(106%) brightness(106%);
-  border: 1px solid rgba(255, 255, 255, 0.115);
+      160deg,
+      rgba(255, 255, 255, 0.045) 0%,
+      rgba(255, 255, 255, 0.012) 48%,
+      rgba(8, 10, 15, 0.14) 100%
+    );
+  backdrop-filter: blur(4px) saturate(125%) contrast(104%);
+  -webkit-backdrop-filter: blur(4px) saturate(125%) contrast(104%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
     inset 0 -1px 0 rgba(255, 255, 255, 0.04),
-    0 12px 32px -18px rgba(0, 0, 0, 0.45);
+    0 12px 30px -16px rgba(0, 0, 0, 0.55);
   transition:
-    border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    background 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Material Variants — Transparent Crystal Optical Hierarchy */
 .liquid-glass-surface {
-  background-color: rgba(8, 12, 24, 0.09);
-  backdrop-filter: blur(10px) saturate(160%) contrast(105%) brightness(105%);
-  -webkit-backdrop-filter: blur(10px) saturate(160%) contrast(105%) brightness(105%);
+  background-color: rgba(10, 12, 18, 0.18);
+  backdrop-filter: blur(4px) saturate(125%) contrast(104%);
+  -webkit-backdrop-filter: blur(4px) saturate(125%) contrast(104%);
 }
 
 .liquid-glass-elevated {
-  background-color: rgba(10, 15, 28, 0.14);
-  backdrop-filter: blur(13px) saturate(170%) contrast(106%) brightness(106%);
-  -webkit-backdrop-filter: blur(13px) saturate(170%) contrast(106%) brightness(106%);
+  background-color: rgba(12, 14, 20, 0.24);
+  backdrop-filter: blur(6px) saturate(130%) contrast(105%);
+  -webkit-backdrop-filter: blur(6px) saturate(130%) contrast(105%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
     inset 0 -1px 0 rgba(255, 255, 255, 0.05),
-    0 18px 40px -20px rgba(0, 0, 0, 0.52);
+    0 18px 40px -18px rgba(0, 0, 0, 0.62);
 }
 
 .liquid-glass-capsule {
   background:
     linear-gradient(
-      172deg,
-      rgba(255, 255, 255, 0.09) 0%,
-      rgba(255, 255, 255, 0.018) 46%,
-      rgba(8, 12, 24, 0.13) 100%
-    ),
-    rgba(8, 12, 24, 0.12);
-  backdrop-filter: blur(14px) saturate(175%) contrast(106%) brightness(106%);
-  -webkit-backdrop-filter: blur(14px) saturate(175%) contrast(106%) brightness(106%);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+      170deg,
+      rgba(255, 255, 255, 0.065) 0%,
+      rgba(255, 255, 255, 0.015) 48%,
+      rgba(8, 10, 16, 0.22) 100%
+    );
+  backdrop-filter: blur(8px) saturate(135%) contrast(105%);
+  -webkit-backdrop-filter: blur(8px) saturate(135%) contrast(105%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
     inset 0 -1px 0 rgba(255, 255, 255, 0.04),
-    0 14px 36px -18px rgba(0, 0, 0, 0.56);
+    0 14px 36px -18px rgba(0, 0, 0, 0.62);
 }
 
 .liquid-glass-panel {
-  background-color: rgba(8, 12, 24, 0.12);
-  backdrop-filter: blur(11px) saturate(155%) contrast(105%) brightness(105%);
-  -webkit-backdrop-filter: blur(11px) saturate(155%) contrast(105%) brightness(105%);
+  background-color: rgba(10, 12, 18, 0.22);
+  backdrop-filter: blur(6px) saturate(130%);
+  -webkit-backdrop-filter: blur(6px) saturate(130%);
 }
 
 .liquid-glass-modal {
   background:
     linear-gradient(
       168deg,
-      rgba(255, 255, 255, 0.065) 0%,
-      rgba(255, 255, 255, 0.015) 35%,
-      rgba(6, 9, 18, 0.72) 100%
+      rgba(255, 255, 255, 0.06) 0%,
+      rgba(255, 255, 255, 0.014) 36%,
+      rgba(7, 9, 14, 0.78) 100%
     ),
-    rgba(8, 12, 22, 0.68);
-  backdrop-filter: blur(18px) saturate(155%) contrast(107%);
-  -webkit-backdrop-filter: blur(18px) saturate(155%) contrast(107%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+    rgba(8, 10, 15, 0.72);
+  backdrop-filter: blur(12px) saturate(135%) contrast(105%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%) contrast(105%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.24),
     inset 0 -1px 0 rgba(255, 255, 255, 0.05),
-    0 24px 64px -20px rgba(0, 0, 0, 0.72);
+    0 24px 64px -20px rgba(0, 0, 0, 0.78);
 }
 
 .liquid-glass-pill {
   background:
     linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
-  backdrop-filter: blur(8px) saturate(140%);
-  -webkit-backdrop-filter: blur(8px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(4px) saturate(125%);
+  -webkit-backdrop-filter: blur(4px) saturate(125%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .liquid-glass-subtle {
-  background: rgba(255, 255, 255, 0.025);
-  backdrop-filter: blur(8px) saturate(145%);
-  -webkit-backdrop-filter: blur(8px) saturate(145%);
-  border: 1px solid rgba(255, 255, 255, 0.085);
+  background: rgba(255, 255, 255, 0.02);
+  backdrop-filter: blur(3px) saturate(120%);
+  -webkit-backdrop-filter: blur(3px) saturate(120%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-/* Physics GPU Transform (smooth damped surface motion) */
+/* Layer 3 DOM Translation Only (NEVER scale/skew DOM text!) */
 .lg-physics-active {
-  transform:
-    translate3d(var(--lg-dx, 0px), var(--lg-dy, 0px), 0)
-    scale(var(--lg-sx, 1), var(--lg-sy, 1))
-    skew(var(--lg-skew-x, 0deg), var(--lg-skew-y, 0deg));
+  transform: translate3d(var(--lg-dx, 0px), var(--lg-dy, 0px), 0);
   will-change: transform;
 }
 
-/* Directional Hairline Fresnel Specular Edge — Delicate & Optically Accurate (zero neon glow) */
+.lg-dragging-active,
+.lg-dragging-active * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  cursor: grabbing !important;
+}
+
+/* Directional Hairline Fresnel Specular Edge (Neutral Optical Glass) */
 .liquid-glass::before,
 .glass-panel::before,
 .glass-card::before,
@@ -206,37 +212,38 @@ pre,
   z-index: 2;
   background: conic-gradient(
     from var(--lg-angle, 138deg) at 50% 50%,
-    rgba(255, 255, 255, 0.28) 0deg,
-    rgba(196, 224, 255, 0.12) 32deg,
-    rgba(255, 255, 255, 0.025) 95deg,
-    rgba(165, 180, 252, 0.08) 175deg,
-    rgba(255, 255, 255, 0.02) 245deg,
-    rgba(186, 210, 255, 0.12) 324deg,
-    rgba(255, 255, 255, 0.28) 360deg
+    rgba(255, 255, 255, 0.34) 0deg,
+    rgba(215, 232, 255, 0.14) 36deg,
+    rgba(255, 255, 255, 0.03) 105deg,
+    rgba(210, 224, 248, 0.10) 180deg,
+    rgba(255, 255, 255, 0.025) 250deg,
+    rgba(220, 236, 255, 0.14) 325deg,
+    rgba(255, 255, 255, 0.34) 360deg
   );
-  opacity: calc(0.45 + var(--lg-glow, 0) * 0.45);
+  opacity: calc(0.55 + var(--lg-glow, 0) * 0.45);
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  transition: opacity 0.25s ease-out;
+  transition: opacity 0.2s ease-out;
 }
 
+/* Controlled sub-pixel chromatic rim only on optical chrome */
 .lg-chromatic::before {
   background: conic-gradient(
     from var(--lg-angle, 138deg) at 50% 50%,
-    rgba(255, 255, 255, 0.34) 0deg,
-    rgba(165, 232, 252, 0.18) 28deg,
-    rgba(255, 255, 255, 0.03) 95deg,
-    rgba(167, 139, 250, 0.14) 175deg,
-    rgba(255, 255, 255, 0.03) 245deg,
-    rgba(147, 197, 253, 0.18) 324deg,
-    rgba(255, 255, 255, 0.34) 360deg
+    rgba(255, 255, 255, 0.38) 0deg,
+    rgba(196, 236, 255, 0.16) 30deg,
+    rgba(255, 255, 255, 0.03) 100deg,
+    rgba(226, 212, 255, 0.14) 180deg,
+    rgba(255, 255, 255, 0.03) 255deg,
+    rgba(190, 224, 255, 0.16) 328deg,
+    rgba(255, 255, 255, 0.38) 360deg
   );
 }
 
-/* Fixed overhead optical meniscus reflection & click expanding ripple */
+/* Overhead internal glass reflection + click ripple host */
 .liquid-glass::after,
 .liquid-glass-btn::after,
 .glass-card::after {
@@ -248,28 +255,28 @@ pre,
   z-index: 1;
   background: linear-gradient(
     158deg,
-    rgba(255, 255, 255, 0.04) 0%,
-    transparent 42%,
-    rgba(125, 211, 252, 0.015) 100%
+    rgba(255, 255, 255, calc(0.035 + var(--lg-glow, 0) * 0.045)) 0%,
+    transparent 44%,
+    rgba(255, 255, 255, 0.012) 100%
   );
-  opacity: 0.92;
+  opacity: 1;
 }
 
 @keyframes lg-ripple-burst {
   0% {
     background: radial-gradient(
       circle at var(--lg-ripple-x, 50%) var(--lg-ripple-y, 50%),
-      rgba(255, 255, 255, 0.26) 0%,
-      rgba(165, 220, 255, 0.11) 14%,
-      transparent 30%
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(220, 238, 255, 0.10) 16%,
+      transparent 34%
     );
-    opacity: 0.92;
+    opacity: 0.9;
   }
   100% {
     background: radial-gradient(
       circle at var(--lg-ripple-x, 50%) var(--lg-ripple-y, 50%),
       rgba(255, 255, 255, 0) 0%,
-      rgba(165, 220, 255, 0.05) 56%,
+      rgba(220, 238, 255, 0.04) 56%,
       transparent 82%
     );
     opacity: 0;
@@ -277,173 +284,149 @@ pre,
 }
 
 .lg-rippling::after {
-  animation: lg-ripple-burst 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: lg-ripple-burst 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Stage Contact Ripple */
-@keyframes lg-stage-wave {
-  0% {
-    width: 14px;
-    height: 14px;
-    opacity: 0.65;
-    border-width: 1.5px;
-  }
-  100% {
-    width: 220px;
-    height: 220px;
-    opacity: 0;
-    border-width: 1px;
-  }
+/* ─── WebGL2-Backed Transparent Host Override ──────────────────────────
+   When a page box is rendered by the WebGL2 Rounded-Rect SDF Canvas (`data-lg-gl="true"`),
+   hide redundant CSS borders/blurs so real WebGL2 curved refraction, chromatic bevels,
+   and `sminCubic` liquid bridges render natively behind sharp Layer 3 DOM text. */
+[data-lg-gl="true"] {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
-.lg-stage-ripple {
-  position: absolute;
-  border-radius: 9999px;
-  transform: translate(-50%, -50%);
-  border: 1px solid rgba(200, 230, 255, 0.42);
-  opacity: 0;
-  z-index: 4;
+[data-lg-gl="true"]::before,
+[data-lg-gl="true"]::after {
+  opacity: 0 !important;
 }
 
-.lg-stage-ripple.active {
-  animation: lg-stage-wave 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* ─── Crystal Optical Tactile Buttons ───────────────────────────────── */
+/* ─── Crystal Optical Tactile Buttons (Clear & Un-muddy) ────────────── */
 .liquid-glass-btn {
-  --lg-lx: 50%;
-  --lg-ly: 18%;
   --lg-angle: 138deg;
   --lg-glow: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  backdrop-filter: blur(10px) saturate(150%);
-  -webkit-backdrop-filter: blur(10px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(6px) saturate(135%);
+  -webkit-backdrop-filter: blur(6px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
-    0 6px 18px -10px rgba(0, 0, 0, 0.48);
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 8px 20px -12px rgba(0, 0, 0, 0.55);
   transition:
-    background 0.24s ease-out,
-    border-color 0.24s ease-out,
-    box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    border-color 0.22s ease-out,
+    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.22s ease-out;
   cursor: pointer;
 }
 
 .liquid-btn-glass {
-  background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.018) 55%, rgba(10, 14, 26, 0.14)),
-    rgba(12, 18, 34, 0.16);
+  background: linear-gradient(162deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.015) 55%, rgba(8, 10, 16, 0.18));
 }
 
 .liquid-btn-primary {
-  background:
-    linear-gradient(155deg, rgba(129, 140, 248, 0.44), rgba(88, 101, 242, 0.56) 55%, rgba(55, 65, 195, 0.64));
-  border-color: rgba(165, 180, 252, 0.36);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(148, 163, 184, 0.08) 55%, rgba(88, 101, 242, 0.18));
+  border-color: rgba(255, 255, 255, 0.24);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.36),
-    0 10px 24px -12px rgba(88, 101, 242, 0.42);
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 24px -12px rgba(0, 0, 0, 0.6);
 }
 
 .liquid-btn-cyan {
-  background:
-    linear-gradient(155deg, rgba(34, 211, 238, 0.36), rgba(8, 145, 178, 0.52) 55%, rgba(14, 116, 144, 0.58));
-  border-color: rgba(103, 232, 249, 0.30);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(34, 211, 238, 0.14) 60%, rgba(14, 116, 144, 0.16));
+  border-color: rgba(165, 243, 252, 0.26);
 }
 
 .liquid-btn-purple {
-  background:
-    linear-gradient(155deg, rgba(167, 139, 250, 0.38), rgba(124, 58, 237, 0.54) 55%, rgba(91, 33, 182, 0.62));
-  border-color: rgba(196, 181, 253, 0.30);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(167, 139, 250, 0.14) 60%, rgba(109, 40, 217, 0.16));
+  border-color: rgba(221, 214, 254, 0.26);
 }
 
 .liquid-btn-emerald {
-  background:
-    linear-gradient(155deg, rgba(52, 211, 153, 0.18), rgba(16, 185, 129, 0.12));
-  border-color: rgba(52, 211, 153, 0.26);
+  background: linear-gradient(155deg, rgba(52, 211, 153, 0.14), rgba(16, 185, 129, 0.10));
+  border-color: rgba(110, 231, 183, 0.24);
 }
 
 .liquid-btn-amber {
-  background:
-    linear-gradient(155deg, rgba(251, 191, 36, 0.18), rgba(217, 119, 6, 0.12));
-  border-color: rgba(251, 191, 36, 0.26);
+  background: linear-gradient(155deg, rgba(251, 191, 36, 0.14), rgba(217, 119, 6, 0.10));
+  border-color: rgba(253, 224, 71, 0.24);
 }
 
 .liquid-btn-danger {
-  background:
-    linear-gradient(155deg, rgba(248, 113, 113, 0.20), rgba(220, 38, 38, 0.14));
-  border-color: rgba(248, 113, 113, 0.28);
+  background: linear-gradient(155deg, rgba(248, 113, 113, 0.16), rgba(220, 38, 38, 0.12));
+  border-color: rgba(252, 165, 165, 0.24);
 }
 
 .liquid-btn-ghost {
   background: rgba(255, 255, 255, 0.025);
-  border-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.08);
   box-shadow: none;
 }
 
-/* ─── Liquid Concave Input / Search Lens ────────────────────────────── */
+/* ─── Liquid Concave Input / Search Glass ────────────────────────────── */
 .liquid-glass-input {
-  background:
-    linear-gradient(180deg, rgba(5, 8, 16, 0.48), rgba(10, 14, 26, 0.36));
-  backdrop-filter: blur(8px) saturate(135%);
-  -webkit-backdrop-filter: blur(8px) saturate(135%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(180deg, rgba(6, 8, 13, 0.42), rgba(12, 15, 22, 0.26));
+  backdrop-filter: blur(5px) saturate(125%);
+  -webkit-backdrop-filter: blur(5px) saturate(125%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
-    inset 0 2px 5px rgba(0, 0, 0, 0.36),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    inset 0 2px 5px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
   transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
 }
 
 .liquid-glass-input:focus {
-  border-color: rgba(147, 175, 255, 0.42);
+  border-color: rgba(255, 255, 255, 0.34);
   box-shadow:
-    inset 0 2px 5px rgba(0, 0, 0, 0.34),
-    0 0 0 2px rgba(88, 101, 242, 0.15);
+    inset 0 2px 5px rgba(0, 0, 0, 0.36),
+    0 0 0 2px rgba(255, 255, 255, 0.09);
 }
 
 /* ─── Liquid Popover / Dropdown Menu ────────────────────────────────── */
 .liquid-glass-dropdown {
   background:
-    linear-gradient(168deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.015) 35%, rgba(6, 9, 18, 0.78) 100%),
-    rgba(8, 12, 22, 0.72);
-  backdrop-filter: blur(18px) saturate(160%) contrast(106%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%) contrast(106%);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+    linear-gradient(168deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.015) 35%, rgba(6, 8, 13, 0.84) 100%),
+    rgba(8, 10, 15, 0.78);
+  backdrop-filter: blur(12px) saturate(140%) contrast(105%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%) contrast(105%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.22),
     inset 0 -1px 0 rgba(255, 255, 255, 0.04),
-    0 20px 50px -16px rgba(0, 0, 0, 0.76);
+    0 20px 50px -16px rgba(0, 0, 0, 0.8);
 }
 
 /* ─── Upgrade Legacy Console Surfaces Cleanly ───────────────────────── */
 .glass-panel {
-  background:
-    linear-gradient(168deg, rgba(255, 255, 255, 0.065), rgba(8, 12, 24, 0.16));
-  backdrop-filter: blur(11px) saturate(165%) contrast(106%);
-  -webkit-backdrop-filter: blur(11px) saturate(165%) contrast(106%);
+  background: linear-gradient(168deg, rgba(255, 255, 255, 0.048), rgba(10, 12, 18, 0.22));
+  backdrop-filter: blur(5px) saturate(130%) contrast(104%);
+  -webkit-backdrop-filter: blur(5px) saturate(130%) contrast(104%);
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 14px 36px -18px rgba(0, 0, 0, 0.48);
+    0 14px 36px -18px rgba(0, 0, 0, 0.55);
 }
 
 .glass-card {
-  background:
-    linear-gradient(168deg, rgba(255, 255, 255, 0.055), rgba(8, 12, 24, 0.14));
-  backdrop-filter: blur(10px) saturate(160%) contrast(105%);
-  -webkit-backdrop-filter: blur(10px) saturate(160%) contrast(105%);
+  background: linear-gradient(168deg, rgba(255, 255, 255, 0.042), rgba(10, 12, 18, 0.20));
+  backdrop-filter: blur(4px) saturate(125%) contrast(104%);
+  -webkit-backdrop-filter: blur(4px) saturate(125%) contrast(104%);
   border: 1px solid rgba(255, 255, 255, 0.11);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 10px 28px -16px rgba(0, 0, 0, 0.44);
+    0 10px 28px -16px rgba(0, 0, 0, 0.48);
   transition: border-color 0.22s ease-out, box-shadow 0.22s ease-out;
 }
 
 .glass-card:hover {
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.20);
 }
 
 @keyframes shimmer {

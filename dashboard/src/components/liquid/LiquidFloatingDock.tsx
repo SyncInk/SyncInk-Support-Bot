@@ -314,9 +314,9 @@ export function LiquidFloatingDock() {
                   <stop offset="100%" stopColor="rgba(255,255,255,0.06)" />
                 </linearGradient>
               </defs>
-              <path ref={bridgePathRef} fill="rgba(88, 101, 242, 0.36)" style={{ opacity: 0 }} />
-              <path ref={satPathRef} fill="rgba(88, 101, 242, 0.36)" style={{ opacity: 0 }} />
-              <path ref={fillPathRef} fill="rgba(88, 101, 242, 0.42)" style={{ opacity: 0 }} />
+              <path ref={bridgePathRef} fill="rgba(255, 255, 255, 0.14)" style={{ opacity: 0 }} />
+              <path ref={satPathRef} fill="rgba(255, 255, 255, 0.14)" style={{ opacity: 0 }} />
+              <path ref={fillPathRef} fill="rgba(255, 255, 255, 0.16)" style={{ opacity: 0 }} />
               <path
                 ref={rimPathRef}
                 fill="none"

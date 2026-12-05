@@ -1,10 +1,13 @@
 /**
- * SyncInk Apple Liquid Glass — Real-Time Soft-Body Physics & Surface Tension Engine
+ * SyncInk Real Liquid Glass — Multi-Surface Rounded-Rect Physics & Optical Bridging Engine
  *
- * Manages continuous 2D spring-damper integration, magnetic cursor/touch attraction,
- * neighbor collision deformation (area-conserving squash & stretch), fluid displacement,
- * short-range surface-tension meniscus attraction, and damped surface ripples without
- * triggering React state re-renders during 60fps animation frames.
+ * Manages:
+ * - Static layout anchors with zero-reflow arithmetic scroll projection
+ * - Cursor & touch hover reflection tracking + facing-boundary capillary attraction
+ * - True multi-box dragging (threshold-guarded so clicks & inputs stay crisp)
+ * - Pairwise approach -> boundary deformation -> smooth liquid bridge -> collision transfer -> damped separation
+ * - Expanding Gaussian click/tap ripples & damped press compression bounce
+ * - Strict zero-motion idle sleep when nobody is interacting
  */
 
 export interface LiquidImpulse {
@@ -21,6 +24,7 @@ export interface LiquidBodyConfig {
   id: string;
   element: HTMLElement;
   group?: string;
+  tier?: "page" | "chrome";
   magnetic?: boolean;
   magneticStrength?: number;
   magneticRange?: number;
@@ -38,156 +42,377 @@ export interface LiquidBodyConfig {
 export interface LiquidBodyRuntime {
   id: string;
   config: LiquidBodyConfig;
-  /** Cached viewport-space center & bounds */
+  tier: "page" | "chrome";
+  nestDepth: number;
+  groupHash: number;
+  /** Document-space rest center (or viewport center if fixed/sticky) */
+  docCx: number;
+  docCy: number;
+  isFixed: boolean;
+  /** Viewport-space current center & dimensions */
   cx: number;
   cy: number;
   width: number;
   height: number;
-  /** Current elastic offset from rest position (px) */
+  cornerRadius: number;
+  /** Elastic spring displacement from rest layout position (px) */
   dx: number;
   dy: number;
   /** Velocity (px/s) */
   vx: number;
   vy: number;
-  /** Area-conserving squash/stretch scale factors */
+  /** Area-conserving contact compression factors for shader only (NEVER warps DOM text!) */
   sx: number;
   sy: number;
-  /** Velocity-coupled shear skew (deg) */
-  skewX: number;
-  skewY: number;
-  /** Local spotlight coords (-1..1 around element center) */
+  /** Damped press scale pulse */
+  pressScale: number;
+  lastPressAt: number;
+  /** Local optical reflection coords (-1..1) & Fresnel light angle */
   localX: number;
   localY: number;
-  /** Incident light angle toward pointer/neighbor (deg) */
   lightAngle: number;
-  /** Intensity of magnetic / hover illumination (0..1) */
   glow: number;
-  /** Meniscus surface-tension neighbor vector */
+  /** Boundary deformation vector toward approaching/touching neighbor */
   mergeX: number;
   mergeY: number;
   mergeStrength: number;
-  /** Pressed / hovered / dragged states */
+  /** 0 when completely idle; >0 when hovered, pressed, dragged, or bridging */
+  interactWeight: number;
   hovered: boolean;
   pressed: boolean;
   dragging: boolean;
-  /** Active membrane ripples */
   lastRippleAt: number;
   lastRippleX: number;
   lastRippleY: number;
   rippleStrength: number;
-  /** Accumulated collision energy for contact wave */
   lastCollisionAt: number;
+  lastSyncedScrollY: number;
+  dirtyMeasure: boolean;
 }
 
-const DEFAULT_STIFFNESS = 195;
-const DEFAULT_DAMPING = 25.5;
-const DEFAULT_MAX_SHIFT = 12;
+export type GlobalLiquidListener = (
+  impulses: LiquidImpulse[],
+  pointer: { x: number; y: number; vx: number; vy: number; active: boolean }
+) => void;
+
+const DEFAULT_STIFFNESS = 185;
+const DEFAULT_DAMPING = 23.5; // Near-critical viscous damping (zeta ~ 0.86)
+const DEFAULT_MAX_SHIFT = 140;
+
+function hashGroup(group?: string): number {
+  if (!group) return 0;
+  let h = 2166136261;
+  for (let i = 0; i < group.length; i++) {
+    h ^= group.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ((h >>> 0) % 997) + 1;
+}
+
+function readElementGeometry(el: HTMLElement) {
+  const rect = el.getBoundingClientRect();
+  const cs = window.getComputedStyle(el);
+  const tl = parseFloat(cs.borderTopLeftRadius) || 14;
+  const isFixed = cs.position === "fixed" || cs.position === "sticky" || Boolean(el.closest("header, [role='dialog'], .liquid-glass-modal"));
+  const tier: "page" | "chrome" =
+    el.closest("header, [role='dialog'], .liquid-glass-dropdown, .liquid-glass-modal") ||
+    cs.position === "fixed"
+      ? "chrome"
+      : "page";
+  let nestDepth = 0;
+  let parent = el.parentElement;
+  while (parent) {
+    if (
+      parent.classList.contains("liquid-glass") ||
+      parent.classList.contains("glass-panel") ||
+      parent.classList.contains("glass-card") ||
+      parent.classList.contains("mk-card") ||
+      parent.classList.contains("mk-panel") ||
+      parent.classList.contains("section-card") ||
+      parent.classList.contains("panel-card")
+    ) {
+      nestDepth = 1;
+      break;
+    }
+    parent = parent.parentElement;
+  }
+  const scrollX = window.scrollX || 0;
+  const scrollY = window.scrollY || 0;
+  return {
+    cx: rect.left + rect.width * 0.5,
+    cy: rect.top + rect.height * 0.5,
+    docCx: rect.left + rect.width * 0.5 + (isFixed ? 0 : scrollX),
+    docCy: rect.top + rect.height * 0.5 + (isFixed ? 0 : scrollY),
+    width: rect.width,
+    height: rect.height,
+    cornerRadius: Math.min(tl, Math.min(rect.width, rect.height) * 0.5),
+    isFixed,
+    tier,
+    nestDepth,
+  };
+}
 
 class LiquidPhysicsEngine {
   private bodies = new Map<string, LiquidBodyRuntime>();
+  private elementSet = new WeakSet<HTMLElement>();
+  private impulses: LiquidImpulse[] = [];
+  private globalListeners = new Set<GlobalLiquidListener>();
+  private glRenderListeners = new Set<() => void>();
+  private rafId: number | null = null;
+  private lastTick = 0;
+  private wakeUntil = 0;
+  private reducedMotion = false;
+  private boundsDirty = false;
+  private lastDragEndAt = 0;
+
   private pointer = {
     x: -9999,
     y: -9999,
-    smoothX: -9999,
-    smoothY: -9999,
     vx: 0,
     vy: 0,
     active: false,
     down: false,
-    isTouch: false,
-    lastMoveAt: 0,
   };
-  private scroll = {
-    y: 0,
-    vy: 0,
-    lastY: 0,
-  };
-  private impulses: LiquidImpulse[] = [];
-  private rafId: number | null = null;
-  private lastTick = 0;
-  private lastBoundsSync = 0;
-  private reducedMotion = false;
-  private globalListeners: Array<(impulses: LiquidImpulse[], pointer: { x: number; y: number; vx: number; vy: number; active: boolean }) => void> = [];
-  private wakeUntil = 0;
+
+  private dragState: {
+    body: LiquidBodyRuntime;
+    startX: number;
+    startY: number;
+    origDx: number;
+    origDy: number;
+    moved: boolean;
+    pointerId: number;
+  } | null = null;
 
   constructor() {
     if (typeof window !== "undefined") {
-      this.setupGlobalEnvironment();
+      this.setupGlobalListeners();
     }
   }
 
-  private setupGlobalEnvironment() {
+  private setupGlobalListeners() {
     const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     if (mq) {
       this.reducedMotion = mq.matches;
       const onChange = (e: MediaQueryListEvent) => {
         this.reducedMotion = e.matches;
-        if (e.matches) {
-          this.resetAllBodies();
-        }
+        if (e.matches) this.resetAllBodies();
       };
       mq.addEventListener?.("change", onChange);
     }
 
-    this.scroll.y = window.scrollY || 0;
-    this.scroll.lastY = this.scroll.y;
+    const handlePointerMove = (e: PointerEvent) => {
+      const px = e.clientX;
+      const py = e.clientY;
+      this.pointer.x = px;
+      this.pointer.y = py;
+      this.pointer.active = e.pointerType !== "touch" || this.pointer.down;
+
+      // Active drag handling
+      if (this.dragState) {
+        const ds = this.dragState;
+        const moveDist = Math.hypot(px - ds.startX, py - ds.startY);
+        if (!ds.moved && moveDist > 6) {
+          ds.moved = true;
+          ds.body.dragging = true;
+          ds.body.config.element.classList.add("lg-dragging-active");
+        }
+        if (ds.moved && !this.reducedMotion) {
+          const maxShift = ds.body.config.maxShift ?? DEFAULT_MAX_SHIFT;
+          const nextDx = Math.max(-maxShift, Math.min(maxShift, ds.origDx + (px - ds.startX)));
+          const nextDy = Math.max(-maxShift * 0.7, Math.min(maxShift * 0.7, ds.origDy + (py - ds.startY)));
+          ds.body.vx = (nextDx - ds.body.dx) * 24;
+          ds.body.vy = (nextDy - ds.body.dy) * 24;
+          ds.body.dx = nextDx;
+          ds.body.dy = nextDy;
+          this.wake(900);
+          return;
+        }
+      }
+
+      // Check hovered element & wake only if hovering over or right beside a registered glass box
+      const targetEl = document.elementFromPoint(px, py) as HTMLElement | null;
+      let hitBody: LiquidBodyRuntime | null = null;
+      this.bodies.forEach((b) => {
+        const isHit = Boolean(targetEl && (targetEl === b.config.element || b.config.element.contains(targetEl)));
+        if (b.hovered !== isHit) {
+          b.hovered = isHit;
+          if (isHit) {
+            this.refreshBodyRect(b);
+          }
+          this.wake(500);
+        }
+        if (isHit) hitBody = b;
+      });
+
+      if (hitBody) {
+        this.wake(450);
+      } else {
+        // Check if cursor is in the merge gap between any two sibling boxes in the same group
+        const sx = window.scrollX || 0;
+        const sy = window.scrollY || 0;
+        let nearAnyGap = false;
+        this.bodies.forEach((b) => {
+          const cx = b.isFixed ? b.docCx : b.docCx - sx;
+          const cy = b.isFixed ? b.docCy : b.docCy - sy;
+          if (
+            px >= cx - b.width * 0.5 - 28 &&
+            px <= cx + b.width * 0.5 + 28 &&
+            py >= cy - b.height * 0.5 - 28 &&
+            py <= cy + b.height * 0.5 + 28
+          ) {
+            nearAnyGap = true;
+          }
+        });
+        if (nearAnyGap) this.wake(350);
+      }
+    };
 
     const handlePointerDown = (e: PointerEvent) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
       this.pointer.down = true;
       this.pointer.x = e.clientX;
       this.pointer.y = e.clientY;
-      this.pointer.smoothX = e.clientX;
-      this.pointer.smoothY = e.clientY;
-      this.pointer.active = false;
-      this.pointer.isTouch = e.pointerType === "touch";
+      this.pointer.active = true;
 
-      this.emitImpulse({
-        x: e.clientX,
-        y: e.clientY,
-        vx: 0,
-        vy: 0,
-        strength: 0.9,
-        radius: 170,
+      const rawTarget = e.target as HTMLElement | null;
+      const isFormControl = Boolean(
+        rawTarget?.closest("input, textarea, select, option, [contenteditable='true'], [data-no-drag]")
+      );
+
+      // Find innermost registered body under pointer
+      let chosen: LiquidBodyRuntime | null = null;
+      let smallestArea = Infinity;
+      this.bodies.forEach((b) => {
+        const el = b.config.element;
+        if (el === rawTarget || el.contains(rawTarget)) {
+          this.refreshBodyRect(b);
+          const area = b.width * b.height;
+          if (area < smallestArea) {
+            smallestArea = area;
+            chosen = b;
+          }
+        }
       });
-      this.wake(850);
+
+      if (chosen && !this.reducedMotion) {
+        const b = chosen as LiquidBodyRuntime;
+        b.pressed = true;
+        b.lastPressAt = performance.now();
+        this.emitImpulse({
+          x: e.clientX,
+          y: e.clientY,
+          strength: 0.95,
+          radius: Math.max(90, Math.min(200, Math.max(b.width, b.height) * 0.65)),
+        });
+
+        if (b.config.draggable !== false && !isFormControl) {
+          this.dragState = {
+            body: b,
+            startX: e.clientX,
+            startY: e.clientY,
+            origDx: b.dx,
+            origDy: b.dy,
+            moved: false,
+            pointerId: e.pointerId,
+          };
+        }
+        this.wake(950);
+      }
     };
 
     const handlePointerUp = () => {
       this.pointer.down = false;
-      this.pointer.active = false;
-      this.wake(600);
+      if (this.dragState) {
+        const { body, moved } = this.dragState;
+        body.pressed = false;
+        body.dragging = false;
+        body.config.element.classList.remove("lg-dragging-active");
+        if (moved) {
+          this.lastDragEndAt = performance.now();
+          body.vx = Math.max(-900, Math.min(900, body.vx * 0.68));
+          body.vy = Math.max(-700, Math.min(700, body.vy * 0.68));
+        }
+        this.dragState = null;
+        this.wake(950);
+      } else {
+        this.bodies.forEach((b) => {
+          if (b.pressed) {
+            b.pressed = false;
+            this.wake(500);
+          }
+        });
+      }
     };
 
+    const handleClickCapture = (e: MouseEvent) => {
+      // If user just finished dragging a link/button card (>6px), suppress accidental navigation click
+      if (performance.now() - this.lastDragEndAt < 120) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+
+    const handleScroll = () => {
+      // Zero-reflow arithmetic scroll projection -> repaint WebGL2 optical canvas locked to page elements
+      this.syncViewportFromScroll();
+      this.notifyGlCanvas();
+    };
+
+    let resizeTimer = 0;
+    const handleResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        this.invalidateBounds();
+        this.notifyGlCanvas();
+      }, 120);
+    };
+
+    window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("pointerdown", handlePointerDown, { passive: true });
     window.addEventListener("pointerup", handlePointerUp, { passive: true });
     window.addEventListener("pointercancel", handlePointerUp, { passive: true });
-    window.addEventListener(
-      "resize",
-      () => {
-        this.lastBoundsSync = 0;
-      },
-      { passive: true }
-    );
+    window.addEventListener("click", handleClickCapture, true);
+    document.addEventListener("mouseleave", () => {
+      this.pointer.active = false;
+      this.bodies.forEach((b) => {
+        if (b.hovered) {
+          b.hovered = false;
+          this.wake(350);
+        }
+      });
+    });
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleResize, { passive: true });
   }
 
   public isReducedMotion(): boolean {
     return this.reducedMotion;
   }
 
-  public getPointer() {
-    return this.pointer;
+  public subscribeAmbient(fn: GlobalLiquidListener): () => void {
+    this.globalListeners.add(fn);
+    return () => this.globalListeners.delete(fn);
   }
 
-  public subscribeAmbient(
-    cb: (
-      impulses: LiquidImpulse[],
-      pointer: { x: number; y: number; vx: number; vy: number; active: boolean }
-    ) => void
-  ): () => void {
-    this.globalListeners.push(cb);
-    return () => {
-      this.globalListeners = this.globalListeners.filter((fn) => fn !== cb);
-    };
+  public subscribeGlRender(fn: () => void): () => void {
+    this.glRenderListeners.add(fn);
+    return () => this.glRenderListeners.delete(fn);
+  }
+
+  public notifyGlCanvas() {
+    this.glRenderListeners.forEach((fn) => fn());
+  }
+
+  public invalidateBounds() {
+    this.boundsDirty = true;
+    this.bodies.forEach((b) => {
+      b.dirtyMeasure = true;
+    });
+  }
+
+  public hasBoundElement(el: HTMLElement): boolean {
+    return this.elementSet.has(el);
   }
 
   public emitImpulse(opts: {
@@ -205,31 +430,23 @@ class LiquidPhysicsEngine {
       y: opts.y,
       vx: opts.vx ?? 0,
       vy: opts.vy ?? 0,
-      strength: Math.min(1.6, Math.max(0.15, opts.strength ?? 0.9)),
-      radius: opts.radius ?? 150,
+      strength: opts.strength ?? 0.9,
+      radius: opts.radius ?? 140,
       bornAt: now,
     });
-    if (this.impulses.length > 10) {
+    if (this.impulses.length > 8) {
       this.impulses.shift();
     }
 
-    // Propagate tactile ripple + fluid shock displacement into nearby registered bodies
+    // Trigger local ripple envelope on bodies near impact
     this.bodies.forEach((body) => {
       if (!body.width || !body.height) return;
       const rx = body.cx + body.dx - opts.x;
       const ry = body.cy + body.dy - opts.y;
       const dist = Math.hypot(rx, ry);
-      const reach = (opts.radius ?? 150) + Math.max(body.width, body.height) * 0.55;
+      const reach = (opts.radius ?? 140) + Math.max(body.width, body.height) * 0.5;
       if (dist < reach) {
         const falloff = 1 - dist / reach;
-        const nx = dist > 0.01 ? rx / dist : 0;
-        const ny = dist > 0.01 ? ry / dist : -1;
-        const push = falloff * (opts.strength ?? 0.9) * 140;
-        if (body.config.elastic !== false) {
-          body.vx += nx * push;
-          body.vy += ny * push;
-        }
-        // Trigger local surface ripple centered at hit position
         const relX = Math.max(0, Math.min(100, ((opts.x - (body.cx - body.width * 0.5)) / Math.max(1, body.width)) * 100));
         const relY = Math.max(0, Math.min(100, ((opts.y - (body.cy - body.height * 0.5)) / Math.max(1, body.height)) * 100));
         body.lastRippleAt = now;
@@ -242,30 +459,73 @@ class LiquidPhysicsEngine {
     this.wake(950);
   }
 
+  private refreshBodyRect(body: LiquidBodyRuntime) {
+    if (!body.config.element.isConnected) return;
+    const g = readElementGeometry(body.config.element);
+    // Recover untransformed layout coords by subtracting active spring displacement dx/dy
+    body.width = g.width;
+    body.height = g.height;
+    body.cornerRadius = g.cornerRadius;
+    body.isFixed = g.isFixed;
+    body.tier = body.config.tier ?? g.tier;
+    body.nestDepth = g.nestDepth;
+    body.docCx = g.docCx - body.dx;
+    body.docCy = g.docCy - body.dy;
+    body.cx = g.cx - body.dx;
+    body.cy = g.cy - body.dy;
+    body.lastSyncedScrollY = window.scrollY || 0;
+    body.dirtyMeasure = false;
+  }
+
+  private syncViewportFromScroll() {
+    const sy = window.scrollY || 0;
+    const sx = window.scrollX || 0;
+    this.bodies.forEach((b) => {
+      if (!b.config.element.isConnected) return;
+      if (b.dirtyMeasure) {
+        this.refreshBodyRect(b);
+      } else if (!b.isFixed) {
+        b.cx = b.docCx - sx;
+        b.cy = b.docCy - sy;
+        b.lastSyncedScrollY = sy;
+      }
+    });
+  }
+
   public registerBody(config: LiquidBodyConfig): () => void {
-    const rect = config.element.getBoundingClientRect();
+    const g = readElementGeometry(config.element);
+    this.elementSet.add(config.element);
+
     const runtime: LiquidBodyRuntime = {
       id: config.id,
       config,
-      cx: rect.left + rect.width * 0.5,
-      cy: rect.top + rect.height * 0.5,
-      width: rect.width,
-      height: rect.height,
+      tier: config.tier ?? g.tier,
+      nestDepth: g.nestDepth,
+      groupHash: hashGroup(config.group),
+      docCx: g.docCx,
+      docCy: g.docCy,
+      isFixed: g.isFixed,
+      cx: g.cx,
+      cy: g.cy,
+      width: g.width,
+      height: g.height,
+      cornerRadius: g.cornerRadius,
       dx: 0,
       dy: 0,
       vx: 0,
       vy: 0,
       sx: 1,
       sy: 1,
-      skewX: 0,
-      skewY: 0,
-      localX: 0.5,
-      localY: 0.18,
-      lightAngle: 135,
+      pressScale: 1,
+      lastPressAt: 0,
+      localX: 0,
+      localY: -0.4,
+      lightAngle: 138,
       glow: 0,
       mergeX: 0,
       mergeY: 0,
       mergeStrength: 0,
+      interactWeight: 0,
       hovered: false,
       pressed: false,
       dragging: false,
@@ -274,13 +534,19 @@ class LiquidPhysicsEngine {
       lastRippleY: 50,
       rippleStrength: 0,
       lastCollisionAt: 0,
+      lastSyncedScrollY: window.scrollY || 0,
+      dirtyMeasure: false,
     };
 
     this.bodies.set(config.id, runtime);
     this.applyBodyStyles(runtime, performance.now());
+    this.notifyGlCanvas();
 
     return () => {
       this.bodies.delete(config.id);
+      this.elementSet.delete(config.element);
+      delete config.element.dataset.lgGl;
+      this.notifyGlCanvas();
     };
   }
 
@@ -296,22 +562,11 @@ class LiquidPhysicsEngine {
     const body = this.bodies.get(id);
     if (!body) return;
     Object.assign(body, patch);
-    this.wake(850);
+    if (patch.pressed) body.lastPressAt = performance.now();
+    this.wake(750);
   }
 
-  public getBody(id: string): LiquidBodyRuntime | undefined {
-    return this.bodies.get(id);
-  }
-
-  public getGroupBodies(group: string): LiquidBodyRuntime[] {
-    const list: LiquidBodyRuntime[] = [];
-    this.bodies.forEach((b) => {
-      if (b.config.group === group) list.push(b);
-    });
-    return list;
-  }
-
-  public wake(durationMs = 700) {
+  public wake(durationMs = 600) {
     if (this.reducedMotion || typeof window === "undefined") return;
     const until = performance.now() + durationMs;
     if (until > this.wakeUntil) this.wakeUntil = until;
@@ -329,19 +584,76 @@ class LiquidPhysicsEngine {
       body.vy = 0;
       body.sx = 1;
       body.sy = 1;
-      body.skewX = 0;
-      body.skewY = 0;
+      body.pressScale = 1;
       body.glow = 0;
       body.mergeX = 0;
       body.mergeY = 0;
       body.mergeStrength = 0;
+      body.interactWeight = 0;
       body.rippleStrength = 0;
       this.applyBodyStyles(body, performance.now());
     });
+    this.notifyGlCanvas();
   }
 
-  private syncBoundingBoxes(_now: number) {
-    // Bounds are only captured on registration or resize — avoid per-frame DOM reflow while scrolling or idling.
+  /**
+   * Returns visible page-tier bodies for the StarKnightt WebGL2 Rounded-Rect Glass Layer.
+   * Prioritizes actively interacting bodies + elements intersecting viewport.
+   */
+  public getVisiblePageBodies(maxCount = 16): LiquidBodyRuntime[] {
+    if (this.boundsDirty) {
+      this.boundsDirty = false;
+      this.bodies.forEach((b) => {
+        if (b.dirtyMeasure) this.refreshBodyRect(b);
+      });
+    } else {
+      this.syncViewportFromScroll();
+    }
+
+    const vh = typeof window !== "undefined" ? window.innerHeight : 900;
+    const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
+    const visible: LiquidBodyRuntime[] = [];
+
+    this.bodies.forEach((b) => {
+      if (b.tier !== "page" || !b.config.element.isConnected) return;
+      if (b.width < 12 || b.height < 12) return;
+      const top = b.cy + b.dy - b.height * 0.5;
+      const bot = b.cy + b.dy + b.height * 0.5;
+      const left = b.cx + b.dx - b.width * 0.5;
+      const right = b.cx + b.dx + b.width * 0.5;
+      if (bot >= -40 && top <= vh + 40 && right >= -40 && left <= vw + 40) {
+        visible.push(b);
+      } else {
+        delete b.config.element.dataset.lgGl;
+      }
+    });
+
+    // Prioritize interacting bodies & ensure parent containers precede nested child boxes cleanly
+    if (visible.length > maxCount) {
+      visible.sort((a, b) => {
+        const aScore = (a.interactWeight > 0.01 ? 1000 : 0) - Math.abs(a.cy - vh * 0.5) * 0.1;
+        const bScore = (b.interactWeight > 0.01 ? 1000 : 0) - Math.abs(b.cy - vh * 0.5) * 0.1;
+        return bScore - aScore;
+      });
+      const overflow = visible.slice(maxCount);
+      overflow.forEach((b) => {
+        delete b.config.element.dataset.lgGl;
+      });
+      const kept = visible.slice(0, maxCount);
+      kept.sort((a, b) => a.nestDepth - b.nestDepth);
+      return kept;
+    }
+
+    visible.sort((a, b) => a.nestDepth - b.nestDepth);
+    return visible;
+  }
+
+  public getImpulses(): LiquidImpulse[] {
+    return this.impulses;
+  }
+
+  public getPointerSnapshot() {
+    return this.pointer;
   }
 
   private step = (now: number) => {
@@ -349,212 +661,222 @@ class LiquidPhysicsEngine {
     this.lastTick = now;
     const dt = Math.min(0.032, Math.max(0.004, rawDt || 0.016));
 
-    // Expire impulses older than 1.4s
     this.impulses = this.impulses.filter((imp) => now - imp.bornAt < 1400);
-
-    this.pointer.vx = 0;
-    this.pointer.vy = 0;
-    this.scroll.vy = 0;
+    this.syncViewportFromScroll();
 
     const activeBodies = Array.from(this.bodies.values()).filter(
       (b) => b.width > 0 && b.height > 0 && b.config.element.isConnected
     );
 
-    // Reset per-frame merge vectors
     for (const b of activeBodies) {
       b.mergeX = 0;
       b.mergeY = 0;
       b.mergeStrength = 0;
     }
 
-    // 1. Pairwise collision deformation, fluid displacement & surface tension between nearby glass elements
+    const vh = window.innerHeight;
     const n = activeBodies.length;
+
+    // 1. Pairwise Proximity Surface Tension, Bridging, Collision Deformation & Separation
     for (let i = 0; i < n; i++) {
       const a = activeBodies[i];
-      if (a.config.collision === false && !a.config.surfaceTension) continue;
-      const ax = a.cx + a.dx;
       const ay = a.cy + a.dy;
-
-      // Only run full interaction against elements in viewport vicinity
-      if (ay + a.height < -120 || ay - a.height > window.innerHeight + 120) continue;
+      if (ay + a.height * 0.5 < -100 || ay - a.height * 0.5 > vh + 100) continue;
+      const ax = a.cx + a.dx;
 
       for (let j = i + 1; j < n; j++) {
         const b = activeBodies[j];
-        if (b.config.collision === false && !b.config.surfaceTension) continue;
+        if (a.tier !== b.tier) continue;
 
-        // Same group gets stronger surface-tension meniscus interactions; cross-group gets collision only if overlapping
-        const sameGroup = Boolean(a.config.group && a.config.group === b.config.group);
         const bx = b.cx + b.dx;
         const by = b.cy + b.dy;
+        if (by + b.height * 0.5 < -100 || by - b.height * 0.5 > vh + 100) continue;
 
-        const halfW = (a.width + b.width) * 0.5;
-        const halfH = (a.height + b.height) * 0.5;
-        const sepX = bx - ax;
-        const sepY = by - ay;
-        const gapX = Math.abs(sepX) - halfW;
-        const gapY = Math.abs(sepY) - halfH;
+        const overlapX = (a.width + b.width) * 0.5 - Math.abs(bx - ax);
+        const overlapY = (a.height + b.height) * 0.5 - Math.abs(by - ay);
+        const gapX = -overlapX;
+        const gapY = -overlapY;
+        const edgeDist = Math.hypot(Math.max(0, gapX), Math.max(0, gapY));
 
-        const tensionRange = sameGroup ? 48 : 16;
-        if (gapX > tensionRange || gapY > tensionRange) continue;
+        const sameGroup = a.groupHash !== 0 && a.groupHash === b.groupHash;
+        const pullRange = sameGroup ? 54 : 34;
 
-        const dist = Math.hypot(sepX, sepY) || 0.001;
-        const nx = sepX / dist;
-        const ny = sepY / dist;
+        // Check if cursor is near the facing seam between a & b
+        const midX = (ax + bx) * 0.5;
+        const midY = (ay + by) * 0.5;
+        const ptrNearSeam =
+          this.pointer.active &&
+          edgeDist < pullRange &&
+          Math.hypot(this.pointer.x - midX, this.pointer.y - midY) < Math.max(a.width, b.width) * 0.65;
 
-        // Overlap along minimum penetration axis -> Collision deformation & fluid displacement
-        if (gapX < 2 && gapY < 2 && a.config.collision !== false && b.config.collision !== false) {
-          const pen = Math.min(-gapX + 2, -gapY + 2);
-          const overlapNorm = Math.min(1, pen / 28);
-          const push = overlapNorm * 460;
+        const aDisplaced = Math.hypot(a.dx, a.dy) > 1.0 || a.dragging || a.pressed || a.hovered;
+        const bDisplaced = Math.hypot(b.dx, b.dy) > 1.0 || b.dragging || b.pressed || b.hovered;
 
-          if (!a.dragging) {
-            a.vx -= nx * push * dt;
-            a.vy -= ny * push * dt;
+        if (overlapX > 0 && overlapY > 0) {
+          // Physical contact / overlap: transfer collision momentum + merge smoothly
+          const nx = overlapX < overlapY ? (bx >= ax ? 1 : -1) : 0;
+          const ny = overlapX >= overlapY ? (by >= ay ? 1 : -1) : 0;
+          const pen = Math.min(overlapX, overlapY, 44);
+          const imp = Math.min(pen * 18, 650) * dt;
+
+          if (a.dragging && !b.dragging) {
+            b.dx += nx * pen * 0.44;
+            b.dy += ny * pen * 0.44;
+            b.vx += nx * imp * 1.5;
+            b.vy += ny * imp * 1.5;
+          } else if (b.dragging && !a.dragging) {
+            a.dx -= nx * pen * 0.44;
+            a.dy -= ny * pen * 0.44;
+            a.vx -= nx * imp * 1.5;
+            a.vy -= ny * imp * 1.5;
+          } else if (aDisplaced || bDisplaced) {
+            a.vx -= nx * imp * 0.7;
+            a.vy -= ny * imp * 0.7;
+            b.vx += nx * imp * 0.7;
+            b.vy += ny * imp * 0.7;
           }
-          if (!b.dragging) {
-            b.vx += nx * push * dt;
-            b.vy += ny * push * dt;
-          }
 
-          // Contact ripple when freshly colliding
-          if (now - a.lastCollisionAt > 180) {
+          if (aDisplaced || bDisplaced) {
+            a.mergeX += nx;
+            a.mergeY += ny;
+            a.mergeStrength = 1;
+            b.mergeX -= nx;
+            b.mergeY -= ny;
+            b.mergeStrength = 1;
             a.lastCollisionAt = now;
             b.lastCollisionAt = now;
-            const contactX = (ax + bx) * 0.5;
-            const contactY = (ay + by) * 0.5;
-            a.lastRippleAt = now;
-            a.lastRippleX = nx > 0 ? 92 : 8;
-            a.lastRippleY = ny > 0 ? 85 : 15;
-            a.rippleStrength = Math.max(a.rippleStrength, 0.55 * overlapNorm + 0.25);
+          }
+        } else if (edgeDist < pullRange && (aDisplaced || bDisplaced || ptrNearSeam)) {
+          // Approaching / separating liquid bridge meniscus envelope!
+          const prox = Math.max(0, 1 - edgeDist / pullRange);
+          const dx = bx - ax;
+          const dy = by - ay;
+          const len = Math.max(1, Math.hypot(dx, dy));
+          const nx = dx / len;
+          const ny = dy / len;
 
-            b.lastRippleAt = now;
-            b.lastRippleX = nx > 0 ? 8 : 92;
-            b.lastRippleY = ny > 0 ? 15 : 85;
-            b.rippleStrength = Math.max(b.rippleStrength, 0.55 * overlapNorm + 0.25);
-
-            this.impulses.push({
-              x: contactX,
-              y: contactY,
-              vx: nx * 60,
-              vy: ny * 60,
-              strength: 0.45 * overlapNorm + 0.15,
-              radius: 110,
-              bornAt: now,
-            });
+          const attract = prox * (sameGroup ? 130 : 75) * dt;
+          if (!a.dragging && (b.dragging || b.pressed || ptrNearSeam)) {
+            a.vx += nx * attract;
+            a.vy += ny * attract;
+          }
+          if (!b.dragging && (a.dragging || a.pressed || ptrNearSeam)) {
+            b.vx -= nx * attract;
+            b.vy -= ny * attract;
           }
 
-          // Surface compression along collision axis
-          const tensionPull = Math.min(0.9, overlapNorm * 0.85);
-          a.mergeX += nx * tensionPull;
-          a.mergeY += ny * tensionPull;
-          a.mergeStrength = Math.max(a.mergeStrength, tensionPull);
-          b.mergeX -= nx * tensionPull;
-          b.mergeY -= ny * tensionPull;
-          b.mergeStrength = Math.max(b.mergeStrength, tensionPull);
-        } else if (sameGroup && (a.hovered || b.hovered || a.dragging || b.dragging || a.pressed || b.pressed)) {
-          // Non-overlapping close neighbor: gentle liquid meniscus pull (surface tension)
-          const edgeGap = Math.max(gapX, gapY, 0);
-          const prox = Math.max(0, 1 - edgeGap / tensionRange);
-          const pullStrength = (a.config.surfaceTension ?? 0.35) * prox;
-          if (!a.dragging && b.hovered) {
-            a.vx += nx * pullStrength * 95 * dt;
-            a.vy += ny * pullStrength * 95 * dt;
-          }
-          if (!b.dragging && a.hovered) {
-            b.vx -= nx * pullStrength * 95 * dt;
-            b.vy -= ny * pullStrength * 95 * dt;
-          }
-          a.mergeX += nx * prox * 0.65;
-          a.mergeY += ny * prox * 0.65;
-          a.mergeStrength = Math.max(a.mergeStrength, prox * 0.72);
-          b.mergeX -= nx * prox * 0.65;
-          b.mergeY -= ny * prox * 0.65;
-          b.mergeStrength = Math.max(b.mergeStrength, prox * 0.72);
+          const bw = prox * (a.dragging || b.dragging ? 1.0 : 0.75);
+          a.mergeX += nx * bw;
+          a.mergeY += ny * bw;
+          a.mergeStrength = Math.max(a.mergeStrength, bw);
+          b.mergeX -= nx * bw;
+          b.mergeY -= ny * bw;
+          b.mergeStrength = Math.max(b.mergeStrength, bw);
         }
       }
     }
 
-    // 2. Single-body integration (Fixed studio light, spring press/drag return, anisotropic deformation)
+    // 2. Single-Body Spring Integration, Local Reflection & Shader Kinematics
     let totalEnergy = 0;
 
     for (const body of activeBodies) {
       const cfg = body.config;
-      const mass = cfg.mass ?? 1;
+      const inView = body.cy + body.height * 0.5 > -120 && body.cy - body.height * 0.5 < vh + 120;
+      if (!inView && Math.abs(body.dx) < 0.05 && Math.abs(body.dy) < 0.05) {
+        continue;
+      }
+
       const k = cfg.stiffness ?? DEFAULT_STIFFNESS;
       const c = cfg.damping ?? DEFAULT_DAMPING;
+      const mass = cfg.mass ?? 1;
       const maxShift = cfg.maxShift ?? DEFAULT_MAX_SHIFT;
 
-      // Steady overhead studio rim light (zero cursor spotlight tracking)
-      body.localX = 0.28;
-      body.localY = 0.1;
-      body.lightAngle = 132;
-      const targetGlow = body.hovered || body.dragging ? 0.45 : 0;
-      body.glow += (targetGlow - body.glow) * Math.min(1, 10 * dt);
+      // Local reflection highlight ONLY responds inside hovered/dragged box (zero static float!)
+      const targetGlow = body.hovered || body.dragging || body.pressed ? 1 : 0;
+      body.glow += (targetGlow - body.glow) * Math.min(1, 12 * dt);
 
-      // Hookean spring return + viscous damping (when not actively dragged)
+      if ((body.hovered || body.dragging) && this.pointer.active) {
+        const curX = body.cx + body.dx;
+        const curY = body.cy + body.dy;
+        const lx = ((this.pointer.x - curX) / Math.max(1, body.width * 0.5));
+        const ly = ((this.pointer.y - curY) / Math.max(1, body.height * 0.5));
+        body.localX += (Math.max(-1, Math.min(1, lx)) - body.localX) * Math.min(1, 14 * dt);
+        body.localY += (Math.max(-1, Math.min(1, ly)) - body.localY) * Math.min(1, 14 * dt);
+
+        const targetAngle = (Math.atan2(this.pointer.y - curY, this.pointer.x - curX) * 180) / Math.PI + 90;
+        const angleDiff = ((targetAngle - body.lightAngle + 540) % 360) - 180;
+        body.lightAngle += angleDiff * Math.min(1, 12 * dt);
+      } else {
+        body.localX += (0 - body.localX) * Math.min(1, 8 * dt);
+        body.localY += (-0.4 - body.localY) * Math.min(1, 8 * dt);
+      }
+
+      // Hookean critically-damped spring return when not actively dragged
       if (!body.dragging && cfg.elastic !== false) {
-        const springFx = -k * body.dx - c * body.vx;
-        const springFy = -k * body.dy - c * body.vy;
-
-        body.vx += (springFx / mass) * dt;
-        body.vy += (springFy / mass) * dt;
+        const fx = -k * body.dx - c * body.vx;
+        const fy = -k * body.dy - c * body.vy;
+        body.vx += (fx / mass) * dt;
+        body.vy += (fy / mass) * dt;
         body.dx += body.vx * dt;
         body.dy += body.vy * dt;
 
-        // Soft containment
-        if (Math.abs(body.dx) > maxShift * 1.6) {
-          body.dx = Math.sign(body.dx) * maxShift * 1.6;
+        if (Math.abs(body.dx) > maxShift * 1.4) {
+          body.dx = Math.sign(body.dx) * maxShift * 1.4;
           body.vx *= 0.5;
         }
-        if (Math.abs(body.dy) > maxShift * 1.6) {
-          body.dy = Math.sign(body.dy) * maxShift * 1.6;
+        if (Math.abs(body.dy) > maxShift * 1.4) {
+          body.dy = Math.sign(body.dy) * maxShift * 1.4;
           body.vy *= 0.5;
         }
       }
 
-      // Compute anisotropic liquid squash & stretch aligned with velocity, press & collision axis
-      const speed = Math.hypot(body.vx, body.vy);
-      const speedNorm = Math.min(0.065, speed / 3400);
-      const vxBias = speed > 1 ? Math.abs(body.vx) / speed : 0.5;
-      const vyBias = 1 - vxBias;
-
-      let targetSx = 1 + speedNorm * (vxBias - 0.35);
-      let targetSy = 1 + speedNorm * (vyBias - 0.35);
-
-      if (body.pressed) {
-        targetSx *= 0.968;
-        targetSy *= 0.962;
-      } else if (body.hovered) {
-        targetSx *= 1.012;
-        targetSy *= 1.012;
+      // Snap tiny sub-pixel spring residue completely to rest so idle elements sit stone-still
+      if (!body.dragging && !body.hovered && !body.pressed && Math.hypot(body.dx, body.dy) < 0.08 && Math.hypot(body.vx, body.vy) < 1.2) {
+        body.dx = 0;
+        body.dy = 0;
+        body.vx = 0;
+        body.vy = 0;
       }
 
-      // Collision / surface-tension directional squish (bulge perpendicular to contact axis!)
+      // StarKnightt click press compression pulse (in shader only!)
+      const pressAge = body.lastPressAt ? (now - body.lastPressAt) / 1000 : 10;
+      if (body.pressed) {
+        body.pressScale += (0.955 - body.pressScale) * Math.min(1, 22 * dt);
+      } else if (pressAge < 1.0) {
+        body.pressScale = 1 - 0.048 * Math.exp(-9.5 * pressAge) * Math.cos(16 * pressAge);
+      } else {
+        body.pressScale += (1 - body.pressScale) * Math.min(1, 16 * dt);
+      }
+
+      // Contact perpendicular conservation factors for WebGL2 SDF shader
+      let targetSx = 1;
+      let targetSy = 1;
       if (body.mergeStrength > 0.02) {
         const mxAbs = Math.abs(body.mergeX);
         const myAbs = Math.abs(body.mergeY);
-        const compress = Math.min(0.065, body.mergeStrength * 0.055);
+        const bulge = Math.min(0.06, body.mergeStrength * 0.045);
         if (mxAbs >= myAbs) {
-          targetSx -= compress;
-          targetSy += compress * 0.82;
+          targetSx += bulge * 0.6;
+          targetSy += bulge * 0.4;
         } else {
-          targetSy -= compress;
-          targetSx += compress * 0.82;
+          targetSy += bulge * 0.6;
+          targetSx += bulge * 0.4;
         }
       }
+      body.sx += (targetSx - body.sx) * Math.min(1, 18 * dt);
+      body.sy += (targetSy - body.sy) * Math.min(1, 18 * dt);
 
-      const morphLerp = Math.min(1, 20 * dt);
-      body.sx += (targetSx - body.sx) * morphLerp;
-      body.sy += (targetSy - body.sy) * morphLerp;
+      const targetInteract = Math.max(
+        body.dragging ? 1 : 0,
+        body.pressed ? 0.9 : 0,
+        body.hovered ? 0.65 : 0,
+        body.mergeStrength,
+        Math.min(1, Math.hypot(body.dx, body.dy) / 18)
+      );
+      body.interactWeight += (targetInteract - body.interactWeight) * Math.min(1, 14 * dt);
 
-      const targetSkewX = Math.max(-2.2, Math.min(2.2, (body.vx * 0.0045) + body.mergeY * 0.9));
-      const targetSkewY = Math.max(-2.2, Math.min(2.2, (body.vy * 0.0045) + body.mergeX * 0.9));
-      body.skewX += (targetSkewX - body.skewX) * morphLerp;
-      body.skewY += (targetSkewY - body.skewY) * morphLerp;
-
-      // Decay ripple envelope smoothly
       if (body.rippleStrength > 0.005) {
-        body.rippleStrength *= Math.exp(-3.4 * dt);
+        body.rippleStrength *= Math.exp(-3.6 * dt);
       } else {
         body.rippleStrength = 0;
       }
@@ -567,27 +889,18 @@ class LiquidPhysicsEngine {
         Math.abs(body.vy) +
         Math.abs(body.dx) * 8 +
         Math.abs(body.dy) * 8 +
-        body.rippleStrength * 30 +
-        Math.abs(body.sx - 1) * 120;
+        body.glow * 8 +
+        body.interactWeight * 8 +
+        body.rippleStrength * 20 +
+        (pressAge < 0.9 ? 10 : 0);
     }
 
-    // Notify ambient canvas & metaball groups
-    for (const cb of this.globalListeners) {
-      cb(this.impulses, {
-        x: this.pointer.smoothX,
-        y: this.pointer.smoothY,
-        vx: this.pointer.vx,
-        vy: this.pointer.vy,
-        active: this.pointer.active,
-      });
-    }
+    this.globalListeners.forEach((cb) => {
+      cb(this.impulses, this.pointer);
+    });
+    this.notifyGlCanvas();
 
-    const keepAwake =
-      now < this.wakeUntil ||
-      this.impulses.length > 0 ||
-      totalEnergy > 0.45;
-
-    if (keepAwake) {
+    if (now < this.wakeUntil || this.impulses.length > 0 || this.dragState !== null || totalEnergy > 0.35) {
       this.rafId = requestAnimationFrame(this.step);
     } else {
       this.rafId = null;
@@ -598,21 +911,11 @@ class LiquidPhysicsEngine {
     const el = body.config.element;
     if (!el.isConnected) return;
 
-    const rippleAge = body.lastRippleAt ? Math.min(1, (now - body.lastRippleAt) / 680) : 1;
-
+    const rippleAge = body.lastRippleAt ? Math.min(1, (now - body.lastRippleAt) / 620) : 1;
     el.style.setProperty("--lg-dx", `${body.dx.toFixed(2)}px`);
     el.style.setProperty("--lg-dy", `${body.dy.toFixed(2)}px`);
-    el.style.setProperty("--lg-sx", body.sx.toFixed(4));
-    el.style.setProperty("--lg-sy", body.sy.toFixed(4));
-    el.style.setProperty("--lg-skew-x", `${body.skewX.toFixed(2)}deg`);
-    el.style.setProperty("--lg-skew-y", `${body.skewY.toFixed(2)}deg`);
-    el.style.setProperty("--lg-lx", `${(body.localX * 100).toFixed(1)}%`);
-    el.style.setProperty("--lg-ly", `${(body.localY * 100).toFixed(1)}%`);
     el.style.setProperty("--lg-angle", `${body.lightAngle.toFixed(1)}deg`);
     el.style.setProperty("--lg-glow", body.glow.toFixed(3));
-    el.style.setProperty("--lg-merge-x", `${(body.mergeX * 5).toFixed(2)}px`);
-    el.style.setProperty("--lg-merge-y", `${(body.mergeY * 5).toFixed(2)}px`);
-    el.style.setProperty("--lg-merge", body.mergeStrength.toFixed(3));
     el.style.setProperty("--lg-ripple-x", `${body.lastRippleX.toFixed(1)}%`);
     el.style.setProperty("--lg-ripple-y", `${body.lastRippleY.toFixed(1)}%`);
     el.style.setProperty("--lg-ripple-s", body.rippleStrength.toFixed(3));

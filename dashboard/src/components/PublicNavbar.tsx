@@ -227,7 +227,7 @@ export function PublicNavbar() {
               persistKey="syncink-main-nav"
               activeId={activeNavId}
               className="p-1 rounded-full liquid-glass liquid-glass-subtle border border-white/[0.10]"
-              pillTint="rgba(88, 101, 242, 0.46)"
+              pillTint="rgba(255, 255, 255, 0.16)"
               items={[
                 { id: "bots", label: "Bots", href: "/#bots" },
                 { id: "about", label: "About", href: "/about" },

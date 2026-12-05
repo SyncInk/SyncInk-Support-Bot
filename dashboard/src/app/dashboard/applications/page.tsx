@@ -440,7 +440,7 @@ export default function ApplicationsAdminPage() {
               activeId={typeFilter}
               onSelect={(id) => setTypeFilter(id as "ALL" | "staff" | "developer")}
               className="p-1 rounded-full liquid-glass liquid-glass-capsule self-start sm:self-auto"
-              pillTint="rgba(139, 92, 246, 0.55)"
+              pillTint="rgba(255, 255, 255, 0.16)"
               items={[
                 { id: "ALL", label: "All Roles" },
                 {

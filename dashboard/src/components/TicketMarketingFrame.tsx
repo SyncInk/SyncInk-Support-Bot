@@ -110,7 +110,7 @@ export function TicketMarketingFrame({
                 persistKey="ticket-marketing-nav"
                 activeId={activeId}
                 className="p-1 rounded-full liquid-glass liquid-glass-subtle border border-white/[0.10]"
-                pillTint="rgba(139, 92, 246, 0.44)"
+                pillTint="rgba(255, 255, 255, 0.16)"
                 items={navLinks.map((item) => {
                   const Icon = item.icon;
                   const isActive = pathname === item.href || active === item.id;
