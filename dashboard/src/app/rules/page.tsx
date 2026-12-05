@@ -25,7 +25,8 @@ import {
 } from "lucide-react";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
-import { transition } from "@/lib/motion-tokens";
+import { transition, spring } from "@/lib/motion-tokens";
+import { LiquidGlass, LiquidButton } from "@/components/liquid/LiquidSurface";
 
 export default function RulesPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -252,7 +253,7 @@ export default function RulesPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col font-sans overflow-x-hidden">
+      <div className="min-h-screen text-slate-100 flex flex-col font-sans overflow-x-hidden pb-16">
         <PublicNavbar />
 
         {/* Hero Section */}
@@ -260,11 +261,11 @@ export default function RulesPage() {
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={transition.enter}
+            transition={spring.liquid}
             className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#0c0f18] border border-white/[0.08] text-slate-300 font-mono text-[11px] mb-4">
-              <BookOpen className="h-3.5 w-3.5 text-slate-400" />
+            <div className="liquid-glass liquid-glass-pill lg-chromatic inline-flex items-center gap-2 px-3 py-1 rounded-full text-slate-200 font-mono text-[11px] mb-4">
+              <BookOpen className="h-3.5 w-3.5 text-slate-300" />
               <span>Official guidelines &amp; policies</span>
             </div>
 
@@ -272,40 +273,43 @@ export default function RulesPage() {
               SyncInk Community Rules &amp; AI Guidelines
             </h1>
 
-            <p className="mt-3 text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
+            <p className="mt-3 text-sm sm:text-base text-slate-300/85 max-w-2xl mx-auto leading-relaxed">
               Please read and follow all community standards listed below. Violations trigger automated moderation checks and staff review.
             </p>
 
             {/* Discord Channel Link Callout */}
             <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 text-xs">
-              <a
+              <LiquidButton
                 href="https://discord.com/channels/1520457643842342912/1520460587522330634/1539582756001161238"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#5865F2] hover:bg-[#4752c4] text-white font-medium transition-colors touch-manipulation"
+                external
+                tone="primary"
+                physicsGroup="rules-hero"
+                className="h-9 px-4 rounded-full font-medium"
               >
                 <span>View original #guides post</span>
                 <ExternalLink className="h-3 w-3" />
-              </a>
+              </LiquidButton>
 
-              <a
+              <LiquidButton
                 href="#ai-rules"
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white/[0.04] border border-white/[0.08] text-slate-200 hover:bg-white/[0.08] hover:text-white transition-colors touch-manipulation"
+                tone="glass"
+                physicsGroup="rules-hero"
+                className="h-9 px-4 rounded-full font-medium"
               >
-                <Bot className="h-3.5 w-3.5 text-slate-400" />
+                <Bot className="h-3.5 w-3.5 text-cyan-300" />
                 <span>Jump to AI usage rules</span>
-              </a>
+              </LiquidButton>
             </div>
 
             {/* Search Bar */}
             <div className="mt-7 max-w-md mx-auto relative">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none z-10" />
               <input
                 type="text"
                 placeholder="Search rules (e.g. spam, ticket, nsfw)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full h-10 bg-[#0c0f18] border border-white/[0.1] rounded-lg pl-10 pr-4 text-base sm:text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                className="liquid-glass-input w-full h-10 rounded-full pl-10 pr-4 text-base sm:text-xs text-white placeholder-slate-400 focus:outline-none"
               />
             </div>
           </motion.div>
@@ -318,7 +322,7 @@ export default function RulesPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-white/[0.08] pb-4">
               <div>
                 <h2 className="text-xl sm:text-2xl font-semibold text-white flex items-center gap-2.5">
-                  <Shield className="h-5 w-5 text-slate-300" />
+                  <Shield className="h-5 w-5 text-blue-300" />
                   <span>Community Guidelines &amp; Server Rules</span>
                 </h2>
                 <p className="text-xs text-slate-400 mt-1">
@@ -332,10 +336,13 @@ export default function RulesPage() {
 
             <div className="grid grid-cols-1 gap-4">
               {filteredRules.map((rule) => (
-                <div
+                <LiquidGlass
                   key={rule.id}
                   id={rule.id}
-                  className="group relative scroll-mt-24 rounded-xl border border-white/[0.08] bg-[#0c0f18] p-5 sm:p-6 hover:border-white/[0.16] transition-colors"
+                  variant="surface"
+                  physics
+                  magnetic={0.05}
+                  className="group scroll-mt-24 rounded-2xl p-5 sm:p-6"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
                     <div className="flex flex-wrap items-center gap-2.5">
@@ -408,7 +415,7 @@ export default function RulesPage() {
                     <span className="text-rose-400 font-medium">{rule.severity}</span>
                   </div>
                 </div>
-              </div>
+              </LiquidGlass>
             ))}
           </div>
         </section>
@@ -416,7 +423,7 @@ export default function RulesPage() {
         {/* Section 2: Rules for Use of AI (SyncInk AI Assistant) */}
         <section id="ai-rules" className="space-y-6 scroll-mt-24">
           <div className="border-b border-white/[0.08] pb-4">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#0c0f18] border border-white/[0.08] text-cyan-300 font-mono text-[11px] mb-2">
+            <div className="liquid-glass liquid-glass-pill inline-flex items-center gap-2 px-3 py-1 rounded-full text-cyan-300 font-mono text-[11px] mb-2">
               <Bot className="h-3.5 w-3.5" />
               <span>SyncInk AI Assistant Policy</span>
             </div>
@@ -431,9 +438,13 @@ export default function RulesPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {aiRules.map((rule) => (
-              <div
+              <LiquidGlass
                 key={rule.id}
-                className="relative rounded-xl border border-white/[0.08] bg-[#0c0f18] p-5 hover:border-white/[0.16] transition-colors flex flex-col justify-between"
+                variant="surface"
+                accent="cyan"
+                physics
+                magnetic={0.07}
+                className="rounded-2xl p-5 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
@@ -463,14 +474,14 @@ export default function RulesPage() {
                     ))}
                   </div>
                 </div>
-              </div>
+              </LiquidGlass>
             ))}
           </div>
 
           {/* AI Truth or Dare & PG-13 Notice Banner */}
-          <div className="rounded-2xl border border-indigo-500/30 bg-gradient-to-r from-indigo-950/40 via-[#0e121d] to-[#0c101a] p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="space-y-1 text-center sm:text-left">
-              <div className="flex items-center justify-center sm:justify-start gap-2 text-indigo-400 font-bold text-sm">
+          <LiquidGlass variant="surface" accent="purple" physics className="rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="space-y-1 text-center sm:text-left relative z-10">
+              <div className="flex items-center justify-center sm:justify-start gap-2 text-indigo-300 font-bold text-sm">
                 <Sparkles className="h-4 w-4" />
                 <span>Truth or Dare & Interactive Entertainment Policy</span>
               </div>
@@ -481,17 +492,18 @@ export default function RulesPage() {
               </p>
             </div>
 
-            <Link
+            <LiquidButton
               href="/faq#ai-section"
-              className="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition-colors shadow-lg"
+              tone="primary"
+              className="whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold relative z-10"
             >
               Learn More in FAQ
-            </Link>
-          </div>
+            </LiquidButton>
+          </LiquidGlass>
         </section>
 
         {/* Section 3: Summary & Public Appeal Process */}
-        <section className="rounded-2xl border border-white/[0.08] bg-[#0c1019] p-6 sm:p-8 space-y-4">
+        <LiquidGlass variant="surface" className="rounded-2xl p-6 sm:p-8 space-y-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-red/15 text-brand-crimson border border-brand-red/30">
               <AlertTriangle className="h-5 w-5" />
@@ -537,7 +549,7 @@ export default function RulesPage() {
               A senior administrator will inspect the live audit log and respond inside your private ticket thread.
             </li>
           </ol>
-        </section>
+        </LiquidGlass>
       </main>
 
       <PublicFooter />

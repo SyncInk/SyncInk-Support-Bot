@@ -434,7 +434,7 @@ export function DiscordTranscriptViewer({
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-xs font-semibold text-slate-300 hover:text-white transition-all border border-white/[0.08]"
+                className="liquid-glass-btn liquid-btn-glass inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-200 hover:text-white"
                 title="Copy direct link to this transcript"
               >
                 {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5 text-purple-400" />}
@@ -444,7 +444,7 @@ export function DiscordTranscriptViewer({
               <button
                 type="button"
                 onClick={() => exportTranscriptTxt(ticket)}
-                className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-xs font-semibold text-slate-300 hover:text-white transition-all border border-white/[0.08]"
+                className="liquid-glass-btn liquid-btn-glass inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-200 hover:text-white"
                 title="Download raw .txt file"
               >
                 <Download className="w-3.5 h-3.5 text-purple-400" />
@@ -454,7 +454,7 @@ export function DiscordTranscriptViewer({
               <button
                 type="button"
                 onClick={() => exportTranscriptHtml(ticket)}
-                className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-xs font-semibold text-white transition-all shadow-md shadow-purple-900/30 border border-purple-400/30"
+                className="liquid-glass-btn liquid-btn-purple inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-white"
                 title="Download interactive HTML chat transcript"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -466,7 +466,7 @@ export function DiscordTranscriptViewer({
                   href={`/dashboard/tickets/transcripts/${ticket.ticketId}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-slate-400 hover:text-white transition-all border border-white/[0.08]"
+                  className="liquid-glass-btn liquid-btn-glass p-1.5 rounded-xl text-slate-300 hover:text-white"
                   title="Open in standalone tab"
                 >
                   <ExternalLink className="w-4 h-4" />
@@ -479,7 +479,7 @@ export function DiscordTranscriptViewer({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-slate-400 hover:text-white transition-all border border-white/[0.08]"
+              className="liquid-glass-btn liquid-btn-glass p-1.5 rounded-xl text-slate-300 hover:text-white"
               title="Close viewer"
             >
               <X className="w-4 h-4" />
@@ -490,7 +490,7 @@ export function DiscordTranscriptViewer({
 
       {/* Ticket Details Sub-bar */}
       {ticket && (
-        <div className="bg-[#232428] px-4 sm:px-5 py-2.5 border-b border-white/[0.04] flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+        <div className="bg-[#141724]/85 backdrop-blur-md px-4 sm:px-5 py-2.5 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
           <div className="flex flex-wrap items-center gap-4">
             <span className="flex items-center gap-1.5">
               <User className="w-3.5 h-3.5 text-purple-400" />
@@ -522,7 +522,7 @@ export function DiscordTranscriptViewer({
               placeholder="Search chat messages..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-7 py-1 text-xs bg-[#111214] text-white rounded-lg border border-white/[0.08] focus:border-purple-500 focus:outline-none placeholder:text-slate-500"
+              className="liquid-glass-input w-full pl-8 pr-7 py-1.5 text-xs text-white rounded-xl focus:outline-none placeholder:text-slate-500"
             />
             {searchQuery && (
               <button
@@ -677,16 +677,16 @@ export function DiscordTranscriptViewer({
       {/* Image Lightbox Modal */}
       {lightboxImage && (
         <div
-          className="fixed inset-0 z-[200] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-8 animate-fadeIn"
+          className="fixed inset-0 z-[200] bg-[#040610]/82 backdrop-blur-2xl flex items-center justify-center p-4 sm:p-8 animate-fadeIn"
           onClick={() => setLightboxImage(null)}
         >
-          <div className="relative max-w-5xl max-h-[90vh] flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
-            <div className="absolute -top-12 right-0 flex items-center gap-3">
+          <div className="relative max-w-5xl max-h-[90vh] flex flex-col items-center liquid-glass liquid-glass-modal rounded-3xl p-3" onClick={(e) => e.stopPropagation()}>
+            <div className="absolute -top-12 right-0 flex items-center gap-2.5">
               <a
                 href={lightboxImage}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-all"
+                className="liquid-glass-btn liquid-btn-glass inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>Open Original</span>
@@ -694,15 +694,15 @@ export function DiscordTranscriptViewer({
               <button
                 type="button"
                 onClick={() => setLightboxImage(null)}
-                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-all"
+                className="liquid-glass-btn liquid-btn-glass p-2 rounded-full text-white"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
             <img
               src={lightboxImage}
               alt="Enlarged attachment"
-              className="max-h-[82vh] max-w-full rounded-2xl object-contain shadow-2xl border border-white/10"
+              className="max-h-[82vh] max-w-full rounded-2xl object-contain shadow-2xl border border-white/15"
             />
           </div>
         </div>

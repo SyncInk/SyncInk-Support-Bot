@@ -2,7 +2,7 @@
 
 import React, { ReactNode, useState, useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { transition, viewport as vpTokens } from "@/lib/motion-tokens";
+import { spring, transition, viewport as vpTokens } from "@/lib/motion-tokens";
 
 interface MotionSectionProps {
   children: ReactNode;
@@ -57,15 +57,15 @@ export function MotionCard({
       onClick={onClick}
       whileHover={
         hoverElevation && !shouldReduceMotion
-          ? { y: -2, transition: transition.hover }
+          ? { y: -3, scale: 1.006, transition: spring.liquid }
           : undefined
       }
       whileTap={
         !shouldReduceMotion
-          ? { scale: 0.99, transition: transition.press }
+          ? { scale: 0.988, transition: transition.press }
           : undefined
       }
-      className={className}
+      className={`liquid-glass liquid-glass-surface lg-chromatic rounded-2xl ${className}`}
     >
       {children}
     </motion.div>
@@ -96,15 +96,15 @@ export function MotionButton({
       disabled={disabled}
       whileHover={
         !disabled && !shouldReduceMotion
-          ? { scale: 1.015, transition: transition.hover }
+          ? { scale: 1.022, transition: spring.liquid }
           : undefined
       }
       whileTap={
         !disabled && !shouldReduceMotion
-          ? { scale: 0.985, transition: transition.press }
+          ? { scale: 0.968, transition: transition.press }
           : undefined
       }
-      className={`touch-manipulation ${className}`}
+      className={`liquid-glass-btn liquid-btn-glass touch-manipulation ${className}`}
     >
       {children}
     </motion.button>
@@ -114,11 +114,11 @@ export function MotionButton({
 export function LivePulseBadge({ label = "Operational", className = "" }: { label?: string; className?: string }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 ${className}`}
+      className={`liquid-glass liquid-glass-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-emerald-300 border-emerald-400/30 bg-emerald-500/[0.12] ${className}`}
     >
       <span className="relative flex h-2 w-2">
         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]" />
       </span>
       <span>{label}</span>
     </span>

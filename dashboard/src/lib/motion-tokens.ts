@@ -35,10 +35,14 @@ export const ease = {
 export const spring = {
   /** Snappy, no overshoot — buttons, interactive controls */
   snappy: { type: "spring" as const, stiffness: 400, damping: 30 },
+  /** Damped fluid rebound — floating capsules, docks, tabs (no exaggerated bounce) */
+  liquid: { type: "spring" as const, stiffness: 280, damping: 30, mass: 0.95 },
+  /** Fluid collision settle — cards, morphing containers */
+  fluid: { type: "spring" as const, stiffness: 230, damping: 29, mass: 1.05 },
   /** Gentle settle — dropdowns, panels */
-  gentle: { type: "spring" as const, stiffness: 300, damping: 28 },
+  gentle: { type: "spring" as const, stiffness: 300, damping: 26 },
   /** Soft — modals, page transitions */
-  soft: { type: "spring" as const, stiffness: 200, damping: 24 },
+  soft: { type: "spring" as const, stiffness: 210, damping: 23 },
 } as const;
 
 // ─── Reusable transition presets ─────────────────────────────────────

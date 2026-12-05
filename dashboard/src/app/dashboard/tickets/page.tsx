@@ -1363,9 +1363,9 @@ export default function NativeTicketDashboardPage() {
 
   // 4. Authenticated & Has Servers: Full Dashboard Layout
   return (
-    <div className="dashboard-root" style={{ minHeight: "100vh", background: "#000000", color: "var(--text)" }}>
+    <div className="dashboard-root" style={{ minHeight: "100vh", background: "transparent", color: "var(--text)" }}>
       {/* Top Header */}
-      <header className="dashboard-topbar" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 24px", borderBottom: "1px solid var(--border)", background: "rgba(5, 5, 5, 0.8)", backdropFilter: "blur(12px)", position: "sticky", top: 0, zIndex: 50 }}>
+      <header className="dashboard-topbar liquid-glass liquid-glass-panel" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 24px", borderBottom: "1px solid rgba(255,255,255,0.1)", background: "rgba(9, 12, 24, 0.56)", backdropFilter: "blur(26px) saturate(185%)", WebkitBackdropFilter: "blur(26px) saturate(185%)", position: "sticky", top: 0, zIndex: 50 }}>
         <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
           <button
             type="button"
@@ -1428,16 +1428,13 @@ export default function NativeTicketDashboardPage() {
             {/* Desktop Dropdown Popover */}
             {serverDropdownOpen && (
               <div
-                className="hidden md:block"
+                className="hidden md:block liquid-glass liquid-glass-dropdown lg-chromatic"
                 style={{
                   position: "absolute",
                   top: "calc(100% + 8px)",
                   left: 0,
                   width: "280px",
-                  background: "#0f1426",
-                  borderRadius: "16px",
-                  border: "1px solid var(--border)",
-                  boxShadow: "0 16px 40px rgba(0,0,0,0.6)",
+                  borderRadius: "20px",
                   padding: "10px",
                   zIndex: 100
                 }}
@@ -1537,19 +1534,17 @@ export default function NativeTicketDashboardPage() {
 
                 {/* Bottom Sheet */}
                 <div
-                  className="mobile-server-sheet"
+                  className="mobile-server-sheet liquid-glass liquid-glass-modal lg-chromatic"
                   style={{
                     position: "relative",
                     zIndex: 1000000,
                     width: "100%",
                     maxHeight: "84vh",
-                    background: "#0c0e18",
-                    borderTop: "1px solid rgba(139, 76, 255, 0.4)",
+                    borderTop: "1px solid rgba(168, 85, 247, 0.45)",
                     borderRadius: "28px 28px 0 0",
                     padding: "16px 18px calc(24px + env(safe-area-inset-bottom, 16px))",
                     display: "flex",
                     flexDirection: "column",
-                    boxShadow: "0 -24px 60px rgba(0, 0, 0, 0.95)",
                     animation: "mobileSheetSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards"
                   }}
                   onClick={(e) => e.stopPropagation()}
@@ -4593,8 +4588,8 @@ export default function NativeTicketDashboardPage() {
 
       {/* Confirmation Dialog Modal */}
       {confirmState && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", zIndex: 110, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }}>
-          <div style={{ background: "#0f1426", borderRadius: "18px", border: "1px solid var(--border)", width: "min(440px, 100%)", padding: "24px", display: "flex", flexDirection: "column", gap: "16px" }}>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", zIndex: 110, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }}>
+          <div className="liquid-glass liquid-glass-modal lg-chromatic" style={{ borderRadius: "24px", width: "min(440px, 100%)", padding: "24px", display: "flex", flexDirection: "column", gap: "16px" }}>
             <h3 style={{ fontSize: "18px", fontWeight: 700, color: "white" }}>{confirmState.title}</h3>
             <p style={{ fontSize: "14px", color: "var(--text-soft)", lineHeight: 1.5 }}>{confirmState.message}</p>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "8px" }}>
@@ -4608,18 +4603,16 @@ export default function NativeTicketDashboardPage() {
       {/* Unsaved Changes Sticky Banner */}
       {isDirty && (
         <div
-          className="unsaved-changes-banner"
+          className="unsaved-changes-banner liquid-glass liquid-glass-capsule lg-chromatic"
           style={{
             position: "fixed",
             bottom: "24px",
             left: "50%",
             transform: "translateX(-50%)",
             zIndex: 90,
-            background: "rgba(10, 10, 10, 0.95)",
-            border: "1px solid var(--accent)",
-            borderRadius: "16px",
+            border: "1px solid rgba(139, 92, 246, 0.55)",
+            borderRadius: "999px",
             padding: "12px 24px",
-            boxShadow: "0 12px 40px rgba(0,0,0,0.6)",
             display: "flex",
             alignItems: "center",
             gap: "20px"

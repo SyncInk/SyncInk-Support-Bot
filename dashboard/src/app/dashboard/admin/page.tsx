@@ -41,7 +41,9 @@ import {
   Filter,
   Copy,
 } from "lucide-react";
+import { MotionConfig } from "framer-motion";
 import { PublicNavbar } from "@/components/PublicNavbar";
+import { LiquidGlass, LiquidButton, LiquidCluster } from "@/components/liquid/LiquidSurface";
 import { DISCORD_CUSTOM_EMOJIS } from "@/lib/custom-emojis";
 
 interface AdminRole {
@@ -561,10 +563,11 @@ export default function OwnerControlPanel() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col font-sans">
+      <MotionConfig reducedMotion="user">
+      <div className="min-h-screen text-slate-100 flex flex-col font-sans relative">
         <PublicNavbar />
         <main className="flex-1 flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-[#0b0e1d]/90 border border-white/10 rounded-3xl p-8 text-center space-y-4 shadow-2xl backdrop-blur-xl">
+          <LiquidGlass variant="modal" accent="amber" className="max-w-md w-full rounded-2xl p-8 text-center space-y-4">
             <div className="relative w-14 h-14 mx-auto flex items-center justify-center">
               <div className="absolute inset-0 rounded-2xl bg-gradient-to-tr from-purple-600/30 to-blue-600/30 animate-pulse" />
               <RefreshCw className="w-7 h-7 text-purple-400 animate-spin relative z-10" />
@@ -573,22 +576,24 @@ export default function OwnerControlPanel() {
               <h3 className="text-base font-bold text-white tracking-wide">Syncing Credentials</h3>
               <p className="text-xs text-slate-400">Verifying session permissions...</p>
             </div>
-          </div>
+          </LiquidGlass>
         </main>
         <footer className="py-6 border-t border-white/[0.06] text-center text-xs text-slate-500">
           © 2026 SyncInk Console. All rights reserved.
         </footer>
       </div>
+      </MotionConfig>
     );
   }
 
   if (authorized === false) {
     return (
-      <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col font-sans">
+      <MotionConfig reducedMotion="user">
+      <div className="min-h-screen text-slate-100 flex flex-col font-sans relative">
         <PublicNavbar />
         <main className="flex-1 flex items-center justify-center px-4 py-20">
-          <div className="max-w-md w-full text-center bg-[#0b0e1d] border border-white/10 rounded-3xl p-8 space-y-5 shadow-2xl">
-            <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center mx-auto text-slate-400">
+          <LiquidGlass variant="modal" accent="neutral" className="max-w-md w-full text-center rounded-2xl p-8 space-y-5">
+            <div className="w-14 h-14 rounded-2xl liquid-glass liquid-glass-pill flex items-center justify-center mx-auto text-slate-300">
               <Lock className="w-6 h-6" />
             </div>
             <div className="space-y-2">
@@ -598,20 +603,22 @@ export default function OwnerControlPanel() {
               </p>
             </div>
             <div className="pt-2">
-              <Link
+              <LiquidButton
                 href="/dashboard"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-slate-200 text-xs font-semibold border border-white/10 transition-colors shadow-sm"
+                tone="glass"
+                className="px-5 py-2.5 rounded-full text-xs font-semibold"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Return to Multi-Bot Console</span>
-              </Link>
+              </LiquidButton>
             </div>
-          </div>
+          </LiquidGlass>
         </main>
         <footer className="py-6 border-t border-white/[0.06] text-center text-xs text-slate-500">
           © 2026 SyncInk Console. All rights reserved.
         </footer>
       </div>
+      </MotionConfig>
     );
   }
 
@@ -624,28 +631,34 @@ export default function OwnerControlPanel() {
   );
 
   return (
-    <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col font-sans selection:bg-amber-500/30 selection:text-white">
+    <MotionConfig reducedMotion="user">
+    <div className="min-h-screen text-slate-100 flex flex-col font-sans selection:bg-amber-500/30 selection:text-white relative pb-12">
       <PublicNavbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         {/* Header Banner */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.08] pb-6 mb-8">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold uppercase tracking-wider mb-2">
+            <div className="liquid-glass liquid-glass-pill lg-chromatic inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-amber-300 text-xs font-bold uppercase tracking-wider mb-2">
               <Crown className="w-3.5 h-3.5 text-amber-400" />
               <span>Owner Administration Tier</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
               Owner Control Panel
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1">
+            <p className="text-xs sm:text-sm text-slate-300/85 mt-1">
               Protected governance hub for ecosystem access, data loss recovery desk, role assignments, audit logs, and website settings.
             </p>
           </div>
 
-          {/* Quick Navigation Tabs */}
-          <div className="flex flex-wrap items-center gap-2">
-            {[
+          {/* Liquid Metaball Navigation Tabs */}
+          <LiquidCluster
+            activeId={activeTab}
+            onSelect={(id) => setActiveTab(id as any)}
+            className="p-1 rounded-full liquid-glass liquid-glass-capsule w-fit max-w-full"
+            pillTint="rgba(245, 158, 11, 0.42)"
+            scrollable
+            items={[
               { id: "reports", label: "Recovery Desk", icon: LifeBuoy, badge: reportStats.open },
               { id: "roles", label: "Access & Roles", icon: Users },
               { id: "audit", label: "Audit Logs", icon: History },
@@ -653,32 +666,22 @@ export default function OwnerControlPanel() {
               { id: "overview", label: "System Status", icon: Layers },
             ].map((tab) => {
               const Icon = tab.icon;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => {
-                    setActiveTab(tab.id as any);
-                    if (tab.id === "reports" && selectedReport) {
-                      // maintain state
-                    }
-                  }}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
-                    activeTab === tab.id
-                      ? "bg-white/[0.1] text-white border border-white/20 shadow-sm"
-                      : "bg-white/[0.03] text-slate-400 hover:text-slate-200 border border-white/5 hover:bg-white/[0.06]"
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span>{tab.label}</span>
-                  {typeof tab.badge === "number" && tab.badge > 0 && (
-                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/30 text-amber-200 border border-amber-500/40 tabular-nums">
-                      {tab.badge}
-                    </span>
-                  )}
-                </button>
-              );
+              return {
+                id: tab.id,
+                label: (
+                  <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{tab.label}</span>
+                    {typeof tab.badge === "number" && tab.badge > 0 && (
+                      <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/35 text-amber-100 border border-amber-400/45 tabular-nums">
+                        {tab.badge}
+                      </span>
+                    )}
+                  </span>
+                ),
+              };
             })}
-          </div>
+          />
         </div>
 
         {/* ========================================================= */}
@@ -688,7 +691,7 @@ export default function OwnerControlPanel() {
           <div className="space-y-8">
             {/* Metric Strips */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="bg-[#0b0e1d] border border-white/[0.08] rounded-2xl p-5 shadow-sm">
+              <div className="liquid-glass liquid-glass-surface rounded-xl p-5">
                 <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
                   Total Applications
                 </span>
@@ -700,7 +703,7 @@ export default function OwnerControlPanel() {
                 </div>
               </div>
 
-              <div className="bg-[#0b0e1d] border border-white/[0.08] rounded-2xl p-5 shadow-sm">
+              <div className="liquid-glass liquid-glass-surface rounded-xl p-5">
                 <span className="text-xs font-semibold text-amber-400 uppercase tracking-wider">
                   Open Recovery Cases
                 </span>
@@ -712,7 +715,7 @@ export default function OwnerControlPanel() {
                 </div>
               </div>
 
-              <div className="bg-[#0b0e1d] border border-white/[0.08] rounded-2xl p-5 shadow-sm">
+              <div className="liquid-glass liquid-glass-surface rounded-xl p-5">
                 <span className="text-xs font-semibold text-blue-400 uppercase tracking-wider">
                   Authorized Staff
                 </span>
@@ -724,7 +727,7 @@ export default function OwnerControlPanel() {
                 </div>
               </div>
 
-              <div className="bg-[#0b0e1d] border border-white/[0.08] rounded-2xl p-5 shadow-sm">
+              <div className="liquid-glass liquid-glass-surface rounded-xl p-5">
                 <span className="text-xs font-semibold text-emerald-400 uppercase tracking-wider">
                   Resolved Incidents
                 </span>
@@ -738,7 +741,7 @@ export default function OwnerControlPanel() {
             </div>
 
             {/* Ecosystem Status */}
-            <div className="w-full bg-[#0b0e1d] border border-white/[0.08] rounded-2xl p-6">
+            <div className="w-full liquid-glass liquid-glass-surface rounded-2xl p-6">
               <div className="flex items-center justify-between pb-4 border-b border-white/[0.06] mb-4">
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
                   <Activity className="w-4 h-4 text-emerald-400" />
@@ -772,7 +775,7 @@ export default function OwnerControlPanel() {
               </div>
 
             {/* Recent Audit Log Preview */}
-            <div className="bg-[#0b0e1d] border border-white/[0.08] rounded-2xl p-6">
+            <div className="liquid-glass liquid-glass-surface rounded-2xl p-6">
               <div className="flex items-center justify-between pb-4 border-b border-white/[0.06] mb-4">
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
                   <History className="w-4 h-4 text-amber-400" />
@@ -828,7 +831,7 @@ export default function OwnerControlPanel() {
             {selectedReport ? (
               <div className="space-y-6">
                 {/* Clean Report Header & Action Bar */}
-                <div className="bg-[#0b0e1d] border border-white/[0.08] rounded-2xl p-4 sm:p-5 space-y-4">
+                <div className="liquid-glass liquid-glass-surface rounded-2xl p-4 sm:p-5 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <button
@@ -988,7 +991,7 @@ export default function OwnerControlPanel() {
                           value={adminNotesDraft}
                           onChange={(e) => setAdminNotesDraft(e.target.value)}
                           placeholder="Internal recovery notes (visible to staff/owner only)..."
-                          className="w-full bg-[#060812] border border-white/10 rounded-xl p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-white/20 resize-none flex-1"
+                          className="w-full liquid-glass-input rounded-2xl p-2.5 text-xs text-white placeholder-slate-400 resize-none flex-1"
                         />
                         <button
                           onClick={() => handleSaveAdminNotes(selectedReport.id)}
@@ -1006,12 +1009,12 @@ export default function OwnerControlPanel() {
                 <div
                   className={
                     isFullscreenChat
-                      ? "fixed inset-0 z-50 bg-[#070914] p-4 sm:p-6 flex flex-col"
-                      : "bg-[#0b0e1d] border border-white/[0.08] rounded-2xl flex flex-col h-[680px] overflow-hidden"
+                      ? "fixed inset-0 z-50 bg-[#050711]/95 backdrop-blur-2xl p-4 sm:p-6 flex flex-col"
+                      : "liquid-glass liquid-glass-panel lg-chromatic rounded-2xl flex flex-col h-[680px] overflow-hidden"
                   }
                 >
                   {/* Chat Desk Header */}
-                  <div className="p-3.5 sm:p-4 border-b border-white/[0.08] bg-[#0c1020] flex items-center justify-between shrink-0">
+                  <div className="p-3.5 sm:p-4 border-b border-white/[0.08] bg-white/[0.03] backdrop-blur-xl flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <img
                         src={getAvatarUrl(selectedReport.user_id, selectedReport.avatar)}
@@ -1209,7 +1212,7 @@ export default function OwnerControlPanel() {
                   {/* Clean Perfectly Aligned Chat Composer */}
                   <form
                     onSubmit={handleSendAdminReply}
-                    className="p-3 sm:p-4 bg-[#080b18] border-t border-white/[0.08] flex flex-col gap-2 shrink-0"
+                    className="p-3 sm:p-4 bg-white/[0.025] backdrop-blur-xl border-t border-white/[0.08] flex flex-col gap-2 shrink-0"
                   >
                     {/* Attachment preview chip if selected */}
                     {adminAttachment && (
@@ -1235,7 +1238,7 @@ export default function OwnerControlPanel() {
                       </div>
                     )}
 
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[#060812] border border-white/10 focus-within:border-white/20 transition-all">
+                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-full liquid-glass-input">
                       {/* Hidden file input */}
                       <input
                         type="file"
@@ -1287,35 +1290,35 @@ export default function OwnerControlPanel() {
               <div className="space-y-6">
                 {/* Metrics Bar */}
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                  <div className="bg-[#0b0e1d] border border-white/[0.08] rounded-xl p-4">
+                  <div className="liquid-glass liquid-glass-surface rounded-2xl p-4">
                     <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                       Total Reports
                     </span>
                     <div className="text-2xl font-black text-white mt-1">{reportStats.total}</div>
                   </div>
 
-                  <div className="bg-[#0b0e1d] border border-amber-500/25 rounded-xl p-4">
+                  <div className="liquid-glass liquid-glass-surface border-amber-400/35 rounded-2xl p-4">
                     <span className="text-[11px] font-semibold text-amber-400 uppercase tracking-wider">
                       Open Cases
                     </span>
                     <div className="text-2xl font-black text-amber-300 mt-1">{reportStats.open}</div>
                   </div>
 
-                  <div className="bg-[#0b0e1d] border border-blue-500/25 rounded-xl p-4">
+                  <div className="liquid-glass liquid-glass-surface border-blue-400/35 rounded-2xl p-4">
                     <span className="text-[11px] font-semibold text-blue-400 uppercase tracking-wider">
                       In Progress
                     </span>
                     <div className="text-2xl font-black text-blue-300 mt-1">{reportStats.in_progress}</div>
                   </div>
 
-                  <div className="bg-[#0b0e1d] border border-emerald-500/25 rounded-xl p-4">
+                  <div className="liquid-glass liquid-glass-surface border-emerald-400/35 rounded-2xl p-4">
                     <span className="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider">
                       Resolved
                     </span>
                     <div className="text-2xl font-black text-emerald-300 mt-1">{reportStats.resolved}</div>
                   </div>
 
-                  <div className="bg-[#0b0e1d] border border-white/[0.08] rounded-xl p-4">
+                  <div className="liquid-glass liquid-glass-surface rounded-2xl p-4">
                     <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                       Closed
                     </span>
@@ -1324,7 +1327,7 @@ export default function OwnerControlPanel() {
                 </div>
 
                 {/* Filters & Search Toolbar */}
-                <div className="bg-[#0b0e1d] border border-white/[0.08] rounded-2xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div className="liquid-glass liquid-glass-surface rounded-2xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
                     {/* Status Filter */}
                     <div className="flex items-center gap-1.5 text-xs">
@@ -1332,7 +1335,7 @@ export default function OwnerControlPanel() {
                       <select
                         value={reportFilterStatus}
                         onChange={(e) => setReportFilterStatus(e.target.value)}
-                        className="bg-[#060812] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
+                        className="liquid-glass-input rounded-full px-3 py-1.5 text-xs text-white"
                       >
                         <option value="ALL">All Statuses</option>
                         <option value="OPEN">Open Only</option>
@@ -1348,7 +1351,7 @@ export default function OwnerControlPanel() {
                       <select
                         value={reportFilterCategory}
                         onChange={(e) => setReportFilterCategory(e.target.value)}
-                        className="bg-[#060812] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
+                        className="liquid-glass-input rounded-full px-3 py-1.5 text-xs text-white"
                       >
                         <option value="ALL">All Categories</option>
                         <option value="DATA_LOSS">Data Loss</option>
@@ -1371,7 +1374,7 @@ export default function OwnerControlPanel() {
                         onKeyDown={(e) => {
                           if (e.key === "Enter") fetchReports(true);
                         }}
-                        className="w-full bg-[#060812] border border-white/10 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+                        className="w-full liquid-glass-input rounded-full pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-400"
                       />
                     </div>
 
@@ -1386,7 +1389,7 @@ export default function OwnerControlPanel() {
                 </div>
 
                 {/* Reports Table */}
-                <div className="bg-[#0b0e1d] border border-white/[0.08] rounded-2xl overflow-hidden shadow-sm">
+                <div className="liquid-glass liquid-glass-panel rounded-2xl overflow-hidden">
                   {reportsLoading && reports.length === 0 ? (
                     <div className="py-16 text-center text-slate-500 text-xs flex items-center justify-center gap-2">
                       <RefreshCw className="w-4 h-4 animate-spin text-amber-400" />
@@ -1522,7 +1525,7 @@ export default function OwnerControlPanel() {
         {activeTab === "roles" && (
           <div className="space-y-8">
             {/* Form: Assign / Update Role */}
-            <div className="bg-[#0b0e1d] border border-white/[0.08] rounded-2xl p-6 sm:p-8">
+            <div className="liquid-glass liquid-glass-panel rounded-2xl p-6 sm:p-8">
               <h3 className="text-base font-bold text-white flex items-center gap-2 mb-2">
                 <Users className="w-4 h-4 text-blue-400" />
                 <span>Grant or Update Administrator Role</span>
@@ -1555,7 +1558,7 @@ export default function OwnerControlPanel() {
                       placeholder="e.g. 1520457643842342912"
                       value={newUserId}
                       onChange={(e) => setNewUserId(e.target.value.trim())}
-                      className="w-full bg-[#060812] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                      className="w-full liquid-glass-input rounded-2xl px-3.5 py-2 text-xs text-white placeholder-slate-400"
                     />
                   </div>
 
@@ -1568,7 +1571,7 @@ export default function OwnerControlPanel() {
                       placeholder="e.g. sync_developer"
                       value={newUsername}
                       onChange={(e) => setNewUsername(e.target.value)}
-                      className="w-full bg-[#060812] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                      className="w-full liquid-glass-input rounded-2xl px-3.5 py-2 text-xs text-white placeholder-slate-400"
                     />
                   </div>
 
@@ -1579,7 +1582,7 @@ export default function OwnerControlPanel() {
                     <select
                       value={newRole}
                       onChange={(e) => setNewRole(e.target.value)}
-                      className="w-full bg-[#060812] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
+                      className="w-full liquid-glass-input rounded-2xl px-3.5 py-2 text-xs text-white"
                     >
                       <option value="admin">Administrator (Applications & Management)</option>
                       <option value="staff">Staff Reviewer (Candidate Review)</option>
@@ -1598,7 +1601,7 @@ export default function OwnerControlPanel() {
                     placeholder="e.g. Appointed lead moderator for ticket bot support"
                     value={newNotes}
                     onChange={(e) => setNewNotes(e.target.value)}
-                    className="w-full bg-[#060812] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                    className="w-full liquid-glass-input rounded-2xl px-3.5 py-2 text-xs text-white placeholder-slate-400"
                   />
                 </div>
 
@@ -1616,7 +1619,7 @@ export default function OwnerControlPanel() {
             </div>
 
             {/* Current Role Assignments Table */}
-            <div className="bg-[#0b0e1d] border border-white/[0.08] rounded-2xl p-6">
+            <div className="liquid-glass liquid-glass-surface rounded-2xl p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.06] mb-4">
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
                   <Shield className="w-4 h-4 text-amber-400" />
@@ -1630,7 +1633,7 @@ export default function OwnerControlPanel() {
                     placeholder="Filter by user or role..."
                     value={roleSearch}
                     onChange={(e) => setRoleSearch(e.target.value)}
-                    className="w-full bg-[#060812] border border-white/10 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
+                    className="w-full liquid-glass-input rounded-full pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-400"
                   />
                 </div>
               </div>
@@ -1706,7 +1709,7 @@ export default function OwnerControlPanel() {
         {/* TAB 4: AUDIT LOGS */}
         {/* ========================================================= */}
         {activeTab === "audit" && (
-          <div className="bg-[#0b0e1d] border border-white/[0.08] rounded-2xl p-6 sm:p-8 space-y-6">
+          <div className="liquid-glass liquid-glass-panel rounded-2xl p-6 sm:p-8 space-y-6">
             <div className="flex items-center justify-between pb-4 border-b border-white/[0.06]">
               <div>
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -1772,7 +1775,7 @@ export default function OwnerControlPanel() {
         {/* TAB 5: WEBSITE CONFIGURATION */}
         {/* ========================================================= */}
         {activeTab === "settings" && (
-          <div className="bg-[#0b0e1d] border border-white/[0.08] rounded-2xl p-6 sm:p-8 space-y-6">
+          <div className="liquid-glass liquid-glass-panel rounded-2xl p-6 sm:p-8 space-y-6">
             <div>
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Settings className="w-4 h-4 text-cyan-400" />
@@ -1835,7 +1838,7 @@ export default function OwnerControlPanel() {
                     onChange={(e) =>
                       setAppSettings((prev) => ({ ...prev, staff_apply_channel: e.target.value.trim() }))
                     }
-                    className="w-full bg-[#060812] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500 font-mono"
+                    className="w-full liquid-glass-input rounded-2xl px-3.5 py-2 text-xs text-white font-mono"
                   />
                   <span className="text-[10px] text-slate-500 mt-1 block">
                     Guild: 1520457643842342912 • Default: 1538896833852481556
@@ -1853,7 +1856,7 @@ export default function OwnerControlPanel() {
                     onChange={(e) =>
                       setAppSettings((prev) => ({ ...prev, developer_apply_channel: e.target.value.trim() }))
                     }
-                    className="w-full bg-[#060812] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500 font-mono"
+                    className="w-full liquid-glass-input rounded-2xl px-3.5 py-2 text-xs text-white font-mono"
                   />
                   <span className="text-[10px] text-slate-500 mt-1 block">
                     Guild: 1520457643842342912 • Default: 1538896901007736872
@@ -1871,7 +1874,7 @@ export default function OwnerControlPanel() {
                     onChange={(e) =>
                       setAppSettings((prev) => ({ ...prev, support_server_invite: e.target.value.trim() }))
                     }
-                    className="w-full bg-[#060812] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
+                    className="w-full liquid-glass-input rounded-2xl px-3.5 py-2 text-xs text-white"
                   />
                   <span className="text-[10px] text-slate-500 mt-1 block">
                     Configured: https://discord.gg/PmxfJwmQuB
@@ -1893,9 +1896,10 @@ export default function OwnerControlPanel() {
         )}
       </main>
 
-      <footer className="py-6 border-t border-white/[0.06] text-center text-xs text-slate-500">
+      <footer className="py-6 border-t border-white/[0.08] text-center text-xs text-slate-400 backdrop-blur-md">
         © 2026 SyncInk Support Console. All rights reserved.
       </footer>
     </div>
+    </MotionConfig>
   );
 }

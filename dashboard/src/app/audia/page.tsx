@@ -40,6 +40,7 @@ import {
 } from "lucide-react";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
+import { LiquidGlass, LiquidButton } from "@/components/liquid/LiquidSurface";
 
 /* ═══════════════════════════════════════════════════════════════════════
    DATA STRUCTURES — PRESERVING 100% OF TECHNICAL ARCHITECTURE & MEANING
@@ -392,13 +393,13 @@ export default function AudiaSpecPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#060812] text-[#F8F8FC] flex flex-col font-sans selection:bg-purple-600 selection:text-white relative overflow-x-hidden">
+    <div className="min-h-screen text-[#F8F8FC] flex flex-col font-sans selection:bg-purple-600 selection:text-white relative overflow-x-hidden pb-16">
       <PublicNavbar />
 
       {/* ─── STICKY READING PROGRESS BAR ─────────────────────────────── */}
       <div className="fixed top-0 left-0 right-0 h-[2px] bg-transparent z-50 pointer-events-none">
         <div
-          className="h-full bg-gradient-to-r from-purple-500 via-fuchsia-400 to-indigo-500 transition-all duration-150 ease-out"
+          className="h-full bg-gradient-to-r from-purple-400 via-cyan-300 to-indigo-400 transition-all duration-150 ease-out"
           style={{ width: `${readingProgress}%` }}
         />
       </div>
@@ -406,11 +407,11 @@ export default function AudiaSpecPage() {
       {/* ─── STICKY EDITORIAL SUB-NAVBAR ─────────────────────────────── */}
       <nav
         aria-label="Document Reader Navigation"
-        className="sticky top-16 z-40 bg-[#080910]/85 backdrop-blur-md border-b border-white/[0.07] px-4 sm:px-6 lg:px-8 py-2.5 transition-all duration-200"
+        className="sticky top-[74px] z-30 px-4 sm:px-6 lg:px-8 py-2"
       >
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4 text-xs">
+        <div className="max-w-5xl mx-auto liquid-glass liquid-glass-capsule lg-chromatic rounded-full px-4 py-2 flex items-center justify-between gap-4 text-xs">
           {/* Left: Active Section breadcrumb indicator */}
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-3 min-w-0 relative z-10">
             <Link
               href="/"
               className="text-[#A1A4B8] hover:text-white transition-colors shrink-0 hidden sm:inline"
@@ -419,7 +420,7 @@ export default function AudiaSpecPage() {
             </Link>
             <span className="text-white/20 hidden sm:inline">/</span>
             <div className="flex items-center gap-2 truncate">
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30 shrink-0">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-400/30 shrink-0">
                 {SECTIONS.find((s) => s.id === activeSection)?.num || "01"}
               </span>
               <span className="text-[#F8F8FC] font-semibold truncate">
@@ -429,11 +430,11 @@ export default function AudiaSpecPage() {
           </div>
 
           {/* Right: Quick actions */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0 relative z-10">
             {/* Table of contents popover trigger on mobile */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden h-8 px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-[#A1A4B8] hover:text-white transition-colors border border-white/[0.07] flex items-center gap-1.5"
+              className="md:hidden h-8 px-3 rounded-full liquid-glass liquid-glass-pill text-slate-200 hover:text-white flex items-center gap-1.5 touch-manipulation"
               aria-label="Toggle Document Table of Contents"
             >
               <ListOrdered className="w-3.5 h-3.5 text-purple-400" />
@@ -443,29 +444,30 @@ export default function AudiaSpecPage() {
             {/* Release notes link */}
             <Link
               href="/updates"
-              className="h-8 px-3 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] text-[#A1A4B8] hover:text-white font-medium text-[11px] transition-colors border border-white/[0.07] hidden sm:flex items-center gap-1.5"
+              className="h-8 px-3 rounded-full liquid-glass liquid-glass-pill text-slate-200 hover:text-white font-medium text-[11px] hidden sm:flex items-center gap-1.5"
             >
               <Sparkles className="w-3 h-3 text-purple-400" />
               <span>Changelog</span>
             </Link>
 
             {/* Share Document button */}
-            <button
+            <LiquidButton
               onClick={handleShare}
-              className="h-8 px-3 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 font-medium text-[11px] transition-colors border border-purple-500/25 flex items-center gap-1.5 shadow-sm active:scale-[0.98]"
+              tone="purple"
+              className="h-8 px-3.5 rounded-full font-medium text-[11px]"
             >
               {copiedLink ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="text-emerald-400">Link Copied!</span>
+                  <Check className="w-3.5 h-3.5 text-emerald-300" />
+                  <span className="text-emerald-200">Link Copied!</span>
                 </>
               ) : (
                 <>
-                  <Share2 className="w-3.5 h-3.5 text-purple-400" />
+                  <Share2 className="w-3.5 h-3.5 text-purple-200" />
                   <span>Share Spec</span>
                 </>
               )}
-            </button>
+            </LiquidButton>
           </div>
         </div>
 
@@ -473,10 +475,10 @@ export default function AudiaSpecPage() {
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="md:hidden pt-3 pb-2 border-t border-white/[0.07] mt-2.5 overflow-hidden"
+              initial={{ opacity: 0, y: -6, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.98 }}
+              className="md:hidden mt-2 max-w-5xl mx-auto p-3 rounded-2xl liquid-glass-dropdown lg-chromatic overflow-hidden"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-72 overflow-y-auto pr-1">
                 {SECTIONS.map((sec) => (
@@ -484,13 +486,13 @@ export default function AudiaSpecPage() {
                     key={sec.id}
                     href={`#${sec.id}`}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center gap-2 p-2 rounded-lg text-xs transition-colors ${
+                    className={`flex items-center gap-2 p-2.5 rounded-xl text-xs transition-colors ${
                       activeSection === sec.id
-                        ? "bg-purple-500/20 text-white font-semibold border border-purple-500/30"
-                        : "text-[#A1A4B8] hover:bg-white/[0.04] hover:text-white"
+                        ? "bg-purple-500/20 text-white font-semibold border border-purple-400/35"
+                        : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
                     }`}
                   >
-                    <span className="font-mono text-purple-400 text-[10px]">{sec.num}.</span>
+                    <span className="font-mono text-purple-300 text-[10px]">{sec.num}.</span>
                     <span className="truncate">{sec.title}</span>
                   </a>
                 ))}
@@ -543,15 +545,12 @@ export default function AudiaSpecPage() {
               variants={logoVariants}
               className="relative w-full flex justify-center py-2 sm:py-3"
             >
-              {/* Soft violet ambient halo behind the logo */}
-              <div className="absolute inset-0 max-w-[520px] mx-auto bg-purple-600/15 rounded-full blur-3xl -z-10 pointer-events-none" />
-
               <Image
                 src="/audia-ai-logo.png"
                 alt="Audia AI Official Logo"
                 width={1024}
                 height={341}
-                className="w-full max-w-[310px] sm:max-w-[470px] md:max-w-[620px] h-auto object-contain select-none mx-auto drop-shadow-[0_4px_24px_rgba(168,85,247,0.18)]"
+                className="w-full max-w-[310px] sm:max-w-[470px] md:max-w-[620px] h-auto object-contain select-none mx-auto"
                 priority
               />
             </motion.div>
@@ -590,20 +589,26 @@ export default function AudiaSpecPage() {
               variants={heroItemVariants}
               className="pt-2 flex flex-wrap items-center justify-center gap-3.5 w-full sm:w-auto"
             >
-              <a
+              <LiquidButton
                 href="#sec-01"
-                className="h-11 px-6 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs tracking-wide transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98] shadow-lg shadow-purple-950/40 hover:shadow-purple-700/30 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
+                tone="purple"
+                physicsGroup="audia-hero-cta"
+                magnetic={0.18}
+                className="h-11 px-6 rounded-full text-xs font-semibold tracking-wide"
               >
                 <span>Read Specification</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </a>
-              <Link
+              </LiquidButton>
+              <LiquidButton
                 href="/updates"
-                className="h-11 px-6 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-[#F8F8FC] font-semibold text-xs tracking-wide transition-all duration-200 border border-white/[0.08] hover:border-purple-500/30 flex items-center justify-center gap-2 active:scale-[0.98] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
+                tone="glass"
+                physicsGroup="audia-hero-cta"
+                magnetic={0.18}
+                className="h-11 px-6 rounded-full text-xs font-semibold tracking-wide"
               >
-                <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+                <Sparkles className="w-3.5 h-3.5 text-purple-300" />
                 <span>Release Notes</span>
-              </Link>
+              </LiquidButton>
             </motion.div>
           </motion.div>
         </header>
@@ -655,7 +660,7 @@ export default function AudiaSpecPage() {
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                className="group flex items-start gap-3 p-3.5 rounded-xl bg-[#0D0F19]/60 hover:bg-[#121321] border border-white/[0.06] hover:border-purple-500/30 transition-all duration-150"
+                className="group flex items-start gap-3 p-3.5 rounded-2xl liquid-glass liquid-glass-subtle hover:border-purple-400/40 transition-all duration-150"
               >
                 <span className="font-mono text-purple-400 font-bold text-xs shrink-0 mt-0.5">
                   {item.num}
@@ -746,7 +751,7 @@ export default function AudiaSpecPage() {
               <h3 className="text-xs font-bold text-[#F8F8FC] uppercase tracking-wider mb-4">
                 Architectural Evolution Matrix: AI DJ vs. Audia AI by SyncInk
               </h3>
-              <div className="overflow-x-auto rounded-2xl border border-white/[0.07] bg-[#0D0F19]/40">
+              <div className="overflow-x-auto rounded-2xl liquid-glass liquid-glass-surface lg-chromatic">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
                     <tr className="border-b border-white/[0.08] bg-white/[0.02] text-[#A1A4B8]">
@@ -797,7 +802,7 @@ export default function AudiaSpecPage() {
                 Core System Pillars Within SyncInk Radio
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="p-5 rounded-2xl bg-[#0D0F19]/60 border border-white/[0.06] space-y-2">
+                <div className="p-5 rounded-xl bg-white/[0.02] border border-white/[0.07] space-y-2">
                   <div className="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 mb-3">
                     <Sliders className="w-4 h-4" />
                   </div>
@@ -808,7 +813,7 @@ export default function AudiaSpecPage() {
                   </p>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-[#0D0F19]/60 border border-white/[0.06] space-y-2">
+                <div className="p-5 rounded-xl bg-white/[0.02] border border-white/[0.07] space-y-2">
                   <div className="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 mb-3">
                     <Layers className="w-4 h-4" />
                   </div>
@@ -819,7 +824,7 @@ export default function AudiaSpecPage() {
                   </p>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-[#0D0F19]/60 border border-white/[0.06] space-y-2">
+                <div className="p-5 rounded-xl bg-white/[0.02] border border-white/[0.07] space-y-2">
                   <div className="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 mb-3">
                     <Cpu className="w-4 h-4" />
                   </div>
@@ -861,7 +866,7 @@ export default function AudiaSpecPage() {
               {CAPABILITIES.map((cap) => (
                 <div
                   key={cap.id}
-                  className="p-5 rounded-2xl bg-[#0D0F19]/60 hover:bg-[#121321]/80 border border-white/[0.06] hover:border-purple-500/30 transition-all duration-150 space-y-2 group"
+                  className="p-5 rounded-xl bg-white/[0.02] border border-white/[0.07] hover:border-purple-400/35 hover:bg-white/[0.03] transition-all duration-150 space-y-2 group"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
@@ -911,7 +916,7 @@ export default function AudiaSpecPage() {
               {PIPELINE_STAGES.map((stage) => (
                 <div
                   key={stage.phase}
-                  className="p-5 rounded-2xl bg-[#0D0F19]/60 border border-white/[0.06] hover:border-purple-500/25 transition-all space-y-3 relative overflow-hidden group"
+                  className="p-5 rounded-2xl liquid-glass liquid-glass-surface hover:border-purple-400/40 transition-all space-y-3 relative overflow-hidden group"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/25 font-bold">
@@ -963,7 +968,7 @@ export default function AudiaSpecPage() {
               exploration, the assistant introduces new music while respecting established session boundaries:
             </p>
 
-            <div className="overflow-x-auto rounded-2xl border border-white/[0.07] bg-[#0D0F19]/40 mt-4">
+            <div className="overflow-x-auto rounded-2xl liquid-glass liquid-glass-surface lg-chromatic mt-4">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-white/[0.08] bg-white/[0.02] text-[#A1A4B8]">
@@ -1004,7 +1009,7 @@ export default function AudiaSpecPage() {
                 {DISCORD_MOOD_GENRES.map((genre) => (
                   <div
                     key={genre.id}
-                    className="p-3.5 rounded-xl bg-[#0D0F19]/60 border border-white/[0.06] hover:border-purple-500/30 transition-colors flex items-start gap-3"
+                    className="p-3.5 rounded-2xl liquid-glass liquid-glass-subtle hover:border-purple-400/40 transition-colors flex items-start gap-3"
                   >
                     <img
                       src={`https://cdn.discordapp.com/emojis/${genre.id}.png`}
@@ -1046,7 +1051,7 @@ export default function AudiaSpecPage() {
               Unimplemented features are never represented as active production systems.
             </p>
 
-            <div className="overflow-x-auto rounded-2xl border border-white/[0.07] bg-[#0D0F19]/40 mt-4">
+            <div className="overflow-x-auto rounded-2xl liquid-glass liquid-glass-surface lg-chromatic mt-4">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-white/[0.08] bg-white/[0.02] text-[#A1A4B8]">
@@ -1127,7 +1132,7 @@ export default function AudiaSpecPage() {
               ].map((exp, idx) => (
                 <div
                   key={idx}
-                  className="p-6 rounded-2xl bg-[#0D0F19]/60 border border-white/[0.06] hover:border-purple-500/25 transition-colors space-y-2.5"
+                  className="p-6 rounded-xl bg-white/[0.02] border border-white/[0.07] hover:border-purple-400/30 transition-colors space-y-2.5"
                 >
                   <div className="flex items-center gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0" />
@@ -1165,7 +1170,7 @@ export default function AudiaSpecPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
               {/* TIER 1 */}
-              <div className="p-6 rounded-2xl bg-[#0D0F19]/60 border border-white/[0.06] space-y-4">
+              <div className="p-6 rounded-2xl liquid-glass liquid-glass-surface space-y-4">
                 <span className="text-[10px] font-bold text-[#A1A4B8] uppercase tracking-widest">
                   Tier 1 — Parent Brand &amp; Developer
                 </span>
@@ -1191,7 +1196,7 @@ export default function AudiaSpecPage() {
               </div>
 
               {/* TIER 2 */}
-              <div className="p-6 rounded-2xl bg-[#0D0F19]/60 border border-white/[0.06] space-y-4">
+              <div className="p-6 rounded-2xl liquid-glass liquid-glass-surface space-y-4">
                 <span className="text-[10px] font-bold text-[#A1A4B8] uppercase tracking-widest">
                   Tier 2 — Flagship Bot Product
                 </span>
@@ -1217,7 +1222,7 @@ export default function AudiaSpecPage() {
               </div>
 
               {/* TIER 3 — STANDALONE AUDIA AI LOGO WITHOUT SQUARE BOX */}
-              <div className="p-6 rounded-2xl bg-[#121321]/90 border border-purple-500/30 space-y-4 shadow-lg shadow-purple-950/20">
+              <div className="p-6 rounded-2xl liquid-glass liquid-glass-elevated lg-chromatic border border-purple-400/35 space-y-4">
                 <span className="text-[10px] font-bold text-purple-300 uppercase tracking-widest">
                   Tier 3 — Embedded Intelligence
                 </span>
@@ -1267,7 +1272,7 @@ export default function AudiaSpecPage() {
               Server administrators and listeners require zero manual reinstallation:
             </p>
 
-            <div className="overflow-x-auto rounded-2xl border border-white/[0.07] bg-[#0D0F19]/40 mt-4">
+            <div className="overflow-x-auto rounded-2xl liquid-glass liquid-glass-surface lg-chromatic mt-4">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-white/[0.08] bg-white/[0.02] text-[#A1A4B8]">
@@ -1345,7 +1350,7 @@ export default function AudiaSpecPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-              <div className="p-5 rounded-2xl bg-[#0D0F19]/60 border border-white/[0.06] space-y-2">
+              <div className="p-5 rounded-xl bg-white/[0.02] border border-white/[0.07] space-y-2">
                 <span className="text-xs font-bold text-white">Permitted Telemetry Scope</span>
                 <p className="text-xs text-[#A1A4B8] leading-relaxed">
                   Limited strictly to track metadata (genre, language, mood tags), playback duration, skip events, and
@@ -1353,7 +1358,7 @@ export default function AudiaSpecPage() {
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-[#0D0F19]/60 border border-white/[0.06] space-y-2">
+              <div className="p-5 rounded-xl bg-white/[0.02] border border-white/[0.07] space-y-2">
                 <span className="text-xs font-bold text-white">User Control &amp; Erasure</span>
                 <p className="text-xs text-[#A1A4B8] leading-relaxed">
                   Listeners can inspect, pause, or reset their individual music preference profile at any time through
@@ -1361,7 +1366,7 @@ export default function AudiaSpecPage() {
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-[#0D0F19]/60 border border-white/[0.06] space-y-2">
+              <div className="p-5 rounded-xl bg-white/[0.02] border border-white/[0.07] space-y-2">
                 <span className="text-xs font-bold text-white">Purpose Limitation</span>
                 <p className="text-xs text-[#A1A4B8] leading-relaxed">
                   Preference profiles are used exclusively to power Audia AI music recommendations and are never sold or
@@ -1396,7 +1401,7 @@ export default function AudiaSpecPage() {
             </p>
 
             <div className="space-y-4 pt-2">
-              <div className="p-5 rounded-2xl bg-[#0D0F19]/60 border border-white/[0.06] space-y-1.5">
+              <div className="p-5 rounded-xl bg-white/[0.02] border border-white/[0.07] space-y-1.5">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-bold text-white">
                     Harmonic Roster Modeling (Group Personalization)
@@ -1411,7 +1416,7 @@ export default function AudiaSpecPage() {
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-[#0D0F19]/60 border border-white/[0.06] space-y-1.5">
+              <div className="p-5 rounded-xl bg-white/[0.02] border border-white/[0.07] space-y-1.5">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-bold text-white">
                     Harmonic Key &amp; BPM Transition Intelligence
@@ -1426,7 +1431,7 @@ export default function AudiaSpecPage() {
                 </p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-[#0D0F19]/60 border border-white/[0.06] space-y-1.5">
+              <div className="p-5 rounded-xl bg-white/[0.02] border border-white/[0.07] space-y-1.5">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-bold text-white">
                     Deeper Contextual Discovery &amp; Ecosystem APIs
@@ -1469,7 +1474,7 @@ export default function AudiaSpecPage() {
               modern Discord communities.
             </p>
 
-            <div className="p-6 sm:p-8 rounded-2xl bg-[#0D0F19]/80 border border-purple-500/20 space-y-4">
+            <div className="p-6 sm:p-8 rounded-2xl liquid-glass liquid-glass-elevated lg-chromatic border border-purple-400/30 space-y-4">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#A1A4B8]">
                 <div>
                   <div className="font-bold text-[#F8F8FC] tracking-wide uppercase">
@@ -1489,39 +1494,45 @@ export default function AudiaSpecPage() {
         </motion.section>
 
         {/* ─── BOTTOM ACTION BUTTONS ──────────────────────────────────── */}
-        <div className="pt-10 border-t border-white/[0.07] flex flex-wrap items-center justify-center gap-3">
-          <a
+        <div className="pt-10 border-t border-white/[0.08] flex flex-wrap items-center justify-center gap-3">
+          <LiquidButton
             href="https://discord.com/oauth2/authorize?client_id=1500567606648897819&permissions=8&scope=bot%20applications.commands"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs transition-colors flex items-center gap-2 shadow-md shadow-purple-950/40 active:scale-[0.98]"
+            external
+            tone="purple"
+            physicsGroup="audia-bottom-cta"
+            className="h-10 px-5 rounded-full font-semibold text-xs"
           >
             <ExternalLink className="w-3.5 h-3.5" />
             <span>Invite SyncInk Radio</span>
-          </a>
-          <Link
+          </LiquidButton>
+          <LiquidButton
             href="/dashboard/radio"
-            className="h-10 px-5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-white font-semibold text-xs transition-colors border border-white/[0.1] flex items-center gap-2"
+            tone="glass"
+            physicsGroup="audia-bottom-cta"
+            className="h-10 px-5 rounded-full font-semibold text-xs"
           >
-            <Radio className="w-3.5 h-3.5 text-purple-400" />
+            <Radio className="w-3.5 h-3.5 text-purple-300" />
             <span>Radio Dashboard</span>
-          </Link>
-          <Link
+          </LiquidButton>
+          <LiquidButton
             href="/updates"
-            className="h-10 px-5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-[#F8F8FC] font-semibold text-xs transition-colors border border-white/[0.07] flex items-center gap-2"
+            tone="glass"
+            physicsGroup="audia-bottom-cta"
+            className="h-10 px-5 rounded-full font-semibold text-xs"
           >
-            <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+            <Sparkles className="w-3.5 h-3.5 text-purple-300" />
             <span>Audia AI Release Notes</span>
-          </Link>
-          <a
+          </LiquidButton>
+          <LiquidButton
             href="https://discord.gg/PmxfJwmQuB"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="h-10 px-5 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] text-[#A1A4B8] hover:text-white font-semibold text-xs transition-colors border border-white/[0.07] flex items-center gap-2"
+            external
+            tone="ghost"
+            physicsGroup="audia-bottom-cta"
+            className="h-10 px-5 rounded-full font-semibold text-xs"
           >
             <span>Official Discord Support</span>
-            <ExternalLink className="w-3.5 h-3.5 text-[#A1A4B8]" />
-          </a>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </LiquidButton>
         </div>
       </main>
 
@@ -1533,11 +1544,11 @@ export default function AudiaSpecPage() {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             onClick={scrollToTop}
-            className="fixed bottom-6 right-6 z-40 w-10 h-10 rounded-full bg-[#121321] hover:bg-purple-600 text-[#F8F8FC] border border-white/[0.1] hover:border-purple-500 shadow-xl flex items-center justify-center transition-colors"
+            className="fixed bottom-16 sm:bottom-6 right-5 z-40 w-10 h-10 rounded-full liquid-glass liquid-glass-capsule lg-chromatic text-white flex items-center justify-center touch-manipulation active:scale-95"
             title="Back to Top"
             aria-label="Back to Top"
           >
-            <ArrowUp className="w-4 h-4" />
+            <ArrowUp className="w-4 h-4 relative z-10" />
           </motion.button>
         )}
       </AnimatePresence>

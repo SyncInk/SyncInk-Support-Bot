@@ -16,7 +16,7 @@ function ServerRedirectContent() {
   return (
     <div style={{
       minHeight: "100vh",
-      background: "#000000",
+      background: "transparent",
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
@@ -24,7 +24,9 @@ function ServerRedirectContent() {
       fontSize: "14px",
       fontFamily: "sans-serif"
     }}>
-      Redirecting to ticket dashboard...
+      <div className="liquid-glass liquid-glass-pill px-5 py-2.5 rounded-full">
+        Redirecting to ticket dashboard...
+      </div>
     </div>
   );
 }
@@ -34,7 +36,7 @@ export default function TicketsServersRedirect() {
     <Suspense fallback={
       <div style={{
         minHeight: "100vh",
-        background: "#000000",
+        background: "transparent",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -42,7 +44,9 @@ export default function TicketsServersRedirect() {
         fontSize: "14px",
         fontFamily: "sans-serif"
       }}>
-        Loading...
+        <div className="liquid-glass liquid-glass-pill px-5 py-2.5 rounded-full">
+          Loading...
+        </div>
       </div>
     }>
       <ServerRedirectContent />

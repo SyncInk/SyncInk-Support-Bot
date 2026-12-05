@@ -29,8 +29,10 @@ import {
   Lock,
   Layers,
 } from "lucide-react";
+import { MotionConfig } from "framer-motion";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
+import { LiquidGlass, LiquidButton, LiquidCluster, LiquidModal } from "@/components/liquid/LiquidSurface";
 import { DISCORD_CUSTOM_EMOJIS } from "@/lib/custom-emojis";
 
 /**
@@ -310,24 +312,29 @@ export default function ApplicationsAdminPage() {
 
   if (authLoading || (loading && applications.length === 0)) {
     return (
-      <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col items-center justify-center">
-        <div className="w-12 h-12 border-2 border-violet-500/30 border-t-violet-400 rounded-full animate-spin mb-4" />
-        <p className="text-sm font-mono text-slate-400">Loading Application Command Center...</p>
+      <MotionConfig reducedMotion="user">
+      <div className="min-h-screen text-slate-100 flex flex-col items-center justify-center relative">
+        <LiquidGlass variant="modal" accent="purple" className="p-8 rounded-2xl flex flex-col items-center gap-4">
+          <div className="w-10 h-10 border-2 border-violet-500/30 border-t-violet-400 rounded-full animate-spin" />
+          <p className="text-sm font-mono text-slate-300">Loading Application Command Center...</p>
+        </LiquidGlass>
       </div>
+      </MotionConfig>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col font-sans selection:bg-brand-blue selection:text-white relative overflow-x-hidden">
+    <MotionConfig reducedMotion="user">
+    <div className="min-h-screen text-slate-100 flex flex-col font-sans selection:bg-brand-blue selection:text-white relative overflow-x-hidden pb-20">
       <PublicNavbar />
 
       {/* In-app Toast */}
       {toast && (
         <div
-          className={`fixed top-20 right-6 z-50 px-4 py-3 rounded-xl border text-sm font-semibold shadow-2xl backdrop-blur-xl animate-in slide-in-from-top-4 flex items-center gap-2.5 ${
+          className={`fixed top-20 right-6 z-50 px-4 py-3 rounded-2xl border text-sm font-semibold liquid-glass lg-chromatic animate-in slide-in-from-top-4 flex items-center gap-2.5 ${
             toast.type === "success"
-              ? "bg-emerald-950/90 border-emerald-500/40 text-emerald-300"
-              : "bg-red-950/90 border-red-500/40 text-red-300"
+              ? "bg-emerald-950/75 border-emerald-400/45 text-emerald-200"
+              : "bg-red-950/75 border-red-400/45 text-red-200"
           }`}
         >
           {toast.type === "success" ? (
@@ -369,117 +376,116 @@ export default function ApplicationsAdminPage() {
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <button
+            <LiquidButton
               onClick={() => fetchApplications()}
               disabled={refreshing}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 transition-all hover:scale-105 disabled:opacity-50"
+              tone="glass"
+              className="px-4 py-2 rounded-full text-xs font-bold text-slate-200 disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-violet-400" : ""}`} />
               <span>Refresh Roster</span>
-            </button>
-            <Link
+            </LiquidButton>
+            <LiquidButton
               href="/dashboard/security"
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-bold text-white transition-all shadow-glow hover:scale-105"
+              tone="purple"
+              className="px-4 py-2 rounded-full text-xs font-bold text-white"
             >
               <Shield className="w-3.5 h-3.5" />
               <span>Security Hub</span>
-            </Link>
+            </LiquidButton>
           </div>
         </div>
 
         {/* ─── Metric Cards ────────────────────────────────────── */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
-          <div className="p-4 rounded-2xl bg-[#0e121d] border border-white/[0.08]">
+          <LiquidGlass variant="surface" physicsGroup="app-metrics" magnetic={0.1} className="p-4 rounded-xl">
             <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Total Submissions</div>
             <div className="text-2xl sm:text-3xl font-black text-white font-mono">{stats.total}</div>
-          </div>
-          <div className="p-4 rounded-2xl bg-[#0e121d] border border-amber-500/20">
+          </LiquidGlass>
+          <LiquidGlass variant="surface" accent="amber" physicsGroup="app-metrics" magnetic={0.1} className="p-4 rounded-xl">
             <div className="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">Pending Review</div>
             <div className="text-2xl sm:text-3xl font-black text-amber-400 font-mono">{stats.pending}</div>
-          </div>
-          <div className="p-4 rounded-2xl bg-[#0e121d] border border-blue-500/20">
+          </LiquidGlass>
+          <LiquidGlass variant="surface" accent="blue" physicsGroup="app-metrics" magnetic={0.1} className="p-4 rounded-xl">
             <div className="text-xs font-bold uppercase tracking-wider text-blue-400 mb-1">Under Review</div>
             <div className="text-2xl sm:text-3xl font-black text-blue-400 font-mono">{stats.under_review}</div>
-          </div>
-          <div className="p-4 rounded-2xl bg-[#0e121d] border border-emerald-500/20">
+          </LiquidGlass>
+          <LiquidGlass variant="surface" accent="emerald" physicsGroup="app-metrics" magnetic={0.1} className="p-4 rounded-xl">
             <div className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1">Accepted</div>
             <div className="text-2xl sm:text-3xl font-black text-emerald-400 font-mono">{stats.accepted}</div>
-          </div>
-          <div className="p-4 rounded-2xl bg-[#0e121d] border border-rose-500/20 col-span-2 sm:col-span-1">
+          </LiquidGlass>
+          <LiquidGlass variant="surface" accent="red" physicsGroup="app-metrics" magnetic={0.1} className="p-4 rounded-xl col-span-2 sm:col-span-1">
             <div className="text-xs font-bold uppercase tracking-wider text-rose-400 mb-1">Rejected</div>
             <div className="text-2xl sm:text-3xl font-black text-rose-400 font-mono">{stats.rejected}</div>
-          </div>
+          </LiquidGlass>
         </div>
 
         {/* ─── Filter & Search Bar ──────────────────────────────── */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#0e121d] border border-white/[0.08] space-y-4">
+        <LiquidGlass variant="surface" accent="purple" className="p-4 sm:p-5 rounded-2xl space-y-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             {/* Search */}
             <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none z-10" />
               <input
                 type="text"
                 placeholder="Search candidates by username, Discord ID, reason, or portfolio..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#080a12] border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-500/50 transition-all"
+                className="w-full pl-10 pr-4 py-2 rounded-full liquid-glass-input text-xs text-white placeholder:text-slate-400"
               />
             </div>
 
-            {/* Type Filter Buttons */}
-            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#080a12] border border-white/10 self-start sm:self-auto">
-              <button
-                onClick={() => setTypeFilter("ALL")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  typeFilter === "ALL" ? "bg-violet-600 text-white shadow-sm" : "text-slate-400 hover:text-white"
-                }`}
-              >
-                All Roles
-              </button>
-              <button
-                onClick={() => setTypeFilter("staff")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  typeFilter === "staff" ? "bg-violet-600 text-white shadow-sm" : "text-slate-400 hover:text-white"
-                }`}
-              >
-                <Shield className="w-3 h-3 text-violet-300" />
-                <span>Staff</span>
-              </button>
-              <button
-                onClick={() => setTypeFilter("developer")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  typeFilter === "developer" ? "bg-emerald-600 text-white shadow-sm" : "text-slate-400 hover:text-white"
-                }`}
-              >
-                <Code className="w-3 h-3 text-emerald-300" />
-                <span>Developer</span>
-              </button>
-            </div>
+            {/* Liquid Metaball Type Filter */}
+            <LiquidCluster
+              activeId={typeFilter}
+              onSelect={(id) => setTypeFilter(id as "ALL" | "staff" | "developer")}
+              className="p-1 rounded-full liquid-glass liquid-glass-capsule self-start sm:self-auto"
+              pillTint="rgba(139, 92, 246, 0.55)"
+              items={[
+                { id: "ALL", label: "All Roles" },
+                {
+                  id: "staff",
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Shield className="w-3 h-3 text-violet-300" />
+                      <span>Staff</span>
+                    </span>
+                  ),
+                },
+                {
+                  id: "developer",
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Code className="w-3 h-3 text-emerald-300" />
+                      <span>Developer</span>
+                    </span>
+                  ),
+                },
+              ]}
+            />
           </div>
 
-          {/* Status Pills */}
+          {/* Liquid Metaball Status Filter */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-xs">
-            <span className="text-slate-500 font-semibold uppercase text-[11px] tracking-wider shrink-0 mr-1">
+            <span className="text-slate-400 font-semibold uppercase text-[11px] tracking-wider shrink-0 mr-1">
               Status Filter:
             </span>
-            {["ALL", "PENDING", "UNDER_REVIEW", "ACCEPTED", "REJECTED"].map((st) => (
-              <button
-                key={st}
-                onClick={() => setStatusFilter(st)}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
-                  statusFilter === st
-                    ? "bg-white/15 text-white border border-white/20 font-bold"
-                    : "bg-white/5 text-slate-400 hover:text-white border border-white/5"
-                }`}
-              >
-                {st === "ALL" ? "All Statuses" : st.replace("_", " ")}
-              </button>
-            ))}
+            <LiquidCluster
+              activeId={statusFilter}
+              onSelect={(id) => setStatusFilter(id)}
+              className="p-1 rounded-full liquid-glass liquid-glass-capsule w-fit"
+              pillTint="rgba(255, 255, 255, 0.2)"
+              scrollable
+              items={["ALL", "PENDING", "UNDER_REVIEW", "ACCEPTED", "REJECTED"].map((st) => ({
+                id: st,
+                label: st === "ALL" ? "All Statuses" : st.replace("_", " "),
+              }))}
+            />
           </div>
-        </div>
+        </LiquidGlass>
 
         {/* ─── Applications Table / List ────────────────────────── */}
-        <div className="rounded-2xl bg-[#0b0e1a] border border-white/[0.08] overflow-hidden shadow-2xl">
+        <LiquidGlass variant="panel" accent="purple" className="rounded-2xl overflow-hidden">
           {applications.length === 0 ? (
             <div className="text-center py-20 px-4">
               <FileText className="w-12 h-12 text-slate-600 mx-auto mb-3" />
@@ -614,7 +620,7 @@ export default function ApplicationsAdminPage() {
                               setReviewStatus(app.status);
                               setReviewNotes(app.reviewer_notes || "");
                             }}
-                            className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-violet-600 text-slate-200 hover:text-white font-bold text-xs transition-all border border-white/10 group-hover:border-violet-500/50"
+                            className="liquid-glass-btn liquid-btn-purple px-3.5 py-1.5 rounded-full text-xs font-bold"
                           >
                             Inspect
                           </button>
@@ -626,12 +632,16 @@ export default function ApplicationsAdminPage() {
               </table>
             </div>
           )}
-        </div>
+        </LiquidGlass>
 
         {/* ─── DETAILED INSPECTION MODAL ───────────────────────── */}
-        {selectedApp && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-            <div className="w-full max-w-3xl max-h-[90vh] bg-[#0c101c] border border-white/15 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+        <LiquidModal
+          open={Boolean(selectedApp)}
+          onClose={() => setSelectedApp(null)}
+          maxWidthClass="max-w-3xl max-h-[90vh] flex flex-col overflow-hidden p-0 rounded-2xl"
+        >
+          {selectedApp && (
+            <div className="w-full max-h-[90vh] flex flex-col overflow-hidden">
               {/* Modal Header */}
               <div className="p-6 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
                 <div className="flex items-center gap-4">
@@ -823,21 +833,21 @@ export default function ApplicationsAdminPage() {
 
                 {/* Reviewer Action Bar (Admin Only) */}
                 {canModify && (
-                  <div className="p-5 rounded-2xl bg-[#080b14] border border-violet-500/20 space-y-4">
+                  <LiquidGlass variant="surface" accent="purple" className="p-5 rounded-2xl space-y-4">
                     <div className="flex items-center justify-between">
                       <h4 className="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
                         <Shield className="w-4 h-4 text-violet-400" />
                         <span>Administrator Evaluation & Decision</span>
                       </h4>
                       {selectedApp.reviewed_at && (
-                        <span className="text-[11px] text-slate-500 font-mono">
+                        <span className="text-[11px] text-slate-400 font-mono">
                           Last evaluated: {new Date(selectedApp.reviewed_at).toLocaleString()}
                         </span>
                       )}
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-300 mb-1.5">
                         Internal Reviewer Notes / Candidate Feedback
                       </label>
                       <textarea
@@ -845,52 +855,57 @@ export default function ApplicationsAdminPage() {
                         value={reviewNotes}
                         onChange={(e) => setReviewNotes(e.target.value)}
                         placeholder="e.g. Approved for stage 2 interview on Discord, strong portfolio with asyncpg experience..."
-                        className="w-full p-3 rounded-xl bg-[#0c101c] border border-white/10 text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-violet-500"
+                        className="w-full p-3.5 rounded-2xl liquid-glass-input text-xs text-white placeholder:text-slate-400"
                       />
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                      <div className="flex items-center gap-2">
-                        <button
+                      <div className="flex flex-wrap items-center gap-2">
+                        <LiquidButton
                           onClick={() => handleUpdateStatus("UNDER_REVIEW")}
                           disabled={savingReview}
-                          className="px-3.5 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600 border border-blue-500/30 text-blue-300 hover:text-white text-xs font-bold transition-all disabled:opacity-50"
+                          tone="primary"
+                          className="px-4 py-2 rounded-full text-xs font-bold disabled:opacity-50"
                         >
                           Mark Under Review
-                        </button>
-                        <button
+                        </LiquidButton>
+                        <LiquidButton
                           onClick={() => handleUpdateStatus("ACCEPTED")}
                           disabled={savingReview}
-                          className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-glow hover:scale-105 disabled:opacity-50"
+                          tone="emerald"
+                          className="px-4 py-2 rounded-full text-xs font-bold disabled:opacity-50"
                         >
                           Accept Candidate
-                        </button>
-                        <button
+                        </LiquidButton>
+                        <LiquidButton
                           onClick={() => handleUpdateStatus("REJECTED")}
                           disabled={savingReview}
-                          className="px-4 py-2 rounded-xl bg-rose-600/30 hover:bg-rose-600 border border-rose-500/40 text-rose-300 hover:text-white text-xs font-bold transition-all disabled:opacity-50"
+                          tone="danger"
+                          className="px-4 py-2 rounded-full text-xs font-bold disabled:opacity-50"
                         >
                           Reject Application
-                        </button>
+                        </LiquidButton>
                       </div>
 
-                      <button
+                      <LiquidButton
                         onClick={() => handleDeleteApp(selectedApp.id)}
-                        className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-950/30 hover:text-rose-300 transition-colors"
+                        tone="ghost"
+                        className="px-3.5 py-2 rounded-full text-xs font-semibold text-rose-300 hover:text-rose-200"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>Delete Record</span>
-                      </button>
+                      </LiquidButton>
                     </div>
-                  </div>
+                  </LiquidGlass>
                 )}
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </LiquidModal>
       </main>
 
       <PublicFooter />
     </div>
+    </MotionConfig>
   );
 }

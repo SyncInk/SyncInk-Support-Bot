@@ -19,7 +19,8 @@ import {
 } from "lucide-react";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
-import { transition } from "@/lib/motion-tokens";
+import { transition, spring } from "@/lib/motion-tokens";
+import { LiquidGlass, LiquidButton } from "@/components/liquid/LiquidSurface";
 
 type ViewState =
   | "LOADING"
@@ -192,12 +193,12 @@ function VerifyContent() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col font-sans overflow-x-hidden selection:bg-blue-600/30 selection:text-white">
+    <div className="min-h-screen text-slate-100 flex flex-col font-sans overflow-x-hidden selection:bg-blue-600/30 selection:text-white pb-16">
       <PublicNavbar />
 
       <main className="flex-1 flex items-center justify-center px-4 py-12 sm:py-20">
         <div className="max-w-md w-full">
-          <div className="rounded-xl p-6 sm:p-8 border border-white/[0.08] bg-[#0c0f18] space-y-6 text-center">
+          <LiquidGlass variant="surface" accent="blue" physics className="rounded-2xl p-6 sm:p-8 space-y-6 text-center">
             <AnimatePresence mode="wait">
             {/* STATE: LOADING / CHECKING */}
             {state === "LOADING" && (
@@ -369,13 +370,13 @@ function VerifyContent() {
                 </div>
 
                 {/* SyncInk Cloud Armor Human Verification Widget */}
-                <div className="rounded-lg bg-[#060812] border border-white/[0.08] p-3.5 space-y-2.5 text-left">
-                  <div className="flex items-center justify-between text-xs">
+                <div className="liquid-glass liquid-glass-subtle rounded-2xl p-3.5 space-y-2.5 text-left">
+                  <div className="flex items-center justify-between text-xs relative z-10">
                     <div className="flex items-center gap-2">
                       <ShieldCheck className="w-4 h-4 text-blue-400" />
                       <span className="font-medium text-white">SyncInk Cloud Armor</span>
                     </div>
-                    <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-mono">
+                    <div className="flex items-center gap-1.5 text-[10px] text-slate-300 font-mono">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                       <span>Anti-bot shield</span>
                     </div>
@@ -391,14 +392,14 @@ function VerifyContent() {
                         runHumanVerification(e as any);
                       }
                     }}
-                    className={`p-3 rounded-lg border transition-colors cursor-pointer select-none flex items-center justify-between touch-manipulation ${
+                    className={`liquid-glass-btn p-3 rounded-xl border transition-all cursor-pointer select-none flex items-center justify-between touch-manipulation relative z-10 ${
                       humanCheckStatus === "VERIFIED"
-                        ? "bg-emerald-500/10 border-emerald-500/35"
+                        ? "bg-emerald-500/15 border-emerald-400/40"
                         : humanCheckStatus === "CHECKING"
-                        ? "bg-blue-500/10 border-blue-500/35"
+                        ? "bg-blue-500/15 border-blue-400/40"
                         : humanCheckStatus === "FAILED"
-                        ? "bg-red-500/10 border-red-500/35"
-                        : "bg-white/[0.02] border-white/[0.08] hover:border-white/[0.16]"
+                        ? "bg-red-500/15 border-red-400/40"
+                        : "bg-white/[0.03] border-white/[0.12] hover:border-white/[0.24]"
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -454,19 +455,18 @@ function VerifyContent() {
                   )}
                 </div>
 
-                <button
+                <LiquidButton
                   type="button"
+                  tone={humanCheckStatus === "VERIFIED" ? "primary" : "glass"}
                   onClick={handleCompleteVerification}
                   disabled={humanCheckStatus !== "VERIFIED"}
-                  className={`w-full h-11 px-5 rounded-lg font-medium text-sm transition-colors flex items-center justify-center gap-2 touch-manipulation ${
-                    humanCheckStatus === "VERIFIED"
-                      ? "bg-blue-600 hover:bg-blue-500 text-white active:scale-[0.98] cursor-pointer"
-                      : "bg-white/[0.06] text-slate-400 border border-white/[0.06] cursor-not-allowed opacity-60"
+                  className={`w-full h-11 px-5 rounded-full font-medium text-sm ${
+                    humanCheckStatus !== "VERIFIED" ? "cursor-not-allowed opacity-55" : ""
                   }`}
                 >
                   <ShieldCheck className="w-4 h-4" />
                   <span>{humanCheckStatus === "VERIFIED" ? "Complete verification" : "Verify you are human above"}</span>
-                </button>
+                </LiquidButton>
               </motion.div>
             )}
 
@@ -622,17 +622,18 @@ function VerifyContent() {
                   </p>
                 </div>
 
-                <a
+                <LiquidButton
                   href="https://discord.com/channels/1520457643842342912/1520748219100041348"
-                  className="w-full h-10 px-4 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 font-medium text-xs border border-white/[0.08] transition-colors flex items-center justify-center gap-2 touch-manipulation"
+                  tone="glass"
+                  className="w-full h-10 px-4 rounded-full text-slate-200 font-medium text-xs"
                 >
                   <span>Return to #verification in Discord</span>
                   <ArrowRight className="w-3.5 h-3.5" />
-                </a>
+                </LiquidButton>
               </motion.div>
             )}
             </AnimatePresence>
-          </div>
+          </LiquidGlass>
         </div>
       </main>
 
@@ -646,8 +647,8 @@ export default function VerifyPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#060812] flex items-center justify-center text-slate-400">
-          <div className="flex items-center gap-2 text-xs font-mono">
+        <div className="min-h-screen flex items-center justify-center text-slate-300 relative">
+          <div className="liquid-glass liquid-glass-pill lg-chromatic px-5 py-2.5 rounded-full flex items-center gap-2 text-xs font-mono">
             <RefreshCw className="w-4 h-4 animate-spin text-purple-400" />
             <span>Loading verification portal...</span>
           </div>

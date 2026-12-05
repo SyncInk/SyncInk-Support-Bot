@@ -41,8 +41,10 @@ import {
   Clock,
   Flame,
 } from "lucide-react";
+import { MotionConfig } from "framer-motion";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
+import { LiquidGlass, LiquidButton, LiquidCluster } from "@/components/liquid/LiquidSurface";
 
 // Official Invite URL for SyncInk Radio
 const RADIO_INVITE_URL =
@@ -303,45 +305,46 @@ export default function RadioDashboardPage() {
   }, [stationSearch]);
 
   return (
-    <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col font-sans overflow-x-hidden selection:bg-purple-600 selection:text-white">
+    <MotionConfig reducedMotion="user">
+    <div className="min-h-screen text-slate-100 flex flex-col font-sans overflow-x-hidden selection:bg-purple-600 selection:text-white relative pb-20">
       <PublicNavbar />
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
         {/* ========================================================= */}
         {/* TOP COMMAND HEADER */}
         {/* ========================================================= */}
-        <div className="relative rounded-xl bg-[#0c0f18] border border-white/[0.08] p-6 sm:p-8 lg:p-10 overflow-hidden">
+        <LiquidGlass variant="panel" accent="purple" className="rounded-2xl p-6 sm:p-8 lg:p-10">
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="flex items-start sm:items-center gap-5">
               {/* Radio Bot Logo */}
               <div className="relative shrink-0">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[#101420] border border-white/[0.08] p-1.5 flex items-center justify-center overflow-hidden">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl liquid-glass liquid-glass-pill lg-chromatic p-1.5 flex items-center justify-center overflow-hidden">
                   <Image
                     src="/radio-logo.png"
                     alt="SyncInk Radio Official Logo"
                     width={80}
                     height={80}
-                    className="w-full h-full object-contain rounded-lg select-none"
+                    className="w-full h-full object-contain rounded-xl select-none"
                     priority
                   />
                 </div>
-                <div className="absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded bg-[#090810] border border-white/10 flex items-center gap-1">
+                <div className="absolute -bottom-1 -right-1 px-2 py-0.5 rounded-full liquid-glass liquid-glass-pill flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  <span className="text-[9px] font-mono font-medium text-slate-300">OPUS</span>
+                  <span className="text-[9px] font-mono font-medium text-slate-200">OPUS</span>
                 </div>
               </div>
 
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5 shadow-sm shadow-emerald-950/40">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                     Official Release v1.0
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-500/15 text-purple-300 border border-purple-500/30 flex items-center gap-1.5">
+                  <span className="liquid-glass liquid-glass-pill px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
                     <Sparkles className="w-3 h-3 text-purple-400" />
                     Audia AI Engine Active
                   </span>
-                  <span className="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-mono text-slate-400 bg-white/5 border border-white/10">
+                  <span className="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-mono text-slate-300 liquid-glass liquid-glass-pill">
                     ID: 1500567606648897819
                   </span>
                 </div>
@@ -360,42 +363,47 @@ export default function RadioDashboardPage() {
 
             {/* CTA action buttons */}
             <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto shrink-0">
-              <a
+              <LiquidButton
                 href={RADIO_INVITE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 sm:flex-initial h-11 px-6 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-purple-600/30 active:scale-[0.98]"
+                external
+                tone="purple"
+                physicsGroup="radio-cta"
+                className="flex-1 sm:flex-initial h-11 px-6 rounded-full font-bold text-xs sm:text-sm"
               >
                 <ExternalLink className="w-4 h-4" />
                 <span>Invite Radio Bot</span>
-              </a>
+              </LiquidButton>
 
-              <Link
+              <LiquidButton
                 href="/audia"
-                className="flex-1 sm:flex-initial h-11 px-5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-200 font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2"
+                tone="glass"
+                physicsGroup="radio-cta"
+                className="flex-1 sm:flex-initial h-11 px-5 rounded-full font-bold text-xs sm:text-sm text-purple-200"
               >
                 <Sparkles className="w-4 h-4 text-purple-400" />
                 <span>Audia AI Spec</span>
-              </Link>
+              </LiquidButton>
 
-              <Link
+              <LiquidButton
                 href="/dashboard"
-                className="h-11 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 hover:text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
+                tone="ghost"
+                physicsGroup="radio-cta"
+                className="h-11 px-4 rounded-full font-semibold text-xs text-slate-200"
                 title="Return to Multi-Bot Console"
               >
-                <Layers className="w-4 h-4 text-slate-400" />
+                <Layers className="w-4 h-4 text-slate-300" />
                 <span className="hidden sm:inline">All Bots</span>
-              </Link>
+              </LiquidButton>
             </div>
           </div>
-        </div>
+        </LiquidGlass>
 
         {/* ========================================================= */}
         {/* LIVE AUDIO STREAM TELEMETRY BAR */}
         {/* ========================================================= */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#0b0e1d] border border-purple-500/20 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/25 flex items-center justify-center text-purple-400 shrink-0">
+          <LiquidGlass variant="surface" accent="purple" physicsGroup="radio-telemetry" magnetic={0.1} className="p-4 sm:p-5 rounded-xl flex items-center gap-4">
+            <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-400/30 flex items-center justify-center text-purple-400 shrink-0">
               <Music className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -403,10 +411,10 @@ export default function RadioDashboardPage() {
               <div className="text-sm sm:text-base font-black text-white mt-0.5 truncate">48kHz Lossless Opus</div>
               <div className="text-[10px] text-purple-300 truncate mt-0.5">192 kbps Direct Format 251</div>
             </div>
-          </div>
+          </LiquidGlass>
 
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#0b0e1d] border border-purple-500/20 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
+          <LiquidGlass variant="surface" accent="emerald" physicsGroup="radio-telemetry" magnetic={0.1} className="p-4 sm:p-5 rounded-xl flex items-center gap-4">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
               <Sparkles className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -414,10 +422,10 @@ export default function RadioDashboardPage() {
               <div className="text-sm sm:text-base font-black text-emerald-400 mt-0.5 truncate">AutoPlay Active</div>
               <div className="text-[10px] text-slate-400 truncate mt-0.5">Continuous Taste Vector Loop</div>
             </div>
-          </div>
+          </LiquidGlass>
 
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#0b0e1d] border border-purple-500/20 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center text-cyan-400 shrink-0">
+          <LiquidGlass variant="surface" accent="cyan" physicsGroup="radio-telemetry" magnetic={0.1} className="p-4 sm:p-5 rounded-xl flex items-center gap-4">
+            <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400 shrink-0">
               <Globe className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -425,10 +433,10 @@ export default function RadioDashboardPage() {
               <div className="text-sm sm:text-base font-black text-white mt-0.5 truncate">50+ Global Feeds</div>
               <div className="text-[10px] text-cyan-300 truncate mt-0.5">24/7 Zero Buffer Reconnect</div>
             </div>
-          </div>
+          </LiquidGlass>
 
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#0b0e1d] border border-purple-500/20 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/25 flex items-center justify-center text-blue-400 shrink-0">
+          <LiquidGlass variant="surface" accent="blue" physicsGroup="radio-telemetry" magnetic={0.1} className="p-4 sm:p-5 rounded-xl flex items-center gap-4">
+            <div className="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-400/30 flex items-center justify-center text-blue-400 shrink-0">
               <Zap className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -436,7 +444,7 @@ export default function RadioDashboardPage() {
               <div className="text-sm sm:text-base font-black text-white mt-0.5 truncate">~11ms Real-time</div>
               <div className="text-[10px] text-emerald-400 truncate mt-0.5">Hardware Jitter Dampened</div>
             </div>
-          </div>
+          </LiquidGlass>
         </div>
 
         {/* ========================================================= */}
@@ -455,12 +463,12 @@ export default function RadioDashboardPage() {
             </span>
           </div>
 
-          <div className="rounded-3xl bg-[#0d0918] border border-purple-500/30 p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+          <LiquidGlass variant="elevated" accent="purple" className="rounded-2xl p-6 sm:p-8 relative">
             {/* Top row: Track Title & Live Equalizer */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
               <div className="flex items-center gap-4">
                 {/* Album Art with Equalizer Overlay */}
-                <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-purple-950 border border-purple-400/40 p-1 shrink-0 overflow-hidden shadow-lg shadow-purple-950/50">
+                <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-purple-950/70 border border-purple-400/40 p-1 shrink-0 overflow-hidden shadow-lg shadow-purple-950/50">
                   <img
                     src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=400&auto=format&fit=crop&q=80"
                     alt="Album Art"
@@ -478,10 +486,10 @@ export default function RadioDashboardPage() {
 
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-400/35">
                       Now Playing
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono text-slate-400 bg-white/5 border border-white/10">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono text-slate-300 liquid-glass liquid-glass-pill">
                       48kHz Stereo
                     </span>
                   </div>
@@ -495,7 +503,7 @@ export default function RadioDashboardPage() {
               </div>
 
               {/* Volume & Telemetry */}
-              <div className="flex items-center gap-4 bg-white/[0.03] border border-white/10 rounded-2xl px-4 py-2.5 self-start md:self-auto">
+              <div className="flex items-center gap-4 liquid-glass liquid-glass-pill rounded-full px-4 py-2.5 self-start md:self-auto">
                 <button
                   onClick={() => setIsMuted(!isMuted)}
                   className="text-slate-400 hover:text-white transition-colors"
@@ -549,19 +557,23 @@ export default function RadioDashboardPage() {
             {/* Discord Components V2 Two-Row Interactive Button Console */}
             <div className="space-y-3 pt-2">
               {/* Row 1: Playback Navigation Controls */}
-              <div className="flex flex-wrap items-center gap-2">
-                <button
+              <div className="flex flex-wrap items-center gap-2.5">
+                <LiquidButton
                   onClick={() => setCurrentTimeSec(0)}
-                  className="flex-1 sm:flex-initial h-10 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 hover:text-white transition-all flex items-center justify-center gap-2 text-xs font-semibold active:scale-95"
+                  tone="glass"
+                  physicsGroup="radio-deck"
+                  className="flex-1 sm:flex-initial h-10 px-4 rounded-full text-slate-200 text-xs font-semibold"
                   title="Previous Track"
                 >
                   <SkipBack className="w-4 h-4" />
                   <span>Previous</span>
-                </button>
+                </LiquidButton>
 
-                <button
+                <LiquidButton
                   onClick={() => setIsPlaying(!isPlaying)}
-                  className="flex-1 sm:flex-initial h-10 px-6 rounded-xl bg-purple-600 hover:bg-purple-500 text-white transition-all flex items-center justify-center gap-2 text-xs font-bold active:scale-95 shadow-md shadow-purple-900/40"
+                  tone="purple"
+                  physicsGroup="radio-deck"
+                  className="flex-1 sm:flex-initial h-10 px-6 rounded-full text-white text-xs font-bold"
                   title={isPlaying ? "Pause Stream" : "Resume Stream"}
                 >
                   {isPlaying ? (
@@ -575,109 +587,107 @@ export default function RadioDashboardPage() {
                       <span>Play</span>
                     </>
                   )}
-                </button>
+                </LiquidButton>
 
-                <button
+                <LiquidButton
                   onClick={() => {
                     setCurrentTimeSec(0);
                     setFeedback(null);
                   }}
-                  className="flex-1 sm:flex-initial h-10 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 hover:text-white transition-all flex items-center justify-center gap-2 text-xs font-semibold active:scale-95"
+                  tone="glass"
+                  physicsGroup="radio-deck"
+                  className="flex-1 sm:flex-initial h-10 px-4 rounded-full text-slate-200 text-xs font-semibold"
                   title="Skip to Next Track"
                 >
                   <SkipForward className="w-4 h-4" />
                   <span>Next</span>
-                </button>
+                </LiquidButton>
 
-                <button
+                <LiquidButton
                   onClick={() => {
                     if (loopMode === "off") setLoopMode("track");
                     else if (loopMode === "track") setLoopMode("queue");
                     else setLoopMode("off");
                   }}
-                  className={`flex-1 sm:flex-initial h-10 px-4 rounded-xl border transition-all flex items-center justify-center gap-2 text-xs font-semibold active:scale-95 ${
-                    loopMode !== "off"
-                      ? "bg-purple-500/20 border-purple-500/40 text-purple-200"
-                      : "bg-white/[0.04] hover:bg-white/[0.08] border-white/10 text-slate-300"
-                  }`}
+                  tone={loopMode !== "off" ? "purple" : "glass"}
+                  physicsGroup="radio-deck"
+                  className="flex-1 sm:flex-initial h-10 px-4 rounded-full text-xs font-semibold"
                   title="Cycle Repeat Mode"
                 >
                   <Repeat className="w-4 h-4" />
                   <span>Loop: {loopMode.toUpperCase()}</span>
-                </button>
+                </LiquidButton>
 
-                <button
+                <LiquidButton
                   onClick={() => {
                     setIsPlaying(false);
                     setCurrentTimeSec(0);
                   }}
-                  className="flex-1 sm:flex-initial h-10 px-4 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-300 hover:text-red-200 transition-all flex items-center justify-center gap-2 text-xs font-semibold active:scale-95"
+                  tone="danger"
+                  physicsGroup="radio-deck"
+                  className="flex-1 sm:flex-initial h-10 px-4 rounded-full text-xs font-semibold"
                   title="Stop Playback & Disconnect"
                 >
                   <Square className="w-3.5 h-3.5 fill-red-400 text-red-400" />
                   <span>Stop</span>
-                </button>
+                </LiquidButton>
               </div>
 
               {/* Row 2: Queue, Shuffle, Like/Dislike Feedback */}
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <button
+                <LiquidButton
                   onClick={() => handleCopy("/queue")}
-                  className="flex-1 sm:flex-initial h-9 px-4 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 text-slate-300 hover:text-white transition-all flex items-center justify-center gap-2 text-xs font-medium"
+                  tone="ghost"
+                  physicsGroup="radio-deck"
+                  className="flex-1 sm:flex-initial h-9 px-4 rounded-full text-slate-200 text-xs font-medium"
                 >
-                  <ListMusic className="w-3.5 h-3.5 text-slate-400" />
+                  <ListMusic className="w-3.5 h-3.5 text-slate-300" />
                   <span>Queue (14 Tracks)</span>
-                </button>
+                </LiquidButton>
 
-                <button
+                <LiquidButton
                   onClick={() => setIsShuffle(!isShuffle)}
-                  className={`flex-1 sm:flex-initial h-9 px-4 rounded-xl border transition-all flex items-center justify-center gap-2 text-xs font-medium ${
-                    isShuffle
-                      ? "bg-purple-500/20 border-purple-500/40 text-purple-200"
-                      : "bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-slate-300"
-                  }`}
+                  tone={isShuffle ? "purple" : "ghost"}
+                  physicsGroup="radio-deck"
+                  className="flex-1 sm:flex-initial h-9 px-4 rounded-full text-xs font-medium"
                 >
-                  <Shuffle className="w-3.5 h-3.5 text-purple-400" />
+                  <Shuffle className="w-3.5 h-3.5 text-purple-300" />
                   <span>Shuffle: {isShuffle ? "ON" : "OFF"}</span>
-                </button>
+                </LiquidButton>
 
                 {/* Taste Feedback Buttons */}
                 <div className="flex items-center gap-1.5 ml-auto">
                   <span className="text-[11px] text-slate-400 font-medium mr-1 hidden sm:inline">Taste Feedback:</span>
-                  <button
+                  <LiquidButton
                     onClick={() => setFeedback(feedback === "like" ? null : "like")}
-                    className={`h-9 px-3 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all ${
-                      feedback === "like"
-                        ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300 shadow-sm shadow-emerald-950/50"
-                        : "bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-slate-300"
-                    }`}
+                    tone={feedback === "like" ? "emerald" : "ghost"}
+                    physicsGroup="radio-deck"
+                    className="h-9 px-3.5 rounded-full text-xs font-semibold"
                     title="Thumbs Up - Strengthen Category Preference"
                   >
-                    <ThumbsUp className={`w-3.5 h-3.5 ${feedback === "like" ? "text-emerald-400 fill-emerald-400" : ""}`} />
+                    <ThumbsUp className={`w-3.5 h-3.5 ${feedback === "like" ? "text-emerald-300 fill-emerald-300" : ""}`} />
                     <span>Like</span>
-                  </button>
+                  </LiquidButton>
 
-                  <button
+                  <LiquidButton
                     onClick={() => setFeedback(feedback === "dislike" ? null : "dislike")}
-                    className={`h-9 px-3 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all ${
-                      feedback === "dislike"
-                        ? "bg-red-500/20 border-red-500/40 text-red-300 shadow-sm shadow-red-950/50"
-                        : "bg-white/[0.03] hover:bg-white/[0.07] border-white/10 text-slate-300"
-                    }`}
+                    tone={feedback === "dislike" ? "danger" : "ghost"}
+                    physicsGroup="radio-deck"
+                    className="h-9 px-3.5 rounded-full text-xs font-semibold"
                     title="Thumbs Down - Teach Audia AI to Skip Similar Tracks"
                   >
-                    <ThumbsDown className={`w-3.5 h-3.5 ${feedback === "dislike" ? "text-red-400 fill-red-400" : ""}`} />
+                    <ThumbsDown className={`w-3.5 h-3.5 ${feedback === "dislike" ? "text-red-300 fill-red-300" : ""}`} />
                     <span>Dislike</span>
-                  </button>
+                  </LiquidButton>
                 </div>
               </div>
             </div>
 
             {/* Audia AI AutoPlay Up Next Banner */}
-            <div className="mt-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-purple-950/40 via-[#130b22]/70 to-[#0e091a]/80 border border-purple-500/25 relative overflow-hidden">
+            <LiquidGlass variant="surface" accent="purple" className="mt-6 p-4 sm:p-5 rounded-2xl">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-start sm:items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center shrink-0 shadow-inner">
+                  <div className="w-10 h-10 rounded-xl bg-purple-600/20 border border-purple-400/40 flex items-center justify-center shrink-0">
                     <img
                       src="/audia-symbol.png"
                       alt="Audia AI"
@@ -689,7 +699,7 @@ export default function RadioDashboardPage() {
                       <span className="text-xs font-bold text-white flex items-center gap-1.5">
                         <span>Audia AI • Up Next (AutoPlay)</span>
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-400/35">
                         Category: {activeCategory}
                       </span>
                     </div>
@@ -703,20 +713,17 @@ export default function RadioDashboardPage() {
                 </div>
 
                 <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-                  <button
+                  <LiquidButton
                     onClick={() => setAutoPlayEnabled(!autoPlayEnabled)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${
-                      autoPlayEnabled
-                        ? "bg-purple-600 text-white border-purple-400 shadow-sm"
-                        : "bg-white/5 text-slate-400 border-white/10"
-                    }`}
+                    tone={autoPlayEnabled ? "purple" : "glass"}
+                    className="px-3.5 py-1.5 rounded-full text-xs font-bold"
                   >
                     AutoPlay: {autoPlayEnabled ? "ENABLED" : "PAUSED"}
-                  </button>
+                  </LiquidButton>
                 </div>
               </div>
-            </div>
-          </div>
+            </LiquidGlass>
+          </LiquidGlass>
         </section>
 
         {/* ========================================================= */}
@@ -735,29 +742,32 @@ export default function RadioDashboardPage() {
             </div>
 
             <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none z-10" />
               <input
                 type="text"
                 placeholder="Search stations or genres..."
                 value={stationSearch}
                 onChange={(e) => setStationSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition-colors"
+                className="w-full pl-10 pr-4 py-2 rounded-full liquid-glass-input text-xs text-white placeholder-slate-400"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredStations.map((station) => (
-              <div
+              <LiquidGlass
                 key={station.id}
-                className="p-5 rounded-2xl bg-[#0b0e1d] border border-white/[0.08] hover:border-purple-500/40 transition-all flex flex-col justify-between group shadow-lg"
+                variant="surface"
+                accent="purple"
+                physicsGroup="radio-stations"
+                className="p-5 rounded-2xl flex flex-col justify-between group"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-2xl select-none" title={station.country}>
                       {station.flag}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono text-purple-300 bg-purple-500/10 border border-purple-500/20">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono text-purple-300 bg-purple-500/15 border border-purple-400/30">
                       {station.bitrate}
                     </span>
                   </div>
@@ -768,31 +778,32 @@ export default function RadioDashboardPage() {
                   <div className="text-[11px] font-semibold text-purple-400 mt-0.5">
                     {station.genre} • {station.country}
                   </div>
-                  <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+                  <p className="text-xs text-slate-300/85 mt-2 leading-relaxed">
                     {station.description}
                   </p>
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-white/[0.06] flex items-center justify-between gap-2">
-                  <button
+                <div className="mt-5 pt-4 border-t border-white/[0.08] flex items-center justify-between gap-2">
+                  <LiquidButton
                     onClick={() => handleCopy(station.command)}
-                    className="flex-1 py-2 px-3 rounded-xl bg-purple-600/15 hover:bg-purple-600/30 border border-purple-500/30 text-purple-200 font-mono text-xs font-semibold transition-all flex items-center justify-center gap-2 active:scale-95"
+                    tone={copiedCmd === station.command ? "emerald" : "purple"}
+                    className="flex-1 py-2 px-3 rounded-full font-mono text-xs font-semibold"
                     title="Copy Discord command"
                   >
                     {copiedCmd === station.command ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
-                        <span className="text-emerald-300 font-sans font-bold">Copied!</span>
+                        <Check className="w-3.5 h-3.5 text-emerald-300" />
+                        <span className="text-emerald-200 font-sans font-bold">Copied!</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3.5 h-3.5 text-purple-400" />
+                        <Copy className="w-3.5 h-3.5 text-purple-300" />
                         <span>{station.command}</span>
                       </>
                     )}
-                  </button>
+                  </LiquidButton>
                 </div>
-              </div>
+              </LiquidGlass>
             ))}
           </div>
         </section>
@@ -800,10 +811,10 @@ export default function RadioDashboardPage() {
         {/* ========================================================= */}
         {/* AUDIA AI TASTE VECTOR TUNING PANEL */}
         {/* ========================================================= */}
-        <section className="rounded-3xl bg-gradient-to-r from-[#12091f]/90 via-[#0b0816]/90 to-[#0e091d]/90 border border-purple-500/25 p-6 sm:p-8 shadow-xl space-y-6">
+        <LiquidGlass variant="panel" accent="purple" className="rounded-2xl p-6 sm:p-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center text-purple-400 shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-purple-600/20 border border-purple-400/35 flex items-center justify-center text-purple-400 shrink-0">
                 <Sliders className="w-5 h-5" />
               </div>
               <div>
@@ -816,18 +827,19 @@ export default function RadioDashboardPage() {
               </div>
             </div>
 
-            <Link
+            <LiquidButton
               href="/audia"
-              className="text-xs font-bold text-purple-300 hover:text-white flex items-center gap-1.5 bg-purple-500/15 border border-purple-500/30 px-3 py-1.5 rounded-lg transition-colors shrink-0"
+              tone="glass"
+              className="text-xs font-bold text-purple-200 px-3.5 py-2 rounded-full shrink-0"
             >
               <span>Read Full Architecture</span>
               <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
+            </LiquidButton>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {/* Setting 1: Strict Zero-Bleed Language Lock */}
-            <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
+            <div className="p-5 rounded-2xl liquid-glass liquid-glass-subtle space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-white uppercase tracking-wider">Language Lock</span>
                 <button
@@ -843,7 +855,7 @@ export default function RadioDashboardPage() {
                   />
                 </button>
               </div>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-slate-300/85 leading-relaxed">
                 Prevents foreign or dissimilar linguistic streams from bleeding into active listening sessions.
               </p>
               <div className="pt-2">
@@ -853,7 +865,7 @@ export default function RadioDashboardPage() {
                     setLanguageLock(e.target.value);
                     setActiveCategory(e.target.value);
                   }}
-                  className="w-full bg-[#0a0715] border border-purple-500/30 rounded-xl px-3 py-2 text-xs text-purple-200 focus:outline-none focus:border-purple-400 font-medium"
+                  className="w-full liquid-glass-input rounded-2xl px-3.5 py-2 text-xs text-purple-200 font-medium"
                 >
                   <option value="Bollywood Romantic">Hindi (Bollywood Romantic)</option>
                   <option value="English Pop & Rock">English (Pop / Rock / Indie)</option>
@@ -865,14 +877,14 @@ export default function RadioDashboardPage() {
             </div>
 
             {/* Setting 2: Deduplication Memory Depth */}
-            <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
+            <div className="p-5 rounded-2xl liquid-glass liquid-glass-subtle space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-white uppercase tracking-wider">Memory Depth</span>
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
                   250 Tracks
                 </span>
               </div>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-slate-300/85 leading-relaxed">
                 Anti-repetition vector memory prevents duplicate song playback within dynamic AutoPlay sessions.
               </p>
               <div className="pt-2 flex items-center gap-2 text-xs text-emerald-400">
@@ -882,14 +894,14 @@ export default function RadioDashboardPage() {
             </div>
 
             {/* Setting 3: Listener Preference Vectorization */}
-            <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
+            <div className="p-5 rounded-2xl liquid-glass liquid-glass-subtle space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-white uppercase tracking-wider">Per-User Vectors</span>
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-500/25">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-purple-500/15 text-purple-300 border border-purple-400/30">
                   Multi-Profile
                 </span>
               </div>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-slate-300/85 leading-relaxed">
                 Every Discord guild member develops an isolated taste profile that dynamically factors skips, likes, and play duration.
               </p>
               <div className="pt-2 flex items-center gap-2 text-xs text-purple-300">
@@ -898,7 +910,7 @@ export default function RadioDashboardPage() {
               </div>
             </div>
           </div>
-        </section>
+        </LiquidGlass>
 
         {/* ========================================================= */}
         {/* COMPREHENSIVE SLASH COMMANDS REFERENCE */}
@@ -915,29 +927,25 @@ export default function RadioDashboardPage() {
               </p>
             </div>
 
-            {/* Filter Tabs */}
-            <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-white/[0.03] border border-white/10">
-              {(["all", "playback", "queue", "radio", "ai"] as const).map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setCommandCategory(cat)}
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize transition-all ${
-                    commandCategory === cat
-                      ? "bg-purple-600 text-white shadow-sm"
-                      : "text-slate-400 hover:text-white"
-                  }`}
-                >
-                  {cat === "ai" ? "Audia AI" : cat}
-                </button>
-              ))}
-            </div>
+            {/* Liquid Metaball Filter Tabs */}
+            <LiquidCluster
+              activeId={commandCategory}
+              onSelect={(id) => setCommandCategory(id as "all" | "playback" | "queue" | "radio" | "ai")}
+              className="p-1 rounded-full liquid-glass liquid-glass-capsule w-fit"
+              pillTint="rgba(168, 85, 247, 0.55)"
+              scrollable
+              items={(["all", "playback", "queue", "radio", "ai"] as const).map((cat) => ({
+                id: cat,
+                label: <span className="capitalize">{cat === "ai" ? "Audia AI" : cat}</span>,
+              }))}
+            />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {filteredCommands.map((cmd) => (
               <div
                 key={cmd.name}
-                className="p-4 rounded-2xl bg-[#0b0e1d] border border-white/[0.08] hover:border-purple-500/30 transition-all flex flex-col justify-between group"
+                className="p-4 rounded-2xl liquid-glass liquid-glass-subtle hover:border-purple-400/35 transition-all flex flex-col justify-between group"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
@@ -947,20 +955,20 @@ export default function RadioDashboardPage() {
                       </span>
                       {cmd.args && <span className="text-purple-400 font-semibold">{cmd.args}</span>}
                     </div>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-white/5 text-slate-400 border border-white/10">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/5 text-slate-300 border border-white/10">
                       {cmd.category}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">{cmd.description}</p>
+                  <p className="text-xs text-slate-300/90 leading-relaxed">{cmd.description}</p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-white/[0.04] flex items-center justify-between gap-2 text-xs">
-                  <span className="font-mono text-[11px] text-slate-500 truncate max-w-[240px]">
+                <div className="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between gap-2 text-xs">
+                  <span className="font-mono text-[11px] text-slate-400 truncate max-w-[240px]">
                     {cmd.example}
                   </span>
                   <button
                     onClick={() => handleCopy(cmd.example)}
-                    className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-400 hover:text-white transition-colors"
+                    className="p-1.5 rounded-full liquid-glass liquid-glass-pill text-slate-300 hover:text-white transition-colors"
                     title="Copy command"
                   >
                     {copiedCmd === cmd.example ? (
@@ -978,16 +986,16 @@ export default function RadioDashboardPage() {
         {/* ========================================================= */}
         {/* BOT SETUP QUICKSTART CARD */}
         {/* ========================================================= */}
-        <section className="p-6 sm:p-8 rounded-3xl bg-[#0c0919] border border-purple-500/30 shadow-2xl relative overflow-hidden">
+        <LiquidGlass variant="elevated" accent="purple" className="p-6 sm:p-8 rounded-2xl">
           <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div className="space-y-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/30">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-400/35">
                 Quick Setup
               </span>
               <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
                 Get Started with SyncInk Radio in Under 30 Seconds
               </h2>
-              <p className="text-xs sm:text-sm text-slate-400 max-w-2xl leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-300/90 max-w-2xl leading-relaxed">
                 1. Invite the bot with official permissions. 2. Join any voice channel in your Discord server. 3. Type{" "}
                 <code className="text-purple-300 bg-white/5 px-1.5 py-0.5 rounded">/play &lt;song&gt;</code> or{" "}
                 <code className="text-purple-300 bg-white/5 px-1.5 py-0.5 rounded">/lofi</code> to experience lossless 48kHz audio.
@@ -995,31 +1003,32 @@ export default function RadioDashboardPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <a
+              <LiquidButton
                 href={RADIO_INVITE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="h-11 px-6 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs sm:text-sm transition-all flex items-center gap-2 shadow-lg shadow-purple-600/30 active:scale-95"
+                external
+                tone="purple"
+                className="h-11 px-6 rounded-full font-bold text-xs sm:text-sm"
               >
                 <ExternalLink className="w-4 h-4" />
                 <span>Authorize &amp; Invite</span>
-              </a>
+              </LiquidButton>
 
-              <a
+              <LiquidButton
                 href="https://discord.gg/PmxfJwmQuB"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="h-11 px-5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 hover:text-white font-semibold text-xs sm:text-sm transition-colors flex items-center gap-2"
+                external
+                tone="glass"
+                className="h-11 px-5 rounded-full font-semibold text-xs sm:text-sm text-slate-200"
               >
                 <span>Support Server</span>
-                <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
-              </a>
+                <ExternalLink className="w-3.5 h-3.5 text-slate-300" />
+              </LiquidButton>
             </div>
           </div>
-        </section>
+        </LiquidGlass>
       </main>
 
       <PublicFooter />
     </div>
+    </MotionConfig>
   );
 }

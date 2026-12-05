@@ -24,11 +24,12 @@ import {
 } from "lucide-react";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
+import { LiquidGlass } from "@/components/liquid/LiquidSurface";
 
 export default function UnifiedPrivacyPage() {
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col font-sans overflow-x-hidden selection:bg-brand-blue selection:text-white">
+    <div className="min-h-screen text-slate-100 flex flex-col font-sans overflow-x-hidden selection:bg-brand-blue selection:text-white pb-16">
       <PublicNavbar />
 
       {/* Header Banner */}
@@ -39,14 +40,14 @@ export default function UnifiedPrivacyPage() {
           transition={transition.enter}
           className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center"
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#0c0f18] border border-white/[0.08] text-emerald-400 font-mono text-[11px] mb-4">
+          <div className="liquid-glass liquid-glass-pill lg-chromatic inline-flex items-center gap-2 px-3 py-1 rounded-full text-emerald-300 font-mono text-[11px] mb-4">
             <Lock className="h-3.5 w-3.5" />
             <span>Platform privacy &amp; compliance</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-semibold text-white tracking-tight">
             Privacy Policy Hub
           </h1>
-          <p className="mt-3 text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-3 text-sm sm:text-base text-slate-300/85 max-w-2xl mx-auto leading-relaxed">
             Every SyncInk service maintains its own transparent data governance policy. Select your target service below to view its official documentation.
           </p>
         </motion.div>
@@ -66,11 +67,9 @@ export default function UnifiedPrivacyPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5">
               {/* Option 1: Support Bot (Current Page) */}
-              <div
-                className="relative flex items-center justify-between p-3.5 rounded-xl bg-[#0c0f18] border border-white/[0.16] text-left"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2 rounded-lg bg-white/[0.05] text-slate-200 shrink-0">
+              <LiquidGlass variant="elevated" accent="emerald" physics physicsGroup="privacy-nav" className="flex items-center justify-between p-3.5 rounded-2xl text-left">
+                <div className="flex items-center gap-3 min-w-0 relative z-10">
+                  <div className="p-2 rounded-xl liquid-glass liquid-glass-pill text-slate-100 shrink-0">
                     <Shield className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
@@ -81,15 +80,15 @@ export default function UnifiedPrivacyPage() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </LiquidGlass>
 
               {/* Option 2: Ticket Bot (Direct Redirect Link) */}
               <Link
                 href="/dashboard/tickets/privacy"
-                className="group relative flex items-center justify-between p-3.5 rounded-xl bg-[#0c0f18] border border-white/[0.08] hover:border-white/[0.16] transition-colors text-left touch-manipulation"
+                className="group liquid-glass liquid-glass-subtle flex items-center justify-between p-3.5 rounded-2xl transition-all text-left touch-manipulation"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2 rounded-lg bg-white/[0.04] text-blue-400 shrink-0">
+                <div className="flex items-center gap-3 min-w-0 relative z-10">
+                  <div className="p-2 rounded-xl bg-white/[0.06] border border-white/[0.1] text-blue-400 shrink-0">
                     <Ticket className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
@@ -101,16 +100,16 @@ export default function UnifiedPrivacyPage() {
                     </div>
                   </div>
                 </div>
-                <ExternalLink className="w-3.5 h-3.5 text-slate-500 group-hover:text-white shrink-0" />
+                <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-white shrink-0 relative z-10" />
               </Link>
 
               {/* Option 3: Voice Bot (Direct Redirect Link) */}
               <Link
                 href="/dashboard/voice/privacy"
-                className="group relative flex items-center justify-between p-3.5 rounded-xl bg-[#0c0f18] border border-white/[0.08] hover:border-white/[0.16] transition-colors text-left touch-manipulation"
+                className="group liquid-glass liquid-glass-subtle flex items-center justify-between p-3.5 rounded-2xl transition-all text-left touch-manipulation"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2 rounded-lg bg-white/[0.04] text-cyan-400 shrink-0">
+                <div className="flex items-center gap-3 min-w-0 relative z-10">
+                  <div className="p-2 rounded-xl bg-white/[0.06] border border-white/[0.1] text-cyan-400 shrink-0">
                     <Headphones className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
@@ -122,20 +121,20 @@ export default function UnifiedPrivacyPage() {
                     </div>
                   </div>
                 </div>
-                <ExternalLink className="w-3.5 h-3.5 text-slate-500 group-hover:text-white shrink-0" />
+                <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-white shrink-0 relative z-10" />
               </Link>
             </div>
 
             {/* Quick Helper Box */}
-            <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 space-y-2 mt-4 text-xs text-slate-400 leading-relaxed">
-              <div className="font-semibold text-slate-300 flex items-center gap-1.5">
+            <LiquidGlass variant="subtle" className="p-4 rounded-2xl space-y-2 mt-4 text-xs text-slate-300/85 leading-relaxed">
+              <div className="font-semibold text-slate-200 flex items-center gap-1.5 relative z-10">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                 Dedicated Endpoints
               </div>
-              <p>
+              <p className="relative z-10">
                 Each bot operates on an isolated architecture with its own audited privacy practices. Clicking any bot above directs you to its official documentation.
               </p>
-            </div>
+            </LiquidGlass>
           </div>
         </aside>
 
@@ -143,7 +142,7 @@ export default function UnifiedPrivacyPage() {
         <div className="flex-1 min-w-0 space-y-10">
           
           {/* Main Card: Support Bot Official Privacy Policy */}
-          <div className="bg-[#0c0f18] border border-white/[0.08] rounded-xl p-5 sm:p-8">
+          <div className="liquid-glass liquid-glass-panel lg-chromatic rounded-2xl p-5 sm:p-8">
             <div>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-white/[0.08] pb-5 mb-7 gap-4">
                 <div>

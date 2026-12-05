@@ -15,7 +15,8 @@ import {
 } from "lucide-react";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
-import { transition } from "@/lib/motion-tokens";
+import { transition, spring } from "@/lib/motion-tokens";
+import { LiquidGlass, LiquidButton } from "@/components/liquid/LiquidSurface";
 
 const KNOWN_ROUTES = [
   {
@@ -94,84 +95,91 @@ export default function NotFound() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col font-sans overflow-x-hidden selection:bg-brand-blue selection:text-white">
+      <div className="min-h-screen text-slate-100 flex flex-col font-sans overflow-x-hidden selection:bg-brand-blue selection:text-white pb-16">
         <PublicNavbar />
 
         <main className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={transition.enter}
+            transition={spring.liquid}
             className="w-full max-w-3xl space-y-6"
           >
             {/* Primary Route Diagnostic Panel */}
-            <div className="rounded-xl bg-[#0c0f18] border border-white/[0.08] overflow-hidden">
-              <div className="px-4 sm:px-6 py-3 border-b border-white/[0.06] bg-white/[0.02] flex flex-wrap items-center justify-between gap-2">
+            <LiquidGlass variant="surface" accent="blue" physics className="rounded-2xl overflow-hidden">
+              <div className="px-4 sm:px-6 py-3 border-b border-white/[0.08] bg-white/[0.02] flex flex-wrap items-center justify-between gap-2 relative z-10">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-red-500/10 border border-red-500/20 font-mono text-[11px] font-medium text-red-300 shrink-0 tabular-nums">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/15 border border-red-400/30 font-mono text-[11px] font-medium text-red-200 shrink-0 tabular-nums">
                     404
                   </span>
                   <span className="font-mono text-xs text-slate-400 truncate">
-                    GET <span className="text-slate-200">{pathname}</span>
+                    GET <span className="text-slate-100">{pathname}</span>
                   </span>
                 </div>
-                <span className="font-mono text-[11px] text-slate-500">
+                <span className="font-mono text-[11px] text-slate-400">
                   syncink.site
                 </span>
               </div>
 
-              <div className="p-6 sm:p-8 space-y-6">
+              <div className="p-6 sm:p-8 space-y-6 relative z-10">
                 <div className="space-y-2.5 max-w-xl">
                   <h1 className="text-2xl sm:text-4xl font-semibold text-white tracking-tight leading-[1.15]">
                     This page couldn&apos;t be found
                   </h1>
-                  <p className="text-sm sm:text-[15px] text-slate-400 leading-relaxed">
-                    No route matches <code className="font-mono text-slate-200 bg-white/[0.05] px-1.5 py-0.5 rounded text-xs break-all">{pathname}</code>. Check the URL or pick one of the active endpoints below.
+                  <p className="text-sm sm:text-[15px] text-slate-300 leading-relaxed">
+                    No route matches <code className="font-mono text-slate-100 bg-white/[0.07] px-1.5 py-0.5 rounded-md border border-white/[0.1] text-xs break-all">{pathname}</code>. Check the URL or pick one of the active endpoints below.
                   </p>
                 </div>
 
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-1">
-                  <Link
+                  <LiquidButton
                     href="/"
-                    className="h-10 px-4 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-colors inline-flex items-center justify-center gap-2 active:scale-[0.98] touch-manipulation"
+                    tone="primary"
+                    physicsGroup="404-actions"
+                    className="h-10 px-5 rounded-full text-sm font-medium"
                   >
                     <Home className="w-4 h-4" />
                     <span>Return home</span>
-                  </Link>
+                  </LiquidButton>
 
-                  <button
+                  <LiquidButton
                     type="button"
+                    tone="glass"
+                    physicsGroup="404-actions"
                     onClick={() => router.back()}
-                    className="h-10 px-4 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-200 hover:text-white text-sm font-medium transition-colors inline-flex items-center justify-center gap-2 active:scale-[0.98] touch-manipulation"
+                    className="h-10 px-5 rounded-full text-sm font-medium"
                   >
-                    <ArrowLeft className="w-4 h-4 text-slate-400" />
+                    <ArrowLeft className="w-4 h-4 text-slate-300" />
                     <span>Go back</span>
-                  </button>
+                  </LiquidButton>
 
-                  <Link
+                  <LiquidButton
                     href="/dashboard"
-                    className="h-10 px-4 rounded-lg bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.06] text-slate-300 hover:text-white text-sm font-medium transition-colors inline-flex items-center justify-center gap-2 touch-manipulation"
+                    tone="glass"
+                    physicsGroup="404-actions"
+                    className="h-10 px-5 rounded-full text-sm font-medium"
                   >
-                    <Layers className="w-4 h-4 text-slate-400" />
+                    <Layers className="w-4 h-4 text-sky-300" />
                     <span>Multi-Bot Console</span>
-                  </Link>
+                  </LiquidButton>
 
-                  <a
+                  <LiquidButton
                     href="https://discord.gg/PmxfJwmQuB"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="h-10 px-3.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.04] text-sm font-medium transition-colors inline-flex items-center justify-center gap-1.5 sm:ml-auto touch-manipulation"
+                    external
+                    tone="ghost"
+                    physicsGroup="404-actions"
+                    className="h-10 px-4 rounded-full text-sm font-medium sm:ml-auto"
                   >
                     <MessageSquare className="w-4 h-4" />
                     <span>Support Discord</span>
-                  </a>
+                  </LiquidButton>
                 </div>
               </div>
-            </div>
+            </LiquidGlass>
 
             {/* Destination Directory + Quick Filter */}
-            <div className="rounded-xl bg-[#0c0f18] border border-white/[0.08] p-4 sm:p-6 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <LiquidGlass variant="surface" className="rounded-2xl p-5 sm:p-6 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
                 <div>
                   <h2 className="text-sm font-medium text-white">
                     Active destinations
@@ -182,26 +190,26 @@ export default function NotFound() {
                 </div>
 
                 <div className="relative sm:w-64">
-                  <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
                   <input
                     ref={searchRef}
                     type="text"
                     value={routeFilter}
                     onChange={(e) => setRouteFilter(e.target.value)}
                     placeholder="Filter routes..."
-                    className="w-full h-9 rounded-lg bg-[#060812] border border-white/[0.08] pl-8 pr-8 text-base sm:text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                    className="liquid-glass-input w-full h-9 rounded-full pl-8 pr-8 text-base sm:text-xs text-slate-100 placeholder-slate-400 focus:outline-none transition-all"
                   />
                   {routeFilter ? (
                     <button
                       type="button"
                       onClick={() => setRouteFilter("")}
                       aria-label="Clear filter"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
                   ) : (
-                    <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-slate-500 bg-white/[0.04] border border-white/[0.08] rounded absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">
+                    <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-white/[0.06] border border-white/[0.1] rounded-full absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
                       /
                     </kbd>
                   )}
@@ -209,24 +217,25 @@ export default function NotFound() {
               </div>
 
               {filteredRoutes.length === 0 ? (
-                <div className="py-8 text-center text-xs text-slate-400 border border-dashed border-white/[0.08] rounded-lg">
+                <div className="py-8 text-center text-xs text-slate-400 border border-dashed border-white/[0.12] rounded-2xl relative z-10">
                   No matching route for &ldquo;{routeFilter}&rdquo;. Try{" "}
                   <button
                     type="button"
                     onClick={() => setRouteFilter("")}
-                    className="text-blue-400 hover:underline font-medium"
+                    className="text-blue-300 hover:underline font-medium"
                   >
                     clearing the filter
                   </button>
                   .
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 relative z-10">
                   {filteredRoutes.map((item) => (
                     <Link
                       key={item.path}
                       href={item.path}
-                      className="group flex items-start justify-between gap-3 p-3 rounded-lg bg-[#060812] border border-white/[0.06] hover:border-white/[0.16] hover:bg-white/[0.02] transition-colors touch-manipulation"
+                      prefetch={item.path.startsWith("/dashboard") ? false : undefined}
+                      className="group flex items-start justify-between gap-3 p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.07] hover:border-white/[0.15] hover:bg-white/[0.04] transition-all touch-manipulation"
                     >
                       <div className="min-w-0">
                         <div className="text-xs font-medium text-slate-100 group-hover:text-white truncate">
@@ -235,16 +244,16 @@ export default function NotFound() {
                         <div className="text-[11px] text-slate-400 truncate mt-0.5">
                           {item.desc}
                         </div>
-                        <div className="font-mono text-[10px] text-slate-500 mt-1">
+                        <div className="font-mono text-[10px] text-slate-400 mt-1">
                           {item.path}
                         </div>
                       </div>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-slate-200 transition-colors shrink-0 mt-0.5" />
+                      <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-white transition-colors shrink-0 mt-0.5" />
                     </Link>
                   ))}
                 </div>
               )}
-            </div>
+            </LiquidGlass>
           </motion.div>
         </main>
 

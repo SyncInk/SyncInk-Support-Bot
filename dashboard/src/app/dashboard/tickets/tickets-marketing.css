@@ -3,10 +3,10 @@
   min-height: 100vh;
   overflow: hidden;
   background:
-    radial-gradient(circle at top, rgba(139, 76, 255, 0.16), transparent 26%),
-    radial-gradient(circle at 18% 20%, rgba(91, 33, 182, 0.14), transparent 24%),
-    radial-gradient(circle at 84% 18%, rgba(139, 76, 255, 0.1), transparent 22%),
-    linear-gradient(180deg, #000000 0%, #030305 40%, #000000 100%);
+    radial-gradient(circle at top, rgba(139, 76, 255, 0.14), transparent 34%),
+    radial-gradient(circle at 18% 20%, rgba(91, 33, 182, 0.1), transparent 30%),
+    radial-gradient(circle at 84% 18%, rgba(139, 76, 255, 0.08), transparent 28%),
+    transparent;
   color: #f8f7ff;
 }
 
@@ -201,22 +201,32 @@
 .mk-dashboard-link,
 .mk-action-primary {
   min-height: 50px;
-  padding: 0 22px;
-  border-radius: 18px;
+  padding: 0 24px;
+  border-radius: 999px;
   color: #fff;
   font-weight: 700;
-  background: linear-gradient(135deg, #a855f7 0%, #8b4cff 50%, #5b21b6 100%);
+  background:
+    radial-gradient(150px circle at var(--lg-lx, 50%) var(--lg-ly, 0%), rgba(255, 255, 255, calc(0.24 * var(--lg-glow, 0))), transparent 70%),
+    linear-gradient(135deg, rgba(168, 85, 247, 0.92) 0%, rgba(139, 76, 255, 0.85) 50%, rgba(91, 33, 182, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 14px 34px rgba(124, 58, 237, 0.32);
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 14px 34px rgba(124, 58, 237, 0.34);
+  transition: transform 360ms cubic-bezier(0.22, 1.24, 0.36, 1), box-shadow 260ms ease;
 }
 
 .mk-dashboard-link:hover,
 .mk-action-primary:hover {
-  transform: translateY(-2px);
+  transform: translateY(-2px) scale(1.025);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    0 20px 42px rgba(124, 58, 237, 0.38);
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 20px 44px rgba(124, 58, 237, 0.44);
+}
+
+.mk-action-primary:active {
+  transform: scaleX(1.04) scaleY(0.95);
 }
 
 .mk-account-chip {
@@ -373,15 +383,26 @@
 .mk-command-card,
 .mk-faq-item,
 .mk-link-card {
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.10);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01)),
-    rgba(8, 8, 12, 0.78);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+    radial-gradient(280px circle at var(--lg-lx, 50%) var(--lg-ly, 0%), rgba(168, 85, 247, calc(0.10 * var(--lg-glow, 0))), transparent 65%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.01)),
+    rgba(9, 13, 24, 0.28);
+  backdrop-filter: blur(9px) saturate(140%);
+  -webkit-backdrop-filter: blur(9px) saturate(140%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 22px 54px rgba(0, 0, 0, 0.22);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+    0 14px 38px rgba(0, 0, 0, 0.28);
+  transition: transform 320ms cubic-bezier(0.22, 1.0, 0.36, 1), border-color 240ms ease, box-shadow 240ms ease;
+}
+
+.mk-card:hover,
+.mk-command-card:hover,
+.mk-link-card:hover {
+  transform: translateY(-1.5px);
+  border-color: rgba(216, 180, 254, 0.22);
 }
 
 .mk-card,

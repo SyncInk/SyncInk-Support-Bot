@@ -41,7 +41,8 @@ import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { DISCORD_CUSTOM_EMOJIS } from "@/lib/custom-emojis";
 import { motion, MotionConfig } from "framer-motion";
-import { transition } from "@/lib/motion-tokens";
+import { transition, spring } from "@/lib/motion-tokens";
+import { LiquidGlass, LiquidButton, LiquidCluster } from "@/components/liquid/LiquidSurface";
 
 interface CurrentUser {
   id: string;
@@ -445,7 +446,7 @@ export default function ReportPortalPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col font-sans selection:bg-brand-blue selection:text-white relative overflow-x-hidden">
+    <div className="min-h-screen text-slate-100 flex flex-col font-sans selection:bg-brand-blue selection:text-white relative overflow-x-hidden pb-16">
       <PublicNavbar />
 
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
@@ -453,81 +454,83 @@ export default function ReportPortalPage() {
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={transition.enter}
+          transition={spring.liquid}
           className="relative border-b border-white/[0.08] pb-7 mb-7"
         >
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#0c0f18] border border-white/[0.08] text-red-300 font-mono text-[11px] mb-3">
+              <div className="liquid-glass liquid-glass-pill lg-chromatic inline-flex items-center gap-2 px-3 py-1 rounded-full text-red-300 font-mono text-[11px] mb-3">
                 <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
                 <span>Incident response &amp; data recovery desk</span>
               </div>
               <h1 className="text-2xl sm:text-4xl font-semibold text-white tracking-tight">
                 Data Loss Recovery &amp; Bot Inquiries
               </h1>
-              <p className="text-sm sm:text-base text-slate-400 max-w-2xl mt-2 leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-300/85 max-w-2xl mt-2 leading-relaxed">
                 Experiencing missing ticket transcripts, accidental wipe, or technical bot disruptions? Open a recovery inquiry to communicate directly with SyncInk administrators and engineers.
               </p>
             </div>
           </div>
 
-          {/* Navigation Mode Switcher */}
-          <div className="grid grid-cols-2 sm:inline-flex items-center gap-2 mt-6 border-t border-white/[0.06] pt-5">
-            <button
-              type="button"
-              onClick={() => setActiveTab("submit")}
-              className={`h-10 px-4 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 touch-manipulation ${
-                activeTab === "submit"
-                  ? "bg-blue-600 text-white"
-                  : "bg-[#0c0f18] text-slate-400 hover:text-white border border-white/[0.08]"
-              }`}
-            >
-              <RotateCcw className="w-4 h-4 shrink-0" />
-              <span className="truncate">Submit request</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("cases")}
-              className={`h-10 px-4 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 touch-manipulation ${
-                activeTab === "cases"
-                  ? "bg-blue-600 text-white"
-                  : "bg-[#0c0f18] text-slate-400 hover:text-white border border-white/[0.08]"
-              }`}
-            >
-              <MessageSquare className="w-4 h-4 shrink-0" />
-              <span className="truncate">Cases &amp; chat</span>
-              {reports.length > 0 && (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-black/25 text-white tabular-nums">
-                  {reports.length}
-                </span>
-              )}
-            </button>
+          {/* Liquid Metaball Mode Switcher */}
+          <div className="mt-6 border-t border-white/[0.08] pt-5">
+            <LiquidCluster
+              activeId={activeTab}
+              onSelect={(id) => setActiveTab(id as "submit" | "cases")}
+              className="p-1 rounded-full liquid-glass liquid-glass-capsule w-fit"
+              pillTint="rgba(88, 101, 242, 0.52)"
+              items={[
+                {
+                  id: "submit",
+                  label: (
+                    <span className="inline-flex items-center gap-2">
+                      <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+                      <span>Submit request</span>
+                    </span>
+                  ),
+                },
+                {
+                  id: "cases",
+                  label: (
+                    <span className="inline-flex items-center gap-2">
+                      <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+                      <span>Cases &amp; chat</span>
+                      {reports.length > 0 && (
+                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-black/30 text-white tabular-nums">
+                          {reports.length}
+                        </span>
+                      )}
+                    </span>
+                  ),
+                },
+              ]}
+            />
           </div>
         </motion.div>
 
         {/* Auth Check Banner */}
         {!authLoading && !currentUser && (
-          <div className="mb-8 p-5 rounded-xl bg-[#0c0f18] border border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="space-y-1">
+          <LiquidGlass variant="surface" accent="blue" className="mb-8 p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="space-y-1 relative z-10">
               <h3 className="font-semibold text-white text-sm sm:text-base flex items-center gap-2">
                 <Lock className="w-4 h-4 text-blue-400" />
                 <span>Sign in with Discord to submit or view inquiries</span>
               </h3>
-              <p className="text-xs sm:text-sm text-slate-400 max-w-xl leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-300/85 max-w-xl leading-relaxed">
                 Authentication verifies server administration rights, protects transcript recovery access, and opens private chat with support engineers.
               </p>
             </div>
-            <a
+            <LiquidButton
               href="/api/auth/discord?redirect=/report"
-              className="w-full sm:w-auto h-10 px-4 rounded-lg bg-[#5865F2] hover:bg-[#4752c4] text-white font-medium text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 shrink-0 active:scale-[0.98] touch-manipulation"
+              tone="primary"
+              className="w-full sm:w-auto h-10 px-5 rounded-full font-medium text-xs sm:text-sm shrink-0 relative z-10"
             >
               <svg className="w-4 h-4 fill-current" viewBox="0 0 127.14 96.36">
                 <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,45.91,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,45.91,96.12,53,91.08,65.69,84.69,65.69Z" />
               </svg>
               <span>Continue with Discord</span>
-            </a>
-          </div>
+            </LiquidButton>
+          </LiquidGlass>
         )}
 
         {/* ========================================================= */}
@@ -537,7 +540,7 @@ export default function ReportPortalPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Form Column */}
             <div className="lg:col-span-2 space-y-6">
-              <div className="p-6 sm:p-8 rounded-2xl bg-[#0b0e1d] border border-white/[0.08] shadow-2xl">
+              <LiquidGlass variant="panel" accent="blue" className="p-6 sm:p-8 rounded-2xl">
                 <div className="flex items-center gap-2.5 pb-5 border-b border-white/[0.06]">
                   <RotateCcw className="w-5 h-5 text-blue-400" />
                   <div>
@@ -572,19 +575,19 @@ export default function ReportPortalPage() {
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {[
-                        { name: "SyncInk Ticket Bot", desc: "Tickets, Threads & Transcripts", border: "hover:border-blue-500/50", active: "border-blue-500 bg-blue-500/15" },
-                        { name: "SyncInk Voice Bot", desc: "Dynamic Hubs & Voice Controls", border: "hover:border-cyan-500/50", active: "border-cyan-500 bg-cyan-500/15" },
-                        { name: "SyncInk Support & Security Bot", desc: "Defense Shield & Quarantine Logs", border: "hover:border-indigo-500/50", active: "border-indigo-500 bg-indigo-500/15" },
-                        { name: "All / Ecosystem Incident", desc: "Cross-bot or database anomaly", border: "hover:border-emerald-500/50", active: "border-emerald-500 bg-emerald-500/15" },
+                        { name: "SyncInk Ticket Bot", desc: "Tickets, Threads & Transcripts", border: "hover:border-blue-400/50", active: "border-blue-400/60 bg-blue-500/20 shadow-[0_8px_24px_rgba(59,130,246,0.18)]" },
+                        { name: "SyncInk Voice Bot", desc: "Dynamic Hubs & Voice Controls", border: "hover:border-cyan-400/50", active: "border-cyan-400/60 bg-cyan-500/20 shadow-[0_8px_24px_rgba(6,182,212,0.18)]" },
+                        { name: "SyncInk Support & Security Bot", desc: "Defense Shield & Quarantine Logs", border: "hover:border-indigo-400/50", active: "border-indigo-400/60 bg-indigo-500/20 shadow-[0_8px_24px_rgba(99,102,241,0.18)]" },
+                        { name: "All / Ecosystem Incident", desc: "Cross-bot or database anomaly", border: "hover:border-emerald-400/50", active: "border-emerald-400/60 bg-emerald-500/20 shadow-[0_8px_24px_rgba(16,185,129,0.18)]" },
                       ].map((item) => (
                         <button
                           key={item.name}
                           type="button"
                           onClick={() => setBotTarget(item.name)}
-                          className={`p-3 rounded-xl border text-left transition-all ${
+                          className={`p-3.5 rounded-2xl border text-left transition-all ${
                             botTarget === item.name
-                              ? `${item.active} text-white`
-                              : `bg-white/[0.02] border-white/5 text-slate-300 ${item.border}`
+                              ? `liquid-glass backdrop-blur-xl ${item.active} text-white`
+                              : `liquid-glass liquid-glass-subtle text-slate-300 ${item.border}`
                           }`}
                         >
                           <div className="font-bold text-xs">{item.name}</div>
@@ -614,10 +617,10 @@ export default function ReportPortalPage() {
                           key={cat.id}
                           type="button"
                           onClick={() => setCategory(cat.id)}
-                          className={`py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all text-center ${
+                          className={`py-2.5 px-3 rounded-full text-xs font-semibold border transition-all text-center ${
                             category === cat.id
-                              ? "bg-blue-600 text-white border-blue-500 shadow-sm"
-                              : "bg-white/[0.02] text-slate-400 border-white/5 hover:text-white hover:bg-white/[0.05]"
+                              ? "liquid-glass-btn liquid-btn-primary text-white border-blue-400/50"
+                              : "liquid-glass liquid-glass-pill text-slate-300 hover:text-white"
                           }`}
                         >
                           {cat.label}
@@ -642,7 +645,7 @@ export default function ReportPortalPage() {
                         onChange={(e) => setGuildId(e.target.value)}
                         placeholder="e.g. 1520457643842342912"
                         required
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-mono"
+                        className="w-full px-4 py-2.5 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-xs sm:text-sm font-mono"
                       />
                       <p className="text-[11px] text-slate-500 mt-1">Right-click your server name in Discord → Copy Server ID</p>
                     </div>
@@ -656,7 +659,7 @@ export default function ReportPortalPage() {
                         value={guildName}
                         onChange={(e) => setGuildName(e.target.value)}
                         placeholder="e.g. SyncInk Official"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                        className="w-full px-4 py-2.5 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-xs sm:text-sm"
                       />
                     </div>
                   </div>
@@ -676,7 +679,7 @@ export default function ReportPortalPage() {
                       onChange={(e) => setTitle(e.target.value)}
                       placeholder="e.g. Requesting recovery for 12 ticket transcripts from yesterday's migration"
                       required
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                      className="w-full px-4 py-2.5 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-xs sm:text-sm"
                     />
                   </div>
 
@@ -691,7 +694,7 @@ export default function ReportPortalPage() {
                         value={incidentDate}
                         onChange={(e) => setIncidentDate(e.target.value)}
                         placeholder="e.g. Yesterday ~6:30 PM UTC"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                        className="w-full px-4 py-2.5 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-xs sm:text-sm"
                       />
                     </div>
 
@@ -707,7 +710,7 @@ export default function ReportPortalPage() {
                         value={affectedChannels}
                         onChange={(e) => setAffectedChannels(e.target.value)}
                         placeholder="e.g. #tickets (1520...), ticket-0042"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all font-mono"
+                        className="w-full px-4 py-2.5 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-xs sm:text-sm font-mono"
                       />
                     </div>
                   </div>
@@ -727,7 +730,7 @@ export default function ReportPortalPage() {
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="Please explain what data is missing, what command or event triggered it, any specific users or ticket creators involved, and what you need recovered..."
                       required
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all resize-y"
+                      className="w-full px-4 py-3 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-xs sm:text-sm resize-y"
                     />
                   </div>
 
@@ -744,7 +747,7 @@ export default function ReportPortalPage() {
                       value={evidenceLinks}
                       onChange={(e) => setEvidenceLinks(e.target.value)}
                       placeholder="e.g. https://syncink.site/dashboard/... or Imgur / Discord message links"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
+                      className="w-full px-4 py-2.5 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-xs sm:text-sm"
                     />
                   </div>
 
@@ -757,14 +760,14 @@ export default function ReportPortalPage() {
                           key={p}
                           type="button"
                           onClick={() => setPriority(p)}
-                          className={`px-3 py-1 rounded-lg text-xs font-bold transition-all border ${
+                          className={`px-3 py-1 rounded-full text-xs font-bold transition-all border ${
                             priority === p
                               ? p === "CRITICAL"
-                                ? "bg-red-500/20 text-red-300 border-red-500/40"
+                                ? "bg-red-500/25 text-red-200 border-red-400/50 backdrop-blur-md"
                                 : p === "HIGH"
-                                ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
-                                : "bg-blue-500/20 text-blue-300 border-blue-500/40"
-                              : "bg-white/[0.02] text-slate-400 border-white/5 hover:bg-white/[0.05]"
+                                ? "bg-amber-500/25 text-amber-200 border-amber-400/50 backdrop-blur-md"
+                                : "bg-blue-500/25 text-blue-200 border-blue-400/50 backdrop-blur-md"
+                              : "liquid-glass liquid-glass-pill text-slate-400 hover:text-white"
                           }`}
                         >
                           {p}
@@ -774,11 +777,12 @@ export default function ReportPortalPage() {
                   </div>
 
                   {/* Submit Button */}
-                  <div className="pt-4 border-t border-white/[0.06]">
-                    <button
+                  <div className="pt-4 border-t border-white/[0.08]">
+                    <LiquidButton
                       type="submit"
+                      tone="primary"
                       disabled={submitting || !currentUser}
-                      className="w-full py-3.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold text-sm transition-all shadow-[0_0_24px_rgba(88,101,242,0.4)] flex items-center justify-center gap-2 active:scale-[0.98]"
+                      className="w-full py-3.5 px-6 rounded-full font-bold text-sm disabled:opacity-50"
                     >
                       {submitting ? (
                         <>
@@ -791,16 +795,16 @@ export default function ReportPortalPage() {
                           <span>Submit Report &amp; Open Chat</span>
                         </>
                       )}
-                    </button>
+                    </LiquidButton>
                   </div>
                 </form>
-              </div>
+              </LiquidGlass>
             </div>
 
             {/* Sidebar Guidelines Column */}
             <div className="space-y-6">
               {/* How Recovery Works */}
-              <div className="p-6 rounded-2xl bg-[#0b0e1d] border border-white/[0.08] space-y-4">
+              <LiquidGlass variant="surface" className="p-6 rounded-2xl space-y-4">
                 <div className="flex items-center gap-2 text-blue-400">
                   <Database className="w-4 h-4" />
                   <h3 className="font-bold text-white text-sm">How Data Recovery Works</h3>
@@ -825,11 +829,11 @@ export default function ReportPortalPage() {
                     </span>
                   </li>
                 </ul>
-              </div>
+              </LiquidGlass>
 
               {/* Verified Identity Card */}
               {currentUser && (
-                <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] flex items-center gap-3">
+                <LiquidGlass variant="subtle" className="p-5 rounded-2xl flex items-center gap-3">
                   <div className="relative">
                     <img
                       src={getAvatarUrl(currentUser.id, currentUser.avatar)}
@@ -846,10 +850,10 @@ export default function ReportPortalPage() {
                       ID: {currentUser.id}
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-500/15 text-blue-300 border border-blue-400/30">
                     {isStaff ? "Staff / Admin" : "Verified"}
                   </span>
-                </div>
+                </LiquidGlass>
               )}
             </div>
           </div>
@@ -861,25 +865,27 @@ export default function ReportPortalPage() {
         {activeTab === "cases" && (
           <div>
             {reports.length === 0 && !reportsLoading ? (
-              <div className="text-center py-16 px-4 rounded-2xl bg-[#0b0e1d] border border-white/[0.08]">
-                <RotateCcw className="w-10 h-10 text-slate-500 mx-auto mb-3" />
+              <LiquidGlass variant="panel" className="text-center py-16 px-4 rounded-2xl">
+                <RotateCcw className="w-10 h-10 text-slate-400 mx-auto mb-3" />
                 <h3 className="text-lg font-bold text-white">No Recovery Reports Filed</h3>
                 <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
                   You have not submitted any data loss recovery inquiries yet. Click below to file a new case.
                 </p>
-                <button
+                <LiquidButton
                   onClick={() => setActiveTab("submit")}
-                  className="mt-5 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all shadow-md inline-flex items-center gap-2"
+                  tone="primary"
+                  className="mt-5 px-5 py-2.5 rounded-full text-xs font-bold"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>Create Recovery Inquiry</span>
-                </button>
-              </div>
+                </LiquidButton>
+              </LiquidGlass>
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[580px] lg:min-h-[640px]">
                 {/* Reports Selector Sidebar */}
-                <div
-                  className={`lg:col-span-4 bg-[#0b0e1d] border border-white/[0.08] rounded-2xl p-4 flex flex-col h-[580px] lg:h-[640px] ${
+                <LiquidGlass
+                  variant="surface"
+                  className={`lg:col-span-4 rounded-2xl p-4 flex flex-col h-[580px] lg:h-[640px] ${
                     mobileShowChat && selectedReport ? "hidden lg:flex" : "flex"
                   }`}
                 >
@@ -914,10 +920,10 @@ export default function ReportPortalPage() {
                             setSelectedReport(rep);
                             setMobileShowChat(true);
                           }}
-                          className={`w-full p-3.5 rounded-xl border text-left transition-all ${
+                          className={`w-full p-3.5 rounded-2xl border text-left transition-all ${
                             isSelected
-                              ? "bg-blue-600/15 border-blue-500 text-white shadow-sm"
-                              : "bg-white/[0.02] border-white/5 text-slate-300 hover:bg-white/[0.05]"
+                              ? "liquid-glass backdrop-blur-xl bg-blue-500/20 border-blue-400/50 text-white shadow-[0_8px_24px_rgba(59,130,246,0.16)]"
+                              : "liquid-glass liquid-glass-subtle text-slate-300 hover:text-white"
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1.5">
@@ -946,22 +952,23 @@ export default function ReportPortalPage() {
                     })}
                   </div>
 
-                  <div className="pt-3 border-t border-white/[0.06] mt-auto">
-                    <button
+                  <div className="pt-3 border-t border-white/[0.08] mt-auto">
+                    <LiquidButton
                       onClick={() => setActiveTab("submit")}
-                      className="w-full py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 text-xs font-bold transition-all border border-white/5 flex items-center justify-center gap-1.5"
+                      tone="glass"
+                      className="w-full py-2.5 rounded-full text-xs font-bold"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>New Inquiry</span>
-                    </button>
+                    </LiquidButton>
                   </div>
-                </div>
+                </LiquidGlass>
 
                 {/* Main Chat Workspace */}
                 <div
-                  className={`bg-[#0b0e1d] border border-white/[0.08] rounded-2xl flex flex-col overflow-hidden ${
+                  className={`liquid-glass liquid-glass-panel lg-chromatic rounded-2xl flex flex-col overflow-hidden ${
                     isFullscreenChat
-                      ? "fixed inset-0 z-50 rounded-none border-0 h-screen w-screen bg-[#070914]"
+                      ? "fixed inset-0 z-50 rounded-none border-0 h-screen w-screen bg-[#060916]/95 backdrop-blur-2xl"
                       : "lg:col-span-8 h-[580px] lg:h-[640px]"
                   } ${
                     !mobileShowChat && !selectedReport ? "hidden lg:flex" : "flex"
@@ -1072,10 +1079,10 @@ export default function ReportPortalPage() {
                             if (msg.message_type === "SYSTEM") {
                               return (
                                 <div key={msg.id} className="flex justify-center my-1.5">
-                                  <div className="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[11px] text-slate-300 flex items-center gap-2 shadow-sm">
+                                  <div className="liquid-glass liquid-glass-pill px-3.5 py-1.5 rounded-full text-[11px] text-slate-200 flex items-center gap-2">
                                     <Sparkles className="w-3.5 h-3.5 text-blue-400 shrink-0" />
                                     <span>{msg.message}</span>
-                                    <span className="text-slate-500 text-[10px] ml-1">
+                                    <span className="text-slate-400 text-[10px] ml-1">
                                       {new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                                     </span>
                                   </div>
@@ -1139,10 +1146,10 @@ export default function ReportPortalPage() {
                                   <div
                                     className={`p-3 sm:p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${
                                       isMe
-                                        ? "bg-blue-600 text-white rounded-tr-none shadow-md"
+                                        ? "bg-gradient-to-br from-blue-500/85 to-indigo-600/85 backdrop-blur-md border border-blue-300/30 text-white rounded-tr-sm shadow-[0_8px_24px_rgba(37,99,235,0.28)]"
                                         : isStaffMsg
-                                        ? "bg-white/[0.06] border border-white/[0.1] text-slate-100 rounded-tl-none shadow-sm"
-                                        : "bg-white/[0.04] border border-white/[0.08] text-slate-200 rounded-tl-none"
+                                        ? "liquid-glass liquid-glass-surface text-slate-100 rounded-tl-sm"
+                                        : "liquid-glass liquid-glass-subtle text-slate-200 rounded-tl-sm"
                                     }`}
                                   >
                                     {msg.message && <div>{msg.message}</div>}
@@ -1207,11 +1214,11 @@ export default function ReportPortalPage() {
                       {/* Chat Input & Composer */}
                       <form
                         onSubmit={handleSendMessage}
-                        className="p-3 sm:p-4 border-t border-white/[0.08] bg-[#070914] flex flex-col gap-2 shrink-0"
+                        className="p-3 sm:p-4 border-t border-white/[0.08] bg-white/[0.025] backdrop-blur-xl flex flex-col gap-2 shrink-0"
                       >
                         {/* Selected file preview pill */}
                         {userAttachment && (
-                          <div className="px-3 py-1.5 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-between text-xs text-blue-200">
+                          <div className="px-3.5 py-1.5 rounded-full bg-blue-500/15 border border-blue-400/30 backdrop-blur-md flex items-center justify-between text-xs text-blue-200">
                             <div className="flex items-center gap-2 truncate">
                               <Paperclip className="w-3.5 h-3.5 text-blue-400 shrink-0" />
                               <span className="truncate font-medium">{userAttachment.name}</span>
@@ -1225,7 +1232,7 @@ export default function ReportPortalPage() {
                                 setUserAttachment(null);
                                 if (userFileInputRef.current) userFileInputRef.current.value = "";
                               }}
-                              className="p-1 hover:bg-blue-500/20 rounded text-blue-300 transition-colors ml-2"
+                              className="p-1 hover:bg-blue-500/20 rounded-full text-blue-300 transition-colors ml-2"
                               title="Remove attachment"
                             >
                               <X className="w-3.5 h-3.5" />
@@ -1256,9 +1263,9 @@ export default function ReportPortalPage() {
                               }
                             }}
                             disabled={!selectedReport.attachments_allowed || sendingMessage || uploadingUserAttachment}
-                            className={`p-2.5 rounded-xl transition-all border shrink-0 flex items-center justify-center ${
+                            className={`p-2.5 rounded-full transition-all border shrink-0 flex items-center justify-center ${
                               selectedReport.attachments_allowed
-                                ? "bg-white/[0.05] hover:bg-white/[0.08] text-slate-200 border-white/10 cursor-pointer shadow-sm"
+                                ? "liquid-glass liquid-glass-pill text-slate-100 cursor-pointer"
                                 : "bg-white/[0.02] text-slate-600 border-white/5 cursor-not-allowed opacity-60"
                             }`}
                             title={
@@ -1284,23 +1291,24 @@ export default function ReportPortalPage() {
                                 : "Type your reply... (Press Enter)"
                             }
                             disabled={sendingMessage || uploadingUserAttachment}
-                            className="flex-1 px-4 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-white/20 transition-all"
+                            className="flex-1 px-4 py-2.5 rounded-full liquid-glass-input text-white placeholder-slate-400 text-xs sm:text-sm"
                           />
 
-                          <button
+                          <LiquidButton
                             type="submit"
+                            tone="primary"
                             disabled={
                               sendingMessage ||
                               uploadingUserAttachment ||
                               (!newMessage.trim() && !userAttachment)
                             }
-                            className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 shadow-md shrink-0"
+                            className="px-4 py-2.5 rounded-full font-bold text-xs sm:text-sm disabled:opacity-40 shrink-0"
                           >
                             <Send className="w-4 h-4" />
                             <span className="hidden sm:inline">
                               {uploadingUserAttachment ? "Uploading..." : sendingMessage ? "Sending..." : "Send"}
                             </span>
-                          </button>
+                          </LiquidButton>
                         </div>
                       </form>
                     </>

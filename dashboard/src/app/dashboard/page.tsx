@@ -25,8 +25,10 @@ import {
   AlertTriangle,
   RefreshCw,
 } from "lucide-react";
+import { MotionConfig } from "framer-motion";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
+import { LiquidGlass, LiquidButton } from "@/components/liquid/LiquidSurface";
 
 interface CurrentUser {
   id: string;
@@ -145,47 +147,50 @@ export default function MasterDashboardHub() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col font-sans overflow-x-hidden">
+      <MotionConfig reducedMotion="user">
+      <div className="min-h-screen text-slate-100 flex flex-col font-sans overflow-x-hidden relative">
         <PublicNavbar />
         <main className="flex-1 flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-[#0c0f18] border border-white/[0.08] rounded-xl p-8 text-center space-y-4">
-            <div className="w-12 h-12 mx-auto rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center">
+          <LiquidGlass variant="modal" accent="blue" className="max-w-md w-full rounded-2xl p-8 text-center space-y-4">
+            <div className="w-12 h-12 mx-auto rounded-2xl liquid-glass liquid-glass-pill flex items-center justify-center">
               <RefreshCw className="w-6 h-6 text-blue-400 animate-spin" />
             </div>
             <div className="space-y-1">
               <h3 className="text-base font-semibold text-white">Loading Bot Operations</h3>
               <p className="text-xs text-slate-400">Verifying authenticated session...</p>
             </div>
-          </div>
+          </LiquidGlass>
         </main>
       </div>
+      </MotionConfig>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col font-sans overflow-x-hidden selection:bg-blue-600 selection:text-white">
+    <MotionConfig reducedMotion="user">
+    <div className="min-h-screen text-slate-100 flex flex-col font-sans overflow-x-hidden selection:bg-blue-600 selection:text-white relative pb-20">
       <PublicNavbar />
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
         {/* Top Command Center Header */}
-        <div className="bg-[#0c0f18] border border-white/[0.08] rounded-xl p-5 sm:p-8 relative overflow-hidden">
+        <LiquidGlass variant="panel" accent="blue" className="rounded-2xl p-5 sm:p-8">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div>
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/[0.03] border border-white/[0.08] text-blue-400 font-mono text-[11px] mb-3">
+              <div className="liquid-glass liquid-glass-pill lg-chromatic inline-flex items-center gap-2 px-3 py-1 rounded-full text-blue-300 font-mono text-[11px] mb-3">
                 <Shield className="w-3.5 h-3.5 text-blue-400" />
                 <span>SyncInk bot operations console</span>
               </div>
               <h1 className="text-2xl sm:text-4xl font-semibold text-white tracking-tight">
                 Unified Support Bot Dashboard
               </h1>
-              <p className="text-xs sm:text-sm text-slate-400 mt-2 max-w-2xl leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-300/85 mt-2 max-w-2xl leading-relaxed">
                 Centralized management for incident recovery, server automod defense, ticket archives, and developer governance.
               </p>
             </div>
 
             {/* Authenticated Identity Pill */}
             {currentUser && (
-              <div className="flex items-center gap-3.5 p-3 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] shrink-0">
+              <div className="flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl liquid-glass liquid-glass-subtle shrink-0">
                 <div className="relative">
                   <img
                     src={getAvatarUrl(currentUser)}
@@ -236,15 +241,15 @@ export default function MasterDashboardHub() {
               </div>
             )}
           </div>
-        </div>
+        </LiquidGlass>
 
         {/* ========================================================= */}
         {/* LIVE ECOSYSTEM STATUS BAR */}
         {/* ========================================================= */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Tile 1: Security Shield */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#0b0e1d] border border-white/[0.08] flex items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
+          <LiquidGlass variant="surface" accent="emerald" physicsGroup="dashboard-telemetry" magnetic={0.1} className="p-4 sm:p-5 rounded-xl flex items-center gap-4">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
               <Shield className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -255,15 +260,15 @@ export default function MasterDashboardHub() {
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                 <span>{raidState}</span>
               </div>
-              <div className="text-[10px] text-slate-500 truncate mt-0.5">
+              <div className="text-[10px] text-slate-400 truncate mt-0.5">
                 {securityStats.jailedCount} Quarantined
               </div>
             </div>
-          </div>
+          </LiquidGlass>
 
           {/* Tile 2: Incident Recovery */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#0b0e1d] border border-white/[0.08] flex items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 shrink-0">
+          <LiquidGlass variant="surface" accent="blue" physicsGroup="dashboard-telemetry" magnetic={0.1} className="p-4 sm:p-5 rounded-xl flex items-center gap-4">
+            <div className="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-400/30 flex items-center justify-center text-blue-400 shrink-0">
               <LifeBuoy className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -273,15 +278,15 @@ export default function MasterDashboardHub() {
               <div className="text-sm sm:text-base font-black text-white mt-0.5">
                 {reportCount !== null ? `${reportCount} Total Reports` : "Active"}
               </div>
-              <div className="text-[10px] text-slate-500 truncate mt-0.5">
+              <div className="text-[10px] text-slate-400 truncate mt-0.5">
                 Two-Way Discord Mirror
               </div>
             </div>
-          </div>
+          </LiquidGlass>
 
           {/* Tile 3: Ticket System */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#0b0e1d] border border-white/[0.08] flex items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0">
+          <LiquidGlass variant="surface" accent="cyan" physicsGroup="dashboard-telemetry" magnetic={0.1} className="p-4 sm:p-5 rounded-xl flex items-center gap-4">
+            <div className="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-400 shrink-0">
               <MessageSquare className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -291,15 +296,15 @@ export default function MasterDashboardHub() {
               <div className="text-sm sm:text-base font-black text-white mt-0.5">
                 6 Categories
               </div>
-              <div className="text-[10px] text-slate-500 truncate mt-0.5">
+              <div className="text-[10px] text-slate-400 truncate mt-0.5">
                 Private HTML Transcripts
               </div>
             </div>
-          </div>
+          </LiquidGlass>
 
           {/* Tile 4: AutoMod Defense */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#0b0e1d] border border-white/[0.08] flex items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+          <LiquidGlass variant="surface" accent="amber" physicsGroup="dashboard-telemetry" magnetic={0.1} className="p-4 sm:p-5 rounded-xl flex items-center gap-4">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400 shrink-0">
               <Activity className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -309,11 +314,11 @@ export default function MasterDashboardHub() {
               <div className="text-sm sm:text-base font-black text-white mt-0.5">
                 {securityStats.violationsCount} Filtered
               </div>
-              <div className="text-[10px] text-slate-500 truncate mt-0.5">
+              <div className="text-[10px] text-slate-400 truncate mt-0.5">
                 Anti-Nuke Velocity Active
               </div>
             </div>
-          </div>
+          </LiquidGlass>
         </div>
 
         {/* ========================================================= */}
@@ -321,20 +326,20 @@ export default function MasterDashboardHub() {
         {/* ========================================================= */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* CARD 1: DATA LOSS RECOVERY & INCIDENT DESK */}
-          <div className="p-6 sm:p-7 rounded-3xl bg-[#0b0e1d] border border-blue-500/20 flex flex-col justify-between hover:border-blue-500/40 transition-all shadow-lg group">
+          <LiquidGlass variant="panel" accent="blue" physicsGroup="dashboard-hub" className="p-6 sm:p-7 rounded-2xl flex flex-col justify-between group">
             <div>
               <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 rounded-2xl bg-blue-600/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shadow-sm">
+                <div className="w-12 h-12 rounded-2xl bg-blue-600/15 border border-blue-400/30 flex items-center justify-center text-blue-400 shadow-sm">
                   <LifeBuoy className="w-6 h-6" />
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-blue-500/10 text-blue-300 border border-blue-500/20">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-blue-500/15 text-blue-300 border border-blue-400/30">
                   Recovery Portal
                 </span>
               </div>
               <h2 className="text-xl font-bold text-white group-hover:text-blue-300 transition-colors">
                 Incident &amp; Data Recovery Desk
               </h2>
-              <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+              <p className="text-xs text-slate-300/85 mt-2 leading-relaxed">
                 Experiencing missing ticket transcripts, accidental channel wipe, or bot disruptions? Open a recovery inquiry with private two-way chat with staff and engineering leads.
               </p>
               <div className="mt-5 space-y-2 text-xs">
@@ -352,32 +357,33 @@ export default function MasterDashboardHub() {
                 </div>
               </div>
             </div>
-            <div className="mt-6 pt-5 border-t border-white/[0.06] space-y-2.5">
-              <Link
+            <div className="mt-6 pt-5 border-t border-white/[0.08] space-y-2.5">
+              <LiquidButton
                 href="/report"
-                className="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition-all shadow-md flex items-center justify-center gap-2"
+                tone="primary"
+                className="w-full py-3 px-4 rounded-full font-bold text-xs"
               >
                 <span>Open Recovery Desk</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+              </LiquidButton>
             </div>
-          </div>
+          </LiquidGlass>
 
           {/* CARD 2: SUPPORT SERVER SECURITY & AUTOMOD */}
-          <div className="p-6 sm:p-7 rounded-3xl bg-[#0b0e1d] border border-red-500/20 flex flex-col justify-between hover:border-red-500/40 transition-all shadow-lg group">
+          <LiquidGlass variant="panel" accent="red" physicsGroup="dashboard-hub" className="p-6 sm:p-7 rounded-2xl flex flex-col justify-between group">
             <div>
               <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 rounded-2xl bg-red-600/15 border border-red-500/30 flex items-center justify-center text-red-400 shadow-sm">
+                <div className="w-12 h-12 rounded-2xl bg-red-600/15 border border-red-400/30 flex items-center justify-center text-red-400 shadow-sm">
                   <Shield className="w-6 h-6" />
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-red-500/10 text-red-300 border border-red-500/20">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-red-500/15 text-red-300 border border-red-400/30">
                   Defense Engine
                 </span>
               </div>
               <h2 className="text-xl font-bold text-white group-hover:text-red-300 transition-colors">
                 Support Security &amp; AutoMod
               </h2>
-              <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+              <p className="text-xs text-slate-300/85 mt-2 leading-relaxed">
                 Automated security engine protecting the official SyncInk Support Server. Manage velocity dampeners, auto-quarantine, security thresholds, and export audit reports.
               </p>
               <div className="mt-5 space-y-2 text-xs">
@@ -395,32 +401,33 @@ export default function MasterDashboardHub() {
                 </div>
               </div>
             </div>
-            <div className="mt-6 pt-5 border-t border-white/[0.06] space-y-2.5">
-              <Link
+            <div className="mt-6 pt-5 border-t border-white/[0.08] space-y-2.5">
+              <LiquidButton
                 href="/dashboard/security"
-                className="w-full py-3 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs transition-all shadow-md flex items-center justify-center gap-2"
+                tone="danger"
+                className="w-full py-3 px-4 rounded-full font-bold text-xs"
               >
                 <span>Launch Security Console</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+              </LiquidButton>
             </div>
-          </div>
+          </LiquidGlass>
 
           {/* CARD 3: TICKET BOT & TRANSCRIPTS */}
-          <div className="p-6 sm:p-7 rounded-3xl bg-[#0b0e1d] border border-indigo-500/20 flex flex-col justify-between hover:border-indigo-500/40 transition-all shadow-lg group">
+          <LiquidGlass variant="panel" accent="blue" physicsGroup="dashboard-hub" className="p-6 sm:p-7 rounded-2xl flex flex-col justify-between group">
             <div>
               <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 rounded-2xl bg-indigo-600/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shadow-sm">
+                <div className="w-12 h-12 rounded-2xl bg-indigo-600/15 border border-indigo-400/30 flex items-center justify-center text-indigo-400 shadow-sm">
                   <MessageSquare className="w-6 h-6" />
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">
                   Support Engine
                 </span>
               </div>
               <h2 className="text-xl font-bold text-white group-hover:text-indigo-300 transition-colors">
                 Ticket Bot &amp; Transcripts
               </h2>
-              <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+              <p className="text-xs text-slate-300/85 mt-2 leading-relaxed">
                 Configure private thread ticket departments, staff claim actions, embed panels, and view encrypted HTML transcripts directly in your browser.
               </p>
               <div className="mt-5 space-y-2 text-xs">
@@ -438,32 +445,33 @@ export default function MasterDashboardHub() {
                 </div>
               </div>
             </div>
-            <div className="mt-6 pt-5 border-t border-white/[0.06] space-y-2.5">
-              <Link
+            <div className="mt-6 pt-5 border-t border-white/[0.08] space-y-2.5">
+              <LiquidButton
                 href="/dashboard/tickets"
-                className="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition-all shadow-md flex items-center justify-center gap-2"
+                tone="primary"
+                className="w-full py-3 px-4 rounded-full font-bold text-xs"
               >
                 <span>Launch Ticket Dashboard</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+              </LiquidButton>
             </div>
-          </div>
+          </LiquidGlass>
 
           {/* CARD 4: MEMBER APPLICATIONS PANEL */}
-          <div className="p-6 sm:p-7 rounded-3xl bg-[#0b0e1d] border border-violet-500/20 flex flex-col justify-between hover:border-violet-500/40 transition-all shadow-lg group">
+          <LiquidGlass variant="panel" accent="purple" physicsGroup="dashboard-hub" className="p-6 sm:p-7 rounded-2xl flex flex-col justify-between group">
             <div>
               <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 rounded-2xl bg-violet-600/15 border border-violet-500/30 flex items-center justify-center text-violet-400 shadow-sm">
+                <div className="w-12 h-12 rounded-2xl bg-violet-600/15 border border-violet-400/30 flex items-center justify-center text-violet-400 shadow-sm">
                   <ClipboardList className="w-6 h-6" />
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-violet-500/10 text-violet-300 border border-violet-500/20">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-violet-500/15 text-violet-300 border border-violet-400/30">
                   Staff &amp; Dev Roster
                 </span>
               </div>
               <h2 className="text-xl font-bold text-white group-hover:text-violet-300 transition-colors">
                 Candidate Applications
               </h2>
-              <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+              <p className="text-xs text-slate-300/85 mt-2 leading-relaxed">
                 Review and evaluate submissions for Staff and Developer roles. Inspect applicant questionnaires, evaluate experience, and store confidential reviewer feedback.
               </p>
               <div className="mt-5 space-y-2 text-xs">
@@ -481,27 +489,28 @@ export default function MasterDashboardHub() {
                 </div>
               </div>
             </div>
-            <div className="mt-6 pt-5 border-t border-white/[0.06] space-y-2.5">
-              <Link
+            <div className="mt-6 pt-5 border-t border-white/[0.08] space-y-2.5">
+              <LiquidButton
                 href="/dashboard/applications"
-                className="w-full py-3 px-4 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs transition-all shadow-md flex items-center justify-center gap-2"
+                tone="purple"
+                className="w-full py-3 px-4 rounded-full font-bold text-xs"
               >
                 <span>Open Applications Panel</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+              </LiquidButton>
             </div>
-          </div>
+          </LiquidGlass>
 
           {/* CARD 5: CONFIDENTIAL OWNER / ADMIN GOVERNANCE CONSOLE */}
           {/* Strictly restricted and hidden from normal members */}
           {(isOwner || currentUser?.isAdmin) && (
-            <div className="p-6 sm:p-7 rounded-3xl bg-[#0b0e1d] border border-amber-500/25 flex flex-col justify-between hover:border-amber-500/40 transition-all shadow-lg group">
+            <LiquidGlass variant="panel" accent="amber" physicsGroup="dashboard-hub" className="p-6 sm:p-7 rounded-2xl flex flex-col justify-between group">
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-sm">
+                  <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400 shadow-sm">
                     <Crown className="w-6 h-6" />
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-400/30 flex items-center gap-1">
                     <Lock className="w-3 h-3" />
                     <span>Confidential Governance</span>
                   </span>
@@ -509,7 +518,7 @@ export default function MasterDashboardHub() {
                 <h2 className="text-xl font-bold text-white group-hover:text-amber-300 transition-colors">
                   Executive Admin Console
                 </h2>
-                <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+                <p className="text-xs text-slate-300/85 mt-2 leading-relaxed">
                   Dedicated control room for the primary owner and administrators. Manage team role assignments, configure website parameters, and supervise recovery cases.
                 </p>
                 <div className="mt-5 space-y-2 text-xs">
@@ -527,27 +536,28 @@ export default function MasterDashboardHub() {
                   </div>
                 </div>
               </div>
-              <div className="mt-6 pt-5 border-t border-white/[0.06] space-y-2.5">
-                <Link
+              <div className="mt-6 pt-5 border-t border-white/[0.08] space-y-2.5">
+                <LiquidButton
                   href="/dashboard/admin"
-                  className="w-full py-3 px-4 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-bold text-xs transition-all shadow-md flex items-center justify-center gap-2"
+                  tone="amber"
+                  className="w-full py-3 px-4 rounded-full font-bold text-xs"
                 >
-                  <Crown className="w-3.5 h-3.5 text-amber-400" />
+                  <Crown className="w-3.5 h-3.5 text-amber-300" />
                   <span>Enter Governance Console</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-amber-400" />
-                </Link>
+                  <ArrowRight className="w-3.5 h-3.5 text-amber-300" />
+                </LiquidButton>
               </div>
-            </div>
+            </LiquidGlass>
           )}
 
           {/* CARD 6: SYNCINK RADIO & AUDIA AI */}
-          <div className="p-6 sm:p-7 rounded-3xl bg-[#0b0e1d] border border-purple-500/20 flex flex-col justify-between hover:border-purple-500/40 transition-all shadow-lg group">
+          <LiquidGlass variant="panel" accent="purple" physicsGroup="dashboard-hub" className="p-6 sm:p-7 rounded-2xl flex flex-col justify-between group">
             <div>
               <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 rounded-2xl bg-purple-600/15 border border-purple-500/30 flex items-center justify-center text-purple-400 shadow-sm">
+                <div className="w-12 h-12 rounded-2xl bg-purple-600/15 border border-purple-400/30 flex items-center justify-center text-purple-400 shadow-sm">
                   <Radio className="w-6 h-6" />
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-purple-500/10 text-purple-300 border border-purple-500/20 flex items-center gap-1">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-purple-500/15 text-purple-300 border border-purple-400/30 flex items-center gap-1">
                   <Sparkles className="w-3 h-3 text-purple-400" />
                   <span>Audia AI Engine • Live</span>
                 </span>
@@ -555,7 +565,7 @@ export default function MasterDashboardHub() {
               <h2 className="text-xl font-bold text-white group-hover:text-purple-300 transition-colors">
                 SyncInk Radio &amp; Audia AI
               </h2>
-              <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+              <p className="text-xs text-slate-300/85 mt-2 leading-relaxed">
                 High-fidelity 24/7 Discord music streaming and radio directory powered natively by Audia AI. Manage AutoPlay taste models, browse global radio stations, and control playback telemetry.
               </p>
               <div className="mt-5 space-y-2 text-xs">
@@ -573,31 +583,32 @@ export default function MasterDashboardHub() {
                 </div>
               </div>
             </div>
-            <div className="mt-6 pt-5 border-t border-white/[0.06] space-y-2.5">
-              <Link
+            <div className="mt-6 pt-5 border-t border-white/[0.08] space-y-2.5">
+              <LiquidButton
                 href="/dashboard/radio"
-                className="w-full py-3 px-4 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition-all shadow-md flex items-center justify-center gap-2"
+                tone="purple"
+                className="w-full py-3 px-4 rounded-full font-bold text-xs"
               >
                 <span>Launch Radio Console</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-              <a
+              </LiquidButton>
+              <LiquidButton
                 href="https://discord.com/oauth2/authorize?client_id=1500567606648897819&permissions=8&scope=bot%20applications.commands"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-2.5 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 hover:text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2"
+                external
+                tone="glass"
+                className="w-full py-2.5 px-4 rounded-full font-semibold text-xs text-slate-200"
               >
                 <span>Invite SyncInk Radio</span>
-                <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
-              </a>
+                <ExternalLink className="w-3.5 h-3.5 text-slate-300" />
+              </LiquidButton>
             </div>
-          </div>
+          </LiquidGlass>
         </div>
 
         {/* ========================================================= */}
         {/* SECURITY & DATA INTEGRITY COMMITMENT */}
         {/* ========================================================= */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-white/[0.02] border border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-400">
+        <LiquidGlass variant="subtle" className="p-5 sm:p-6 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-300">
           <div className="flex items-center gap-3">
             <Lock className="w-4 h-4 text-blue-400 shrink-0" />
             <div>
@@ -617,10 +628,11 @@ export default function MasterDashboardHub() {
               Rules
             </Link>
           </div>
-        </div>
+        </LiquidGlass>
       </main>
 
       <PublicFooter />
     </div>
+    </MotionConfig>
   );
 }

@@ -25,6 +25,7 @@ import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { DISCORD_CUSTOM_EMOJIS } from "@/lib/custom-emojis";
 import { spring, transition, ease } from "@/lib/motion-tokens";
+import { LiquidGlass, LiquidButton, LiquidCluster } from "@/components/liquid/LiquidSurface";
 
 interface UserInfo {
   id: string;
@@ -434,7 +435,7 @@ export default function ApplyPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col selection:bg-brand-blue selection:text-white font-sans relative overflow-x-hidden">
+      <div className="min-h-screen text-slate-100 flex flex-col selection:bg-brand-blue selection:text-white font-sans relative overflow-x-hidden pb-16">
         <PublicNavbar />
 
         <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
@@ -442,36 +443,36 @@ export default function ApplyPage() {
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={transition.enter}
+            transition={spring.liquid}
             className="mb-7 sm:mb-9 space-y-3"
           >
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#0c0f18] border border-white/[0.08] font-mono text-[11px] text-slate-300">
+            <div className="liquid-glass liquid-glass-pill lg-chromatic inline-flex items-center gap-2 px-3 py-1 rounded-full font-mono text-[11px] text-slate-200">
               <Sparkles className="w-3.5 h-3.5 text-blue-400" />
               <span>SyncInk Team Recruitment</span>
             </div>
             <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight text-white leading-[1.15]">
               Join the SyncInk team
             </h1>
-            <p className="text-sm sm:text-[15px] text-slate-400 max-w-2xl leading-relaxed">
+            <p className="text-sm sm:text-[15px] text-slate-300/85 max-w-2xl leading-relaxed">
               We are reviewing dedicated staff moderators and software developers to support, moderate, and extend the SyncInk Discord infrastructure.
             </p>
           </motion.div>
 
           {/* Loading State */}
           {authLoading || appLoading ? (
-            <div className="p-10 sm:p-12 rounded-xl bg-[#0c0f18] border border-white/[0.08] text-center space-y-3">
+            <LiquidGlass variant="panel" className="p-10 sm:p-12 rounded-2xl text-center space-y-3">
               <div className="w-8 h-8 border-2 border-white/15 border-t-blue-500 rounded-full animate-spin mx-auto" />
               <p className="text-xs sm:text-sm font-mono text-slate-400">
                 Verifying Discord session &amp; application records...
               </p>
-            </div>
+            </LiquidGlass>
           ) : existingApp ? (
             /* Existing Application Tracker Card */
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={transition.enter}
-              className="rounded-xl bg-[#0c0f18] border border-white/[0.08] overflow-hidden"
+              transition={spring.liquid}
+              className="liquid-glass liquid-glass-panel lg-chromatic rounded-2xl overflow-hidden"
             >
               {/* Header Status Bar */}
               <div className="p-4 sm:p-6 border-b border-white/[0.06] bg-white/[0.02] flex flex-wrap items-center justify-between gap-4">
@@ -546,7 +547,7 @@ export default function ApplyPage() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
-                  <div className="flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2 p-3 rounded-lg bg-[#060812] border border-white/[0.06]">
+                  <div className="flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2 p-3 rounded-2xl liquid-glass liquid-glass-subtle">
                     <div className="w-7 h-7 rounded-md bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                     </div>
@@ -556,7 +557,7 @@ export default function ApplyPage() {
                     </div>
                   </div>
 
-                  <div className="flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2 p-3 rounded-lg bg-[#060812] border border-white/[0.06]">
+                  <div className="flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2 p-3 rounded-2xl liquid-glass liquid-glass-subtle">
                     <div className="w-7 h-7 rounded-md bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                     </div>
@@ -566,7 +567,7 @@ export default function ApplyPage() {
                     </div>
                   </div>
 
-                  <div className="flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2 p-3 rounded-lg bg-[#060812] border border-white/[0.06]">
+                  <div className="flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2 p-3 rounded-2xl liquid-glass liquid-glass-subtle">
                     <div
                       className={`w-7 h-7 rounded-md flex items-center justify-center shrink-0 border ${
                         existingApp.status === "ACCEPTED"
@@ -592,7 +593,7 @@ export default function ApplyPage() {
                     </div>
                   </div>
 
-                  <div className="flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2 p-3 rounded-lg bg-[#060812] border border-white/[0.06]">
+                  <div className="flex sm:flex-col items-center sm:items-start gap-3 sm:gap-2 p-3 rounded-2xl liquid-glass liquid-glass-subtle">
                     <div
                       className={`w-7 h-7 rounded-md flex items-center justify-center text-xs font-mono shrink-0 border ${
                         existingApp.status === "ACCEPTED"
@@ -641,7 +642,7 @@ export default function ApplyPage() {
                     </div>
 
                     {existingApp.reviewer_notes && (
-                      <div className="p-4 rounded-xl bg-[#060812] border border-white/[0.08] space-y-1.5">
+                      <div className="p-4 rounded-2xl liquid-glass liquid-glass-subtle space-y-1.5">
                         <div className="text-xs font-medium text-rose-300 flex items-center gap-1.5">
                           <MessageSquare className="w-3.5 h-3.5" />
                           <span>Reviewer feedback</span>
@@ -693,7 +694,7 @@ export default function ApplyPage() {
                     </div>
 
                     {existingApp.reviewer_notes && (
-                      <div className="p-4 rounded-xl bg-[#060812] border border-white/[0.08] space-y-1.5">
+                      <div className="p-4 rounded-2xl liquid-glass liquid-glass-subtle space-y-1.5">
                         <div className="text-xs font-medium text-emerald-300 flex items-center gap-1.5">
                           <MessageSquare className="w-3.5 h-3.5" />
                           <span>Onboarding note</span>
@@ -716,6 +717,7 @@ export default function ApplyPage() {
                       </a>
                       <Link
                         href="/dashboard"
+                        prefetch={false}
                         className="h-10 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition-colors inline-flex items-center justify-center touch-manipulation"
                       >
                         Open Command Dashboard
@@ -795,7 +797,7 @@ export default function ApplyPage() {
                         transition={{ duration: 0.24, ease: ease.inOut }}
                         className="overflow-hidden"
                       >
-                        <div className="mt-3 p-4 sm:p-5 rounded-xl bg-[#060812] border border-white/[0.08] space-y-4 text-xs">
+                        <div className="mt-3 p-4 sm:p-5 rounded-2xl liquid-glass liquid-glass-subtle space-y-4 text-xs">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-3 border-b border-white/[0.06]">
                             <div>
                               <span className="text-slate-400 block font-mono text-[11px]">
@@ -998,11 +1000,11 @@ export default function ApplyPage() {
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={transition.enter}
-              className="rounded-xl bg-[#0c0f18] border border-white/[0.08] overflow-hidden"
+              transition={spring.liquid}
+              className="liquid-glass liquid-glass-panel lg-chromatic rounded-2xl overflow-hidden"
             >
               {/* Discord Identity Bar */}
-              <div className="p-4 sm:p-6 border-b border-white/[0.06] bg-white/[0.02]">
+              <div className="p-4 sm:p-6 border-b border-white/[0.08] bg-white/[0.02]">
                 {user ? (
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-3 min-w-0">
@@ -1013,7 +1015,7 @@ export default function ApplyPage() {
                             : "/syncink-main-logo.png"
                         }
                         alt={user.username}
-                        className="w-10 h-10 rounded-full border border-white/[0.12] object-cover shrink-0"
+                        className="w-10 h-10 rounded-full border border-white/[0.18] object-cover shrink-0"
                       />
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
@@ -1030,90 +1032,75 @@ export default function ApplyPage() {
                       </div>
                     </div>
 
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-medium">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-medium">
                       <UserCheck className="w-3.5 h-3.5" />
                       <span>Discord verified</span>
                     </div>
                   </div>
                 ) : (
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-3 rounded-lg bg-[#060812] border border-white/[0.08]">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-3.5 rounded-2xl liquid-glass liquid-glass-subtle">
                     <div className="flex items-start gap-3">
                       <Lock className="w-4 h-4 text-slate-300 shrink-0 mt-0.5" />
                       <div>
                         <div className="font-medium text-white text-sm">
                           Discord authentication required
                         </div>
-                        <div className="text-xs text-slate-400 mt-0.5">
+                        <div className="text-xs text-slate-300/85 mt-0.5">
                           Sign in with Discord so your application links directly to your account.
                         </div>
                       </div>
                     </div>
-                    <a
+                    <LiquidButton
                       href={`/api/auth/discord?redirect_to=${encodeURIComponent(
                         `/apply?tab=${activeTab}`
                       )}`}
-                      className="w-full sm:w-auto h-9 px-4 rounded-lg bg-[#5865F2] hover:bg-[#4752c4] text-white text-xs font-medium transition-colors inline-flex items-center justify-center gap-2 shrink-0 touch-manipulation"
+                      tone="primary"
+                      className="w-full sm:w-auto h-9 px-4 rounded-full text-xs font-medium shrink-0"
                     >
                       <LogIn className="w-3.5 h-3.5" />
                       <span>Sign in with Discord</span>
-                    </a>
+                    </LiquidButton>
                   </div>
                 )}
               </div>
 
-              {/* Animated Segmented Role Switcher + Readiness Meter */}
-              <div className="p-4 sm:px-6 sm:pt-5 sm:pb-4 border-b border-white/[0.06] space-y-3 bg-[#080b14]">
-                <div className="grid grid-cols-2 p-1 rounded-xl bg-[#060812] border border-white/[0.08] gap-1">
-                  <button
-                    type="button"
-                    onClick={() => switchRoleTab("staff")}
-                    className={`relative min-h-[44px] px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 touch-manipulation ${
-                      activeTab === "staff"
-                        ? "text-white"
-                        : "text-slate-400 hover:text-slate-200"
-                    }`}
-                  >
-                    {activeTab === "staff" && (
-                      <motion.span
-                        layoutId="applyRoleTab"
-                        transition={spring.snappy}
-                        className="absolute inset-0 rounded-lg bg-white/[0.08] border border-white/[0.1]"
-                      />
-                    )}
-                    <DiscordEmoji
-                      src={DISCORD_CUSTOM_EMOJIS.staff.url}
-                      alt="Staff"
-                      size="sm"
-                      className="relative z-10"
-                    />
-                    <span className="relative z-10 truncate">Staff</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => switchRoleTab("developer")}
-                    className={`relative min-h-[44px] px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 touch-manipulation ${
-                      activeTab === "developer"
-                        ? "text-white"
-                        : "text-slate-400 hover:text-slate-200"
-                    }`}
-                  >
-                    {activeTab === "developer" && (
-                      <motion.span
-                        layoutId="applyRoleTab"
-                        transition={spring.snappy}
-                        className="absolute inset-0 rounded-lg bg-white/[0.08] border border-white/[0.1]"
-                      />
-                    )}
-                    <DiscordEmoji
-                      src={DISCORD_CUSTOM_EMOJIS.developer.url}
-                      alt="Developer"
-                      size="sm"
-                      className="relative z-10"
-                    />
-                    <span className="relative z-10 truncate">Developer</span>
-                  </button>
-                </div>
+              {/* Liquid Metaball Segmented Role Switcher + Readiness Meter */}
+              <div className="p-4 sm:px-6 sm:pt-5 sm:pb-4 border-b border-white/[0.08] space-y-3 bg-white/[0.02]">
+                <LiquidCluster
+                  activeId={activeTab}
+                  onSelect={(id) => switchRoleTab(id as "staff" | "developer")}
+                  className="p-1 rounded-full liquid-glass liquid-glass-capsule w-full sm:w-fit"
+                  itemClassName="min-w-[130px] justify-center py-2"
+                  pillTint="rgba(88, 101, 242, 0.48)"
+                  items={[
+                    {
+                      id: "staff",
+                      label: (
+                        <span className="inline-flex items-center gap-2">
+                          <DiscordEmoji
+                            src={DISCORD_CUSTOM_EMOJIS.staff.url}
+                            alt="Staff"
+                            size="sm"
+                          />
+                          <span>Staff</span>
+                        </span>
+                      ),
+                    },
+                    {
+                      id: "developer",
+                      label: (
+                        <span className="inline-flex items-center gap-2">
+                          <DiscordEmoji
+                            src={DISCORD_CUSTOM_EMOJIS.developer.url}
+                            alt="Developer"
+                            size="sm"
+                          />
+                          <span>Developer</span>
+                        </span>
+                      ),
+                    },
+                  ]}
+                />
 
                 {/* Live Completion Readiness Bar */}
                 <div className="space-y-1.5">
@@ -1179,7 +1166,7 @@ export default function ApplyPage() {
                           value={staffAge}
                           onChange={(e) => setStaffAge(e.target.value)}
                           required
-                          className="w-full h-11 px-3.5 rounded-lg bg-[#060812] border border-white/[0.1] text-white placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:border-blue-500 transition-colors tabular-nums"
+                          className="w-full h-11 px-4 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-base sm:text-sm tabular-nums"
                         />
                       </div>
 
@@ -1200,7 +1187,7 @@ export default function ApplyPage() {
                             value={staffTimezone}
                             onChange={(e) => setStaffTimezone(e.target.value)}
                             required
-                            className="w-full h-11 px-3.5 rounded-lg bg-[#060812] border border-white/[0.1] text-white placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:border-blue-500 transition-colors pr-11"
+                            className="w-full h-11 px-4 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-base sm:text-sm pr-11"
                           />
                           {staffFlag && (
                             <div className="absolute right-3 top-1/2 -translate-y-1/2 text-lg pointer-events-none">
@@ -1219,7 +1206,7 @@ export default function ApplyPage() {
                         value={staffAvailability}
                         onChange={(e) => setStaffAvailability(e.target.value)}
                         required
-                        className="w-full h-11 px-3.5 rounded-lg bg-[#060812] border border-white/[0.1] text-white text-base sm:text-sm focus:outline-none focus:border-blue-500 transition-colors"
+                        className="w-full h-11 px-4 rounded-2xl liquid-glass-input text-white text-base sm:text-sm"
                       >
                         <option value="" disabled className="bg-[#0c0f18]">
                           Select weekly commitment
@@ -1255,7 +1242,7 @@ export default function ApplyPage() {
                         value={staffReason}
                         onChange={(e) => setStaffReason(e.target.value)}
                         required
-                        className="w-full p-3.5 rounded-lg bg-[#060812] border border-white/[0.1] text-white placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:border-blue-500 transition-colors resize-y"
+                        className="w-full p-3.5 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-base sm:text-sm resize-y"
                       />
                     </div>
 
@@ -1281,7 +1268,7 @@ export default function ApplyPage() {
                         value={staffExp}
                         onChange={(e) => setStaffExp(e.target.value)}
                         required
-                        className="w-full p-3.5 rounded-lg bg-[#060812] border border-white/[0.1] text-white placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:border-blue-500 transition-colors resize-y"
+                        className="w-full p-3.5 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-base sm:text-sm resize-y"
                       />
                     </div>
 
@@ -1291,7 +1278,7 @@ export default function ApplyPage() {
                         Practical scenarios
                       </div>
 
-                      <div className="p-3.5 sm:p-4 rounded-xl bg-[#060812] border border-white/[0.08] space-y-2.5">
+                      <div className="p-3.5 sm:p-4 rounded-2xl liquid-glass liquid-glass-subtle space-y-2.5">
                         <label className="flex items-start gap-2.5 text-xs font-medium text-slate-200 leading-snug">
                           <DiscordEmoji
                             src={DISCORD_CUSTOM_EMOJIS.scenario1.url}
@@ -1310,11 +1297,11 @@ export default function ApplyPage() {
                           value={staffScen1}
                           onChange={(e) => setStaffScen1(e.target.value)}
                           required
-                          className="w-full p-3 rounded-lg bg-[#0c0f18] border border-white/[0.08] text-white placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:border-blue-500 transition-colors resize-y"
+                          className="w-full p-3.5 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-base sm:text-sm resize-y"
                         />
                       </div>
 
-                      <div className="p-3.5 sm:p-4 rounded-xl bg-[#060812] border border-white/[0.08] space-y-2.5">
+                      <div className="p-3.5 sm:p-4 rounded-2xl liquid-glass liquid-glass-subtle space-y-2.5">
                         <label className="flex items-start gap-2.5 text-xs font-medium text-slate-200 leading-snug">
                           <DiscordEmoji
                             src={DISCORD_CUSTOM_EMOJIS.scenario2.url}
@@ -1333,11 +1320,11 @@ export default function ApplyPage() {
                           value={staffScen2}
                           onChange={(e) => setStaffScen2(e.target.value)}
                           required
-                          className="w-full p-3 rounded-lg bg-[#0c0f18] border border-white/[0.08] text-white placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:border-blue-500 transition-colors resize-y"
+                          className="w-full p-3.5 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-base sm:text-sm resize-y"
                         />
                       </div>
 
-                      <div className="p-3.5 sm:p-4 rounded-xl bg-[#060812] border border-white/[0.08] space-y-2.5">
+                      <div className="p-3.5 sm:p-4 rounded-2xl liquid-glass liquid-glass-subtle space-y-2.5">
                         <label className="flex items-start gap-2.5 text-xs font-medium text-slate-200 leading-snug">
                           <DiscordEmoji
                             src={DISCORD_CUSTOM_EMOJIS.scenario3.url}
@@ -1356,15 +1343,16 @@ export default function ApplyPage() {
                           value={staffScen3}
                           onChange={(e) => setStaffScen3(e.target.value)}
                           required
-                          className="w-full p-3 rounded-lg bg-[#0c0f18] border border-white/[0.08] text-white placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:border-blue-500 transition-colors resize-y"
+                          className="w-full p-3.5 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-base sm:text-sm resize-y"
                         />
                       </div>
                     </div>
 
-                    <button
+                    <LiquidButton
                       type="submit"
+                      tone="primary"
                       disabled={submitting || !user}
-                      className="w-full h-11 px-5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation"
+                      className="w-full h-11 px-5 rounded-full font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {submitting ? (
                         <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -1374,7 +1362,7 @@ export default function ApplyPage() {
                           <span>Submit Staff Application</span>
                         </>
                       )}
-                    </button>
+                    </LiquidButton>
                   </motion.form>
                 ) : (
                   <motion.form
@@ -1399,7 +1387,7 @@ export default function ApplyPage() {
                           value={devAge}
                           onChange={(e) => setDevAge(e.target.value)}
                           required
-                          className="w-full h-11 px-3.5 rounded-lg bg-[#060812] border border-white/[0.1] text-white placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:border-blue-500 transition-colors tabular-nums"
+                          className="w-full h-11 px-4 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-base sm:text-sm tabular-nums"
                         />
                       </div>
 
@@ -1420,7 +1408,7 @@ export default function ApplyPage() {
                             value={devTimezone}
                             onChange={(e) => setDevTimezone(e.target.value)}
                             required
-                            className="w-full h-11 px-3.5 rounded-lg bg-[#060812] border border-white/[0.1] text-white placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:border-blue-500 transition-colors pr-11"
+                            className="w-full h-11 px-4 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-base sm:text-sm pr-11"
                           />
                           {devFlag && (
                             <div className="absolute right-3 top-1/2 -translate-y-1/2 text-lg pointer-events-none">
@@ -1447,7 +1435,7 @@ export default function ApplyPage() {
                         value={devLangs}
                         onChange={(e) => setDevLangs(e.target.value)}
                         required
-                        className="w-full h-11 px-3.5 rounded-lg bg-[#060812] border border-white/[0.1] text-white placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:border-blue-500 transition-colors"
+                        className="w-full h-11 px-4 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-base sm:text-sm"
                       />
                     </div>
 
@@ -1461,7 +1449,7 @@ export default function ApplyPage() {
                         value={devPortfolio}
                         onChange={(e) => setDevPortfolio(e.target.value)}
                         required
-                        className="w-full h-11 px-3.5 rounded-lg bg-[#060812] border border-white/[0.1] text-white placeholder-slate-500 text-base sm:text-sm font-mono focus:outline-none focus:border-blue-500 transition-colors"
+                        className="w-full h-11 px-4 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-base sm:text-sm font-mono"
                       />
                     </div>
 
@@ -1487,7 +1475,7 @@ export default function ApplyPage() {
                         value={devBotExp}
                         onChange={(e) => setDevBotExp(e.target.value)}
                         required
-                        className="w-full p-3.5 rounded-lg bg-[#060812] border border-white/[0.1] text-white placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:border-blue-500 transition-colors resize-y"
+                        className="w-full p-3.5 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-base sm:text-sm resize-y"
                       />
                     </div>
 
@@ -1507,7 +1495,7 @@ export default function ApplyPage() {
                         value={devComplex}
                         onChange={(e) => setDevComplex(e.target.value)}
                         required
-                        className="w-full p-3.5 rounded-lg bg-[#060812] border border-white/[0.1] text-white placeholder-slate-500 text-base sm:text-sm focus:outline-none focus:border-blue-500 transition-colors resize-y"
+                        className="w-full p-3.5 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-base sm:text-sm resize-y"
                       />
                     </div>
 
@@ -1515,7 +1503,7 @@ export default function ApplyPage() {
                       <label className="block text-xs font-medium text-slate-300 mb-1.5">
                         Attachment (optional: screenshot, code sample, or resume)
                       </label>
-                      <label className="flex flex-col items-center justify-center p-5 border border-dashed border-white/[0.16] hover:border-white/[0.3] rounded-xl bg-[#060812] hover:bg-white/[0.02] transition-colors cursor-pointer touch-manipulation">
+                      <label className="flex flex-col items-center justify-center p-5 border border-dashed border-white/[0.18] hover:border-blue-400/45 rounded-2xl liquid-glass liquid-glass-subtle cursor-pointer touch-manipulation">
                         <Upload className="w-6 h-6 text-slate-400 mb-2" />
                         <span className="text-xs sm:text-sm font-medium text-slate-300 text-center break-all">
                           {devFile ? devFile.name : "Tap to select a file"}
@@ -1536,10 +1524,11 @@ export default function ApplyPage() {
                       </label>
                     </div>
 
-                    <button
+                    <LiquidButton
                       type="submit"
+                      tone="primary"
                       disabled={submitting || !user}
-                      className="w-full h-11 px-5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm flex items-center justify-center gap-2 transition-colors active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation"
+                      className="w-full h-11 px-5 rounded-full font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {submitting ? (
                         <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -1549,7 +1538,7 @@ export default function ApplyPage() {
                           <span>Submit Developer Application</span>
                         </>
                       )}
-                    </button>
+                    </LiquidButton>
                   </motion.form>
                 )}
               </AnimatePresence>

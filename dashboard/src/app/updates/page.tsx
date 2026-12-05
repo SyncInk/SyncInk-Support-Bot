@@ -30,6 +30,7 @@ import {
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { spring, ease, transition } from "@/lib/motion-tokens";
+import { LiquidGlass, LiquidButton, LiquidCluster } from "@/components/liquid/LiquidSurface";
 
 /* ─── Interfaces ──────────────────────────────────────────────────────── */
 
@@ -384,12 +385,12 @@ function ReleaseCard({
       />
 
       <div
-        className={`rounded-xl bg-[#0c0f18] border transition-colors overflow-hidden ${
+        className={`rounded-2xl overflow-hidden transition-all duration-200 ${
           isTarget
-            ? "border-blue-500/50 ring-1 ring-blue-500/25"
+            ? "liquid-glass liquid-glass-elevated border-blue-400/50 ring-1 ring-blue-400/30"
             : isExpanded
-            ? "border-white/[0.12]"
-            : "border-white/[0.08] hover:border-white/[0.14]"
+            ? "liquid-glass liquid-glass-elevated"
+            : "liquid-glass liquid-glass-surface hover:border-white/[0.2]"
         }`}
       >
         {/* Interactive Accordion Header */}
@@ -920,13 +921,13 @@ export default function UpdatesPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col font-sans overflow-x-hidden">
+      <div className="min-h-screen text-slate-100 flex flex-col font-sans overflow-x-hidden pb-16">
         <PublicNavbar />
 
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12 min-w-0">
           {/* Header Hero */}
           <div className="border-b border-white/[0.08] pb-6 sm:pb-8 mb-6">
-            <div className="flex items-center gap-2 text-xs font-mono text-blue-400 mb-2">
+            <div className="inline-flex items-center gap-2 text-xs font-mono text-blue-300 px-3 py-1 rounded-full liquid-glass liquid-glass-pill mb-3">
               <Activity className="w-3.5 h-3.5" />
               <span>Changelog &amp; releases</span>
             </div>
@@ -936,183 +937,154 @@ export default function UpdatesPage() {
                 <h1 className="text-2xl sm:text-4xl font-semibold text-white tracking-tight">
                   Updates &amp; release notes
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-400 max-w-2xl mt-2 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-300/85 max-w-2xl mt-2 leading-relaxed">
                   Curated version releases, security upgrades, and live repository telemetry across SyncInk bots and dashboards.
                 </p>
               </div>
 
-              {/* Animated Segmented Tab Switcher (Full-width on Mobile) */}
-              <div className="grid grid-cols-2 sm:inline-flex p-1 rounded-xl bg-[#0c0f18] border border-white/[0.08] shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("curated")}
-                  className={`relative px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 touch-manipulation ${
-                    activeTab === "curated"
-                      ? "text-white"
-                      : "text-slate-400 hover:text-slate-200"
-                  }`}
-                >
-                  {activeTab === "curated" && (
-                    <motion.span
-                      layoutId="activeMainTab"
-                      transition={spring.snappy}
-                      className="absolute inset-0 rounded-lg bg-blue-600"
-                    />
-                  )}
-                  <Bookmark className="w-3.5 h-3.5 relative z-10 shrink-0" />
-                  <span className="relative z-10 truncate">Releases</span>
-                  <span className="relative z-10 text-[11px] font-mono px-1.5 py-0.5 rounded bg-black/25 text-white/90 tabular-nums">
-                    {releases.length}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("commits")}
-                  className={`relative px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 touch-manipulation ${
-                    activeTab === "commits"
-                      ? "text-white"
-                      : "text-slate-400 hover:text-slate-200"
-                  }`}
-                >
-                  {activeTab === "commits" && (
-                    <motion.span
-                      layoutId="activeMainTab"
-                      transition={spring.snappy}
-                      className="absolute inset-0 rounded-lg bg-blue-600"
-                    />
-                  )}
-                  <GitCommit className="w-3.5 h-3.5 relative z-10 shrink-0" />
-                  <span className="relative z-10 truncate">Live Feed</span>
-                  <span className="relative z-10 text-[11px] font-mono px-1.5 py-0.5 rounded bg-black/25 text-white/90 tabular-nums">
-                    {commits.length}
-                  </span>
-                </button>
-              </div>
+              {/* Liquid Metaball Tab Switcher */}
+              <LiquidCluster
+                activeId={activeTab}
+                onSelect={(id) => setActiveTab(id as "curated" | "commits")}
+                className="p-1 rounded-full liquid-glass liquid-glass-capsule shrink-0"
+                pillTint="rgba(88, 101, 242, 0.55)"
+                items={[
+                  {
+                    id: "curated",
+                    label: (
+                      <span className="inline-flex items-center gap-2">
+                        <Bookmark className="w-3.5 h-3.5 shrink-0" />
+                        <span>Releases</span>
+                        <span className="text-[11px] font-mono px-1.5 py-0.5 rounded-full bg-black/30 text-white/90 tabular-nums">
+                          {releases.length}
+                        </span>
+                      </span>
+                    ),
+                  },
+                  {
+                    id: "commits",
+                    label: (
+                      <span className="inline-flex items-center gap-2">
+                        <GitCommit className="w-3.5 h-3.5 shrink-0" />
+                        <span>Live Feed</span>
+                        <span className="text-[11px] font-mono px-1.5 py-0.5 rounded-full bg-black/30 text-white/90 tabular-nums">
+                          {commits.length}
+                        </span>
+                      </span>
+                    ),
+                  },
+                ]}
+              />
             </div>
           </div>
 
-          {/* Interactive Filter Toolbar */}
-          <div className="bg-[#0c0f18] border border-white/[0.08] p-3 sm:p-4 rounded-xl mb-5 space-y-3">
+          {/* Interactive Liquid Filter Toolbar */}
+          <LiquidGlass variant="surface" className="p-3.5 sm:p-4 rounded-2xl mb-5 space-y-3">
             {/* Search Row + Expand/Reset Controls */}
-            <div className="flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between">
+            <div className="flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between relative z-10">
               <div className="relative flex-1 sm:max-w-sm">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
                 <input
                   ref={searchInputRef}
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search updates, versions, fixes..."
-                  className="w-full h-10 bg-[#060812] border border-white/[0.1] rounded-lg pl-9 pr-14 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                  className="liquid-glass-input w-full h-10 rounded-full pl-9 pr-14 text-sm text-slate-100 placeholder-slate-400 focus:outline-none"
                 />
                 {searchQuery ? (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
                     aria-label="Clear search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-slate-400 hover:text-white touch-manipulation"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-white touch-manipulation"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
                 ) : (
-                  <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-slate-500 bg-white/[0.04] border border-white/[0.08] rounded absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                  <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-white/[0.06] border border-white/[0.1] rounded-full absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
                     /
                   </kbd>
                 )}
               </div>
 
-              <div className="flex items-center justify-between sm:justify-end gap-2">
+              <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 min-w-0">
                 {activeTab === "curated" && (
-                  <div className="grid grid-cols-4 sm:inline-flex p-0.5 rounded-lg bg-[#060812] border border-white/[0.08] flex-1 sm:flex-initial">
-                    {CATEGORY_FILTERS.map((cat) => {
-                      const active = selectedCategory === cat.id;
-                      return (
-                        <button
-                          key={cat.id}
-                          type="button"
-                          onClick={() => setSelectedCategory(cat.id)}
-                          className={`relative px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors text-center touch-manipulation ${
-                            active ? "text-white" : "text-slate-400 hover:text-slate-200"
-                          }`}
-                        >
-                          {active && (
-                            <motion.span
-                              layoutId="activeCategoryPill"
-                              transition={spring.snappy}
-                              className="absolute inset-0 rounded-md bg-white/[0.1]"
-                            />
-                          )}
-                          <span className="relative z-10">{cat.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <LiquidCluster
+                    activeId={selectedCategory}
+                    onSelect={(id) => setSelectedCategory(id)}
+                    className="p-1 rounded-full bg-white/[0.04] border border-white/[0.08] max-w-full"
+                    pillTint="rgba(255, 255, 255, 0.28)"
+                    scrollable
+                    items={CATEGORY_FILTERS.map((cat) => ({
+                      id: cat.id,
+                      label: cat.label,
+                    }))}
+                  />
                 )}
 
                 {activeTab === "curated" && filteredReleases.length > 0 && (
-                  <button
+                  <LiquidButton
                     type="button"
+                    tone="glass"
                     onClick={toggleAllReleases}
-                    className="h-9 px-3 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-medium text-slate-300 hover:text-white transition-colors inline-flex items-center gap-1.5 shrink-0 touch-manipulation"
+                    className="h-9 px-3.5 rounded-full text-xs font-medium shrink-0"
                     title={allFilteredExpanded ? "Collapse all release notes" : "Expand all release notes"}
                   >
-                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400" />
+                    <ChevronsUpDown className="w-3.5 h-3.5 text-slate-300" />
                     <span className="hidden sm:inline">
                       {allFilteredExpanded ? "Collapse all" : "Expand all"}
                     </span>
-                  </button>
+                  </LiquidButton>
                 )}
 
                 {hasActiveFilters && (
-                  <button
+                  <LiquidButton
                     type="button"
+                    tone="primary"
                     onClick={resetFilters}
-                    className="h-9 px-2.5 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/25 text-xs font-medium text-blue-300 transition-colors shrink-0 touch-manipulation"
+                    className="h-9 px-3.5 rounded-full text-xs font-medium shrink-0"
                   >
                     Reset
-                  </button>
+                  </LiquidButton>
                 )}
               </div>
             </div>
 
-            {/* Product Filter Rail: Single Swipeable Row on Mobile, Wrapped on Desktop */}
-            <div className="flex items-center gap-2 pt-2 border-t border-white/[0.06]">
-              <span className="text-[11px] font-mono text-slate-500 uppercase tracking-wider shrink-0 flex items-center gap-1">
+            {/* Product Filter Rail: Metaball Liquid Pill Cluster */}
+            <div className="flex items-center gap-2 pt-2.5 border-t border-white/[0.08] relative z-10">
+              <span className="text-[11px] font-mono text-slate-400 uppercase tracking-wider shrink-0 flex items-center gap-1">
                 <Filter className="w-3 h-3" />
                 <span className="hidden sm:inline">Product</span>
               </span>
-              <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 min-w-0 flex-1">
-                {PRODUCT_FILTERS.map((prod) => {
-                  const active = selectedProduct === prod;
-                  return (
-                    <button
-                      key={prod}
-                      type="button"
-                      onClick={() => setSelectedProduct(prod)}
-                      className={`relative shrink-0 min-h-[32px] px-2.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap touch-manipulation inline-flex items-center gap-1.5 ${
-                        active
-                          ? "bg-white/[0.12] text-white border border-white/[0.2]"
-                          : "bg-white/[0.02] text-slate-400 hover:text-slate-200 border border-white/[0.06]"
-                      }`}
-                    >
+              <LiquidCluster
+                activeId={selectedProduct}
+                onSelect={(id) => setSelectedProduct(id)}
+                scrollable
+                className="p-0.5 rounded-full min-w-0 flex-1"
+                itemClassName="!px-2.5 !py-1 !text-[11px]"
+                pillTint="rgba(88, 101, 242, 0.55)"
+                items={PRODUCT_FILTERS.map((prod) => ({
+                  id: prod,
+                  label: (
+                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                       {prod !== "ALL" && <ProductBadgeIcon product={prod} />}
                       <span>{prod === "ALL" ? "All products" : prod}</span>
-                    </button>
-                  );
-                })}
-              </div>
+                    </span>
+                  ),
+                }))}
+              />
             </div>
-          </div>
+          </LiquidGlass>
 
-          {/* Mobile Quick-Jump Version Bar (Sticky under navbar on phones/tablets) */}
+          {/* Mobile Quick-Jump Version Bar */}
           {!loading && activeTab === "curated" && filteredReleases.length > 1 && (
-            <div className="lg:hidden sticky top-16 z-30 -mx-4 px-4 py-2 mb-4 bg-[#060812]/90 backdrop-blur-md border-b border-white/[0.06]">
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 shrink-0">
+            <div className="lg:hidden sticky top-20 z-30 -mx-4 px-4 py-2 mb-4 bg-[#060916]/75 backdrop-blur-xl border-b border-white/[0.08]">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 shrink-0">
                   Jump
                 </span>
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1 pr-2">
                   {filteredReleases.map((r, idx) => {
                     const slug = getReleaseSlug(r.version);
                     const isFocused = highlightedSlug === slug;
@@ -1121,12 +1093,12 @@ export default function UpdatesPage() {
                         key={r.version}
                         type="button"
                         onClick={() => jumpToRelease(r.version)}
-                        className={`shrink-0 px-2.5 py-1 rounded-md text-[11px] font-mono transition-colors touch-manipulation ${
+                        className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-mono transition-colors touch-manipulation ${
                           isFocused
-                            ? "bg-blue-600 text-white"
+                            ? "liquid-glass-btn liquid-btn-primary text-white"
                             : idx === 0
-                            ? "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20"
-                            : "bg-white/[0.04] text-slate-300 border border-white/[0.06]"
+                            ? "bg-emerald-500/15 text-emerald-300 border border-emerald-400/30"
+                            : "bg-white/[0.05] text-slate-200 border border-white/[0.1]"
                         }`}
                       >
                         {r.version}
@@ -1144,19 +1116,16 @@ export default function UpdatesPage() {
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="h-36 bg-[#0c0f18] border border-white/[0.08] rounded-xl animate-pulse"
+                  className="h-36 liquid-glass liquid-glass-surface rounded-3xl animate-pulse"
                 />
               ))}
             </div>
-          ) : (
-            <AnimatePresence mode="wait">
-              {activeTab === "curated" ? (
+          ) : activeTab === "curated" ? (
                 <motion.div
                   key="curated-view"
-                  initial={{ opacity: 0, y: 6 }}
+                  initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={transition.enter}
+                  transition={{ duration: 0.14 }}
                   className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-w-0"
                 >
                   {/* Releases Timeline Feed */}
@@ -1218,17 +1187,17 @@ export default function UpdatesPage() {
 
                   {/* Desktop Sticky Timeline Index */}
                   <aside className="hidden lg:block lg:col-span-3 sticky top-24 space-y-4">
-                    <div className="rounded-xl bg-[#0c0f18] border border-white/[0.08] p-4">
-                      <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-white/[0.06]">
+                    <LiquidGlass variant="surface" className="rounded-2xl p-4">
+                      <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-white/[0.08] relative z-10">
                         <h3 className="text-xs font-mono uppercase tracking-wider text-slate-400">
                           Release index
                         </h3>
-                        <span className="text-[11px] font-mono text-slate-500 tabular-nums">
+                        <span className="text-[11px] font-mono text-slate-400 tabular-nums">
                           {filteredReleases.length}/{releases.length}
                         </span>
                       </div>
 
-                      <nav className="space-y-1 max-h-[60vh] overflow-y-auto pr-1">
+                      <nav className="space-y-1 max-h-[60vh] overflow-y-auto pr-1 relative z-10">
                         {filteredReleases.map((r, idx) => {
                           const slug = getReleaseSlug(r.version);
                           const isOpen = expandedSlugs.has(slug);
@@ -1238,45 +1207,44 @@ export default function UpdatesPage() {
                               key={r.version}
                               type="button"
                               onClick={() => jumpToRelease(r.version)}
-                              className={`w-full text-left px-2.5 py-2 rounded-lg transition-colors flex items-center justify-between gap-2 ${
+                              className={`w-full text-left px-3 py-2 rounded-xl transition-all flex items-center justify-between gap-2 ${
                                 isFocused
-                                  ? "bg-blue-500/15 border border-blue-500/25 text-white"
+                                  ? "bg-blue-500/20 border border-blue-400/35 text-white"
                                   : isOpen
-                                  ? "bg-white/[0.05] text-slate-200 border border-transparent"
-                                  : "text-slate-400 hover:text-slate-200 hover:bg-white/[0.03] border border-transparent"
+                                  ? "bg-white/[0.07] text-slate-100 border border-white/[0.1]"
+                                  : "text-slate-400 hover:text-slate-100 hover:bg-white/[0.04] border border-transparent"
                               }`}
                             >
                               <div className="min-w-0">
                                 <div className="text-xs font-mono font-medium truncate">
                                   {r.version}
                                 </div>
-                                <div className="text-[10px] font-mono text-slate-500 tabular-nums">
+                                <div className="text-[10px] font-mono text-slate-400 tabular-nums">
                                   {r.release_date}
                                 </div>
                               </div>
                               {idx === 0 && (
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
                               )}
                             </button>
                           );
                         })}
                       </nav>
-                    </div>
+                    </LiquidGlass>
                   </aside>
                 </motion.div>
               ) : (
                 /* Live Commit Feed View */
                 <motion.div
                   key="commits-view"
-                  initial={{ opacity: 0, y: 6 }}
+                  initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={transition.enter}
+                  transition={{ duration: 0.14 }}
                   className="space-y-3 min-w-0"
                 >
                   {filteredCommits.length === 0 ? (
-                    <div className="text-center py-14 bg-[#0c0f18] border border-white/[0.08] rounded-xl px-4">
-                      <GitCommit className="w-8 h-8 text-slate-500 mx-auto mb-3 opacity-60" />
+                    <LiquidGlass variant="surface" className="text-center py-14 rounded-2xl px-4">
+                      <GitCommit className="w-8 h-8 text-slate-400 mx-auto mb-3 opacity-70" />
                       <h3 className="text-sm sm:text-base font-semibold text-white">
                         No repository commits match your filter
                       </h3>
@@ -1284,15 +1252,16 @@ export default function UpdatesPage() {
                         Adjust your search or switch product filters.
                       </p>
                       {hasActiveFilters && (
-                        <button
+                        <LiquidButton
                           type="button"
+                          tone="primary"
                           onClick={resetFilters}
-                          className="h-9 px-4 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition-colors"
+                          className="h-9 px-4 rounded-full text-xs font-medium"
                         >
                           Reset filters
-                        </button>
+                        </LiquidButton>
                       )}
-                    </div>
+                    </LiquidGlass>
                   ) : (
                     filteredCommits.map((commit) => {
                       const hasDesc = Boolean(commit.description && commit.description.trim());
@@ -1300,9 +1269,12 @@ export default function UpdatesPage() {
                       const shortSha = commit.sha.substring(0, 7);
 
                       return (
-                        <div
+                        <LiquidGlass
                           key={commit.id}
-                          className="bg-[#0c0f18] border border-white/[0.08] hover:border-white/[0.14] rounded-xl p-4 sm:p-5 transition-colors"
+                          variant="surface"
+                          physics
+                          magnetic={0.06}
+                          className="rounded-2xl p-4 sm:p-5"
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div className="space-y-1.5 min-w-0 flex-1">
@@ -1397,30 +1369,28 @@ export default function UpdatesPage() {
                               </motion.div>
                             )}
                           </AnimatePresence>
-                        </div>
+                        </LiquidGlass>
                       );
                     })
                   )}
                 </motion.div>
               )}
-            </AnimatePresence>
-          )}
         </main>
 
-        {/* Smooth Floating Back-To-Top Button (Phone & Desktop Friendly 44x44 Target) */}
+        {/* Smooth Floating Back-To-Top Liquid Glass Button */}
         <AnimatePresence>
           {showBackToTop && (
             <motion.button
               type="button"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 12 }}
-              transition={transition.enter}
+              initial={{ opacity: 0, y: 12, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.9 }}
+              transition={spring.liquid}
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
               aria-label="Back to top"
-              className="fixed bottom-5 right-5 z-40 w-11 h-11 rounded-xl bg-[#101420]/95 hover:bg-blue-600 border border-white/[0.14] text-white shadow-lg backdrop-blur-md flex items-center justify-center transition-colors active:scale-95 touch-manipulation"
+              className="fixed bottom-16 sm:bottom-5 right-4 sm:right-5 z-40 w-11 h-11 rounded-full liquid-glass liquid-glass-capsule lg-chromatic text-white flex items-center justify-center touch-manipulation active:scale-95"
             >
-              <ArrowUp className="w-4 h-4" />
+              <ArrowUp className="w-4 h-4 relative z-10" />
             </motion.button>
           )}
         </AnimatePresence>

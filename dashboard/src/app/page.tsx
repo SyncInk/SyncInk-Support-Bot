@@ -28,7 +28,9 @@ import {
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { LivePulseBadge, AnimatedCounter } from "@/components/MotionWrapper";
-import { transition } from "@/lib/motion-tokens";
+import { transition, spring } from "@/lib/motion-tokens";
+import { LiquidGlass, LiquidButton } from "@/components/liquid/LiquidSurface";
+import { LiquidPhysicsStage } from "@/components/liquid/LiquidPhysicsStage";
 
 /* ═══════════════════════════════════════════════════════════════════════
    FAQ DATA
@@ -64,22 +66,24 @@ function FeatureItem({
   title,
   description,
   accentClass = "text-blue-400 bg-blue-500/10",
+  physicsGroup: _physicsGroup,
 }: {
   icon: React.ElementType;
   title: string;
   description: string;
   accentClass?: string;
+  physicsGroup?: string;
 }) {
   const [iconBg, iconColor] = accentClass.split(" ");
   return (
-    <div className="p-4 rounded-lg bg-white/[0.02] border border-white/[0.06] hover:border-white/[0.1] transition-colors space-y-1.5">
+    <div className="p-3.5 rounded-xl bg-white/[0.015] border border-white/[0.05] hover:border-white/[0.11] hover:bg-white/[0.03] transition-colors space-y-1.5">
       <div className="flex items-center gap-2.5">
-        <div className={`w-7 h-7 rounded-md ${iconBg} flex items-center justify-center shrink-0`}>
+        <div className={`w-7 h-7 rounded-lg ${iconBg} border border-white/[0.09] flex items-center justify-center shrink-0`}>
           <Icon className={`w-3.5 h-3.5 ${iconColor}`} />
         </div>
         <span className="font-medium text-sm text-white">{title}</span>
       </div>
-      <p className="text-xs text-slate-400 leading-relaxed pl-[38px]">{description}</p>
+      <p className="text-xs text-slate-300/85 leading-relaxed pl-[38px]">{description}</p>
     </div>
   );
 }
@@ -194,40 +198,48 @@ export default function HomePage() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col font-sans selection:bg-brand-blue selection:text-white relative overflow-x-hidden">
+    <div className="min-h-screen text-slate-100 flex flex-col font-sans selection:bg-brand-blue selection:text-white relative overflow-x-hidden pb-14">
       <PublicNavbar />
 
       <main className="flex-1">
         {/* ═════════════════════════════════════════════════════════════
-           HERO — Clear hierarchy, immediate visibility, reliable render
+           HERO — Floating Liquid Glass Hierarchy + Tactile Droplets
            ═════════════════════════════════════════════════════════════ */}
-        <section className="pt-20 sm:pt-28 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+        <section className="pt-16 sm:pt-24 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
           <div className="text-center">
             <h1 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-semibold text-white tracking-tight leading-[1.14] max-w-3xl mx-auto mb-4">
               Discord infrastructure engineered for high-velocity communities
             </h1>
 
-            <p className="text-sm sm:text-base text-slate-400 max-w-xl mx-auto leading-relaxed mb-8">
+            <p className="text-sm sm:text-base text-slate-300/90 max-w-xl mx-auto leading-relaxed mb-8">
               Private-thread ticketing, ephemeral voice generation, 24/7 lossless radio streaming with Audia AI, and autonomous support server defense.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <a
+              <LiquidButton
                 href="#bots"
-                className="h-10 px-5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm transition-colors flex items-center gap-2"
+                tone="primary"
+                physicsGroup="hero-cta"
+                magnetic={0.2}
+                className="h-10 px-6 rounded-full font-medium text-sm"
               >
                 <span>Explore bots</span>
-                <ChevronRight className="w-4 h-4 text-blue-200" />
-              </a>
+                <ChevronRight className="w-4 h-4 text-blue-100" />
+              </LiquidButton>
 
-              <Link
+              <LiquidButton
                 href="/dashboard"
-                className="h-10 px-5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-200 font-medium text-sm transition-colors border border-white/[0.08] flex items-center gap-2"
+                tone="glass"
+                physicsGroup="hero-cta"
+                magnetic={0.2}
+                className="h-10 px-6 rounded-full text-slate-100 font-medium text-sm"
               >
-                <Layers className="w-4 h-4 text-slate-400" />
+                <Layers className="w-4 h-4 text-sky-300" />
                 <span>Console</span>
-              </Link>
+              </LiquidButton>
             </div>
+
+            <LiquidPhysicsStage />
           </div>
         </section>
 
@@ -235,10 +247,10 @@ export default function HomePage() {
            SYSTEM & SHIELD STATUS (Live real-time polling)
            ═════════════════════════════════════════════════════════════ */}
         <section className="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto mb-16">
-          <div ref={statusSectionRef} className="p-5 sm:p-6 rounded-xl bg-[#0c0f18] border border-white/[0.08]">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-5 border-b border-white/[0.06]">
+          <LiquidGlass ref={statusSectionRef as any} variant="surface" accent="blue" physics className="p-5 sm:p-6 rounded-2xl">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.07] relative z-10">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-slate-300 shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-400/20 flex items-center justify-center text-slate-200 shrink-0">
                   <Activity className="w-4 h-4 text-blue-400" />
                 </div>
                 <div>
@@ -249,15 +261,15 @@ export default function HomePage() {
               <LivePulseBadge label={securityData.raidState === "NORMAL" ? "Operational" : "Threat Detected"} />
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-4 sm:gap-y-0 sm:divide-x divide-white/[0.07] pt-4 relative z-10">
               {/* Threat Level */}
-              <div className="p-3 rounded-lg bg-white/[0.02] border border-white/[0.04]">
+              <div className="sm:pr-4">
                 <div className="text-[11px] text-slate-400 font-mono mb-1">Threat level</div>
                 <motion.div
                   key={securityData.raidState}
-                  initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.95 }}
+                  initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  transition={spring.liquid}
                   className={`text-lg sm:text-xl font-mono font-semibold ${
                     securityData.raidState === "NORMAL"
                       ? "text-emerald-400"
@@ -269,7 +281,7 @@ export default function HomePage() {
               </div>
 
               {/* Mod Cases */}
-              <div className="p-3 rounded-lg bg-white/[0.02] border border-white/[0.04]">
+              <div className="pl-4 sm:px-5">
                 <div className="text-[11px] text-slate-400 font-mono mb-1">Mod cases</div>
                 <div className="text-lg sm:text-xl font-mono font-semibold text-white tabular-nums">
                   <AnimatedCounter
@@ -282,7 +294,7 @@ export default function HomePage() {
               </div>
 
               {/* Quarantined */}
-              <div className="p-3 rounded-lg bg-white/[0.02] border border-white/[0.04]">
+              <div className="sm:px-5">
                 <div className="text-[11px] text-slate-400 font-mono mb-1">Quarantined</div>
                 <div className="text-lg sm:text-xl font-mono font-semibold text-white tabular-nums">
                   <AnimatedCounter
@@ -295,7 +307,7 @@ export default function HomePage() {
               </div>
 
               {/* Incidents */}
-              <div className="p-3 rounded-lg bg-white/[0.02] border border-white/[0.04]">
+              <div className="pl-4 sm:pl-5">
                 <div className="text-[11px] text-slate-400 font-mono mb-1">Incidents</div>
                 <div className="text-lg sm:text-xl font-mono font-semibold text-white tabular-nums">
                   <AnimatedCounter
@@ -307,13 +319,13 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
-          </div>
+          </LiquidGlass>
         </section>
 
         {/* ═════════════════════════════════════════════════════════════
-           BOT SHOWCASE — Each bot has distinct visual treatment
+           BOT SHOWCASE — Sculpted Liquid Glass Cards
            ═════════════════════════════════════════════════════════════ */}
-        <section id="bots" className="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-12 pb-20">
+        <section id="bots" className="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-10 pb-20">
           <div className="text-center mb-4">
             <p className="text-xs font-mono uppercase tracking-wider text-slate-400 mb-1">Ecosystem</p>
             <h2 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight">
@@ -322,12 +334,12 @@ export default function HomePage() {
           </div>
 
           {/* ─── BOT 1: TICKET BOT ─────────────────────────────────── */}
-          <div className="rounded-xl bg-[#0c0f18] border border-white/[0.08] transition-colors overflow-hidden">
-            <div className="p-6 sm:p-8">
+          <LiquidGlass variant="surface" accent="blue" physics className="rounded-2xl overflow-hidden">
+            <div className="p-6 sm:p-8 relative z-10">
               {/* Header row */}
-              <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.06]">
+              <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
                 <div className="flex items-start sm:items-center gap-4">
-                  <div className="w-14 h-14 rounded-xl bg-[#101420] border border-white/[0.08] flex items-center justify-center shrink-0 overflow-hidden">
+                  <div className="w-14 h-14 rounded-xl bg-white/[0.03] border border-white/[0.09] flex items-center justify-center shrink-0 overflow-hidden">
                     <img
                       src="/ticket-logo.png"
                       alt="SyncInk Ticket Bot"
@@ -337,43 +349,46 @@ export default function HomePage() {
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-blue-500/15 text-blue-300 border border-blue-400/25">
                         Support tickets
                       </span>
-                      <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-white/[0.04] text-slate-300 border border-white/[0.06]">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/[0.06] text-slate-200 border border-white/[0.1]">
                         Private threads
                       </span>
                     </div>
                     <h3 className="text-xl sm:text-2xl font-semibold text-white">SyncInk Ticket Bot</h3>
-                    <p className="text-sm text-slate-400 mt-1 max-w-lg leading-relaxed">
+                    <p className="text-sm text-slate-300/85 mt-1 max-w-lg leading-relaxed">
                       Private-thread ticket isolation, intelligent claim system, automated transcripts, and role-based access — one seamless workflow.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-                  <a
+                  <LiquidButton
                     href="https://discord.com/oauth2/authorize?client_id=1513075101992747158&permissions=361046068240&integration_type=0&scope=bot+applications.commands"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 lg:flex-initial justify-center h-9 px-4 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs transition-colors flex items-center gap-2"
+                    external
+                    tone="primary"
+                    physicsGroup="bot1-cta"
+                    className="flex-1 lg:flex-initial h-9 px-4 rounded-full font-medium text-xs"
                   >
-                    <ExternalLink className="w-3.5 h-3.5 text-blue-200" />
+                    <ExternalLink className="w-3.5 h-3.5 text-blue-100" />
                     <span>Invite bot</span>
-                  </a>
-                  <Link
+                  </LiquidButton>
+                  <LiquidButton
                     href="/dashboard/tickets"
-                    className="flex-1 lg:flex-initial justify-center h-9 px-4 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 font-medium text-xs transition-colors border border-white/[0.08] flex items-center gap-2"
+                    tone="glass"
+                    physicsGroup="bot1-cta"
+                    className="flex-1 lg:flex-initial h-9 px-4 rounded-full font-medium text-xs"
                   >
                     <span>Dashboard</span>
-                  </Link>
+                  </LiquidButton>
                 </div>
               </div>
 
               {/* Category tags */}
               <div className="pt-5 pb-4">
                 <p className="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-2.5">Customizable categories</p>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {[
                     { name: "General Request", id: "1513336781263732836" },
                     { name: "User Report", id: "1513336966681460856" },
@@ -382,9 +397,9 @@ export default function HomePage() {
                     { name: "Other Support", id: "1513337572078911488" },
                     { name: "Owner Contact", id: "1513337741105037332" },
                   ].map((cat) => (
-                    <div
+                    <span
                       key={cat.id}
-                      className="flex items-center gap-1.5 px-2.5 py-1 bg-white/[0.03] border border-white/[0.06] rounded-lg text-xs text-slate-300"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs text-slate-200 bg-white/[0.025] border border-white/[0.08]"
                     >
                       <img
                         src={`https://cdn.discordapp.com/emojis/${cat.id}.png`}
@@ -392,41 +407,44 @@ export default function HomePage() {
                         alt=""
                       />
                       <span>{cat.name}</span>
-                    </div>
+                    </span>
                   ))}
                 </div>
               </div>
 
               {/* Feature grid */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-4 border-t border-white/[0.04]">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-4 border-t border-white/[0.06]">
                 <FeatureItem
                   icon={Lock}
                   title="Private Threads Engine"
                   description="Avoids channel limits. Only the ticket creator and assigned moderators can view and participate."
-                  accentClass="bg-blue-500/10 text-blue-400"
+                  accentClass="bg-blue-500/15 text-blue-400"
+                  physicsGroup="bot1-feat"
                 />
                 <FeatureItem
                   icon={Zap}
                   title="Auto-Claim & Mentions"
                   description="Staff are automatically assigned when replying or mentioned inside any ticket thread."
-                  accentClass="bg-blue-500/10 text-blue-400"
+                  accentClass="bg-blue-500/15 text-blue-400"
+                  physicsGroup="bot1-feat"
                 />
                 <FeatureItem
                   icon={FileCheck}
                   title="Encrypted Transcripts"
                   description="Full message logs, screenshots, and timestamps archived in our secure viewer."
-                  accentClass="bg-blue-500/10 text-blue-400"
+                  accentClass="bg-blue-500/15 text-blue-400"
+                  physicsGroup="bot1-feat"
                 />
               </div>
             </div>
-          </div>
+          </LiquidGlass>
 
           {/* ─── BOT 2: VOICE BOT ──────────────────────────────────── */}
-          <div className="rounded-xl bg-[#0c0f18] border border-white/[0.08] transition-colors overflow-hidden">
-            <div className="p-6 sm:p-8">
-              <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.06]">
+          <LiquidGlass variant="surface" accent="cyan" physics className="rounded-2xl overflow-hidden">
+            <div className="p-6 sm:p-8 relative z-10">
+              <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
                 <div className="flex items-start sm:items-center gap-4">
-                  <div className="w-14 h-14 rounded-xl bg-[#101420] border border-white/[0.08] flex items-center justify-center shrink-0 overflow-hidden">
+                  <div className="w-14 h-14 rounded-xl bg-white/[0.03] border border-white/[0.09] flex items-center justify-center shrink-0 overflow-hidden">
                     <img
                       src="/voice-logo.png"
                       alt="SyncInk Voice Bot"
@@ -436,36 +454,39 @@ export default function HomePage() {
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-400/25">
                         Voice channels
                       </span>
-                      <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-white/[0.04] text-slate-300 border border-white/[0.06]">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/[0.06] text-slate-200 border border-white/[0.1]">
                         Auto-generator
                       </span>
                     </div>
                     <h3 className="text-xl sm:text-2xl font-semibold text-white">SyncInk Voice Bot</h3>
-                    <p className="text-sm text-slate-400 mt-1 max-w-lg leading-relaxed">
+                    <p className="text-sm text-slate-300/85 mt-1 max-w-lg leading-relaxed">
                       Dynamic temporary voice channel manager. Users click a generator hub to create a room with custom naming, user limits, and instant cleanup when empty.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-                  <a
+                  <LiquidButton
                     href="https://discord.com/oauth2/authorize?client_id=1516578887109181520&permissions=285220880&integration_type=0&scope=bot+applications.commands"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 lg:flex-initial justify-center h-9 px-4 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-medium text-xs transition-colors flex items-center gap-2"
+                    external
+                    tone="cyan"
+                    physicsGroup="bot2-cta"
+                    className="flex-1 lg:flex-initial h-9 px-4 rounded-full font-medium text-xs"
                   >
-                    <ExternalLink className="w-3.5 h-3.5 text-cyan-200" />
+                    <ExternalLink className="w-3.5 h-3.5 text-cyan-100" />
                     <span>Invite bot</span>
-                  </a>
-                  <Link
+                  </LiquidButton>
+                  <LiquidButton
                     href="/dashboard"
-                    className="flex-1 lg:flex-initial justify-center h-9 px-4 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 font-medium text-xs transition-colors border border-white/[0.08] flex items-center gap-2"
+                    tone="glass"
+                    physicsGroup="bot2-cta"
+                    className="flex-1 lg:flex-initial h-9 px-4 rounded-full font-medium text-xs"
                   >
                     <span>Dashboard</span>
-                  </Link>
+                  </LiquidButton>
                 </div>
               </div>
 
@@ -474,31 +495,34 @@ export default function HomePage() {
                   icon={Radio}
                   title="Join-to-Create Hubs"
                   description="Click a master hub to spawn a private temporary voice room with customizable naming schemes."
-                  accentClass="bg-cyan-500/10 text-cyan-400"
+                  accentClass="bg-cyan-500/15 text-cyan-400"
+                  physicsGroup="bot2-feat"
                 />
                 <FeatureItem
                   icon={Sliders}
                   title="Owner Controls"
                   description="Creators can lock, ghost-hide, limit users, or kick members with slash commands and panels."
-                  accentClass="bg-cyan-500/10 text-cyan-400"
+                  accentClass="bg-cyan-500/15 text-cyan-400"
+                  physicsGroup="bot2-feat"
                 />
                 <FeatureItem
                   icon={CheckCircle2}
                   title="Automatic Cleanup"
                   description="Channels are deleted within 1.5 seconds when the last user leaves, keeping server channels tidy."
-                  accentClass="bg-cyan-500/10 text-cyan-400"
+                  accentClass="bg-cyan-500/15 text-cyan-400"
+                  physicsGroup="bot2-feat"
                 />
               </div>
             </div>
-          </div>
+          </LiquidGlass>
 
           {/* ─── BOT 3: SYNCINK RADIO (POWERED BY AUDIA AI) ────────────────── */}
-          <div className="rounded-xl bg-[#0c0f18] border border-white/[0.08] transition-colors overflow-hidden">
-            <div className="p-6 sm:p-8">
-              <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.06]">
+          <LiquidGlass variant="surface" accent="purple" physics className="rounded-2xl overflow-hidden">
+            <div className="p-6 sm:p-8 relative z-10">
+              <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
                 <div className="flex items-start sm:items-center gap-4">
                   <div className="relative group/avatar shrink-0">
-                    <div className="w-14 h-14 rounded-xl bg-[#101420] border border-white/[0.08] p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                    <div className="w-14 h-14 rounded-xl bg-white/[0.03] border border-white/[0.09] p-1 flex items-center justify-center shrink-0 overflow-hidden">
                       <img
                         src="/radio-logo.png"
                         alt="SyncInk Radio Official Logo"
@@ -506,30 +530,30 @@ export default function HomePage() {
                       />
                     </div>
                     {/* Live Opus Audio Stream Indicator */}
-                    <div className="absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded bg-[#090810] border border-white/10 flex items-center gap-1">
+                    <div className="absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-full bg-[#090d18]/90 border border-white/[0.12] flex items-center gap-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                      <span className="text-[9px] font-mono font-medium text-slate-300">OPUS</span>
+                      <span className="text-[9px] font-mono font-medium text-slate-200">OPUS</span>
                     </div>
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-purple-500/10 text-purple-300 border border-purple-500/20 flex items-center gap-1.5">
-                        <Sparkles className="w-3 h-3 text-purple-400" />
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-purple-500/15 text-purple-200 border border-purple-400/30 flex items-center gap-1.5">
+                        <Sparkles className="w-3 h-3 text-purple-300" />
                         Powered by Audia AI
                       </span>
-                      <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 flex items-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                         Official release
                       </span>
-                      <span className="hidden sm:inline-flex px-2 py-0.5 rounded text-[11px] font-mono text-slate-400 bg-white/[0.04] border border-white/[0.06]">
+                      <span className="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-mono text-slate-300 bg-white/[0.04] border border-white/[0.08]">
                         48kHz Opus
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center gap-2.5">
                       <h3 className="text-xl sm:text-2xl font-semibold text-white tracking-tight">SyncInk Radio</h3>
-                      <span className="text-slate-600 hidden sm:inline">•</span>
-                      <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-white/[0.04] border border-white/[0.08]">
-                        <span className="text-[10px] text-slate-400 font-mono uppercase">Engine:</span>
+                      <span className="text-slate-500 hidden sm:inline">•</span>
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.03] border border-white/[0.08]">
+                        <span className="text-[10px] text-slate-300 font-mono uppercase">Engine:</span>
                         <img
                           src="/audia-symbol.png"
                           alt="Audia AI"
@@ -538,7 +562,7 @@ export default function HomePage() {
                         <span className="text-xs font-medium text-white">Audia AI</span>
                       </div>
                     </div>
-                    <p className="text-sm text-slate-400 mt-1 max-w-xl leading-relaxed">
+                    <p className="text-sm text-slate-300/85 mt-1 max-w-xl leading-relaxed">
                       24/7 lossless music streaming for Discord powered natively by{" "}
                       <span className="text-white font-medium">Audia AI</span>. Learns personal listener taste vectors, executes continuous AutoPlay, and enforces strict zero-bleed acoustic isolation.
                     </p>
@@ -546,43 +570,50 @@ export default function HomePage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-                  <a
+                  <LiquidButton
                     href="https://discord.com/oauth2/authorize?client_id=1500567606648897819&permissions=8&scope=bot%20applications.commands"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 lg:flex-initial justify-center h-9 px-4 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-medium text-xs transition-colors flex items-center gap-2"
+                    external
+                    tone="purple"
+                    physicsGroup="bot3-cta"
+                    className="flex-1 lg:flex-initial h-9 px-4 rounded-full font-medium text-xs"
                   >
-                    <ExternalLink className="w-3.5 h-3.5 text-purple-200" />
+                    <ExternalLink className="w-3.5 h-3.5 text-purple-100" />
                     <span>Invite bot</span>
-                  </a>
-                  <Link
+                  </LiquidButton>
+                  <LiquidButton
                     href="/dashboard/radio"
-                    className="flex-1 lg:flex-initial justify-center h-9 px-3.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-200 font-medium text-xs transition-colors border border-white/[0.08] flex items-center gap-1.5"
+                    tone="glass"
+                    physicsGroup="bot3-cta"
+                    className="flex-1 lg:flex-initial h-9 px-3.5 rounded-full font-medium text-xs"
                   >
-                    <Radio className="w-3.5 h-3.5 text-purple-400" />
+                    <Radio className="w-3.5 h-3.5 text-purple-300" />
                     <span>Dashboard</span>
-                  </Link>
-                  <Link
+                  </LiquidButton>
+                  <LiquidButton
                     href="/audia"
-                    className="flex-1 lg:flex-initial justify-center h-9 px-3.5 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/20 font-medium text-xs transition-colors flex items-center gap-1.5"
+                    tone="glass"
+                    physicsGroup="bot3-cta"
+                    className="flex-1 lg:flex-initial h-9 px-3.5 rounded-full font-medium text-xs text-purple-200"
                   >
-                    <FileText className="w-3.5 h-3.5 text-purple-400" />
+                    <FileText className="w-3.5 h-3.5 text-purple-300" />
                     <span>Spec</span>
-                  </Link>
-                  <Link
+                  </LiquidButton>
+                  <LiquidButton
                     href="/updates"
-                    className="flex-1 lg:flex-initial justify-center h-9 px-3.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 font-medium text-xs transition-colors border border-white/[0.06] flex items-center gap-1.5"
+                    tone="ghost"
+                    physicsGroup="bot3-cta"
+                    className="flex-1 lg:flex-initial h-9 px-3.5 rounded-full font-medium text-xs"
                   >
                     <span>Changelog</span>
-                  </Link>
+                  </LiquidButton>
                 </div>
               </div>
 
               {/* Audia AI Embedded Engine Rack with Live Studio Telemetry */}
-              <div className="my-5 p-4 rounded-xl bg-[#090812] border border-white/[0.08]">
+              <div className="my-5 p-4 rounded-xl bg-white/[0.02] border border-white/[0.07]">
                 <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-lg bg-[#141224] border border-white/[0.12] p-1.5 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-white/[0.03] border border-white/[0.09] p-1.5 flex items-center justify-center shrink-0">
                       <img
                         src="/audia-symbol.png"
                         alt="Audia AI Logo"
@@ -595,50 +626,51 @@ export default function HomePage() {
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold text-white">Audia AI Engine</span>
-                        <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-300 border border-purple-500/20">
+                        <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-200 border border-purple-400/25">
                           v1.0 Core
                         </span>
                       </div>
-                      <p className="text-xs text-slate-400 mt-0.5">
+                      <p className="text-xs text-slate-300/85 mt-0.5">
                         Deep learning taste vectorization • 6-stage recommendation cycle • Zero-bleed filter
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2.5 self-stretch md:self-auto justify-between md:justify-end border-t md:border-t-0 pt-3 md:pt-0 border-white/[0.06]">
-                    <div className="flex items-center gap-1.5 text-xs text-slate-400">
+                  <div className="flex flex-wrap items-center gap-2.5 self-stretch md:self-auto justify-between md:justify-end border-t md:border-t-0 pt-3 md:pt-0 border-white/[0.07]">
+                    <div className="flex items-center gap-1.5 text-xs text-slate-300">
                       <span className="text-[11px] font-mono text-slate-400">Commands:</span>
-                      <code className="text-purple-300 font-mono bg-white/[0.04] px-2 py-0.5 rounded border border-white/[0.08] text-[11px]">/audia</code>
+                      <code className="text-purple-200 font-mono bg-white/[0.04] px-2 py-0.5 rounded-full border border-white/[0.1] text-[11px]">/audia</code>
                     </div>
-                    <Link
+                    <LiquidButton
                       href="/audia"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-purple-300 hover:text-white transition-colors bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/20 px-2.5 py-1 rounded-lg"
+                      tone="glass"
+                      className="text-xs font-medium text-purple-200 px-3 py-1 rounded-full"
                     >
                       <span>Engine architecture</span>
                       <ArrowRight className="w-3 h-3" />
-                    </Link>
+                    </LiquidButton>
                   </div>
                 </div>
 
                 {/* Real-Time Studio Telemetry Metrics */}
-                <div className="mt-3.5 pt-3.5 border-t border-white/[0.06] grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                  <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-                    <div className="text-[10px] text-slate-500 font-mono uppercase">Audio format</div>
-                    <div className="font-mono text-xs font-medium text-slate-200 mt-0.5">Opus 48kHz Stereo</div>
+                <div className="mt-3.5 pt-3.5 border-t border-white/[0.07] grid grid-cols-2 sm:grid-cols-4 gap-y-3 sm:gap-y-0 sm:divide-x divide-white/[0.07] text-xs">
+                  <div className="sm:pr-3">
+                    <div className="text-[10px] text-slate-400 font-mono uppercase">Audio format</div>
+                    <div className="font-mono text-xs font-medium text-slate-100 mt-0.5">Opus 48kHz Stereo</div>
                   </div>
 
-                  <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-                    <div className="text-[10px] text-slate-500 font-mono uppercase">Autoplay</div>
-                    <div className="font-mono text-xs font-medium text-slate-200 mt-0.5">Continuous AI loop</div>
+                  <div className="pl-3 sm:px-3">
+                    <div className="text-[10px] text-slate-400 font-mono uppercase">Autoplay</div>
+                    <div className="font-mono text-xs font-medium text-slate-100 mt-0.5">Continuous AI loop</div>
                   </div>
 
-                  <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-                    <div className="text-[10px] text-slate-500 font-mono uppercase">Personal taste</div>
-                    <div className="font-mono text-xs font-medium text-slate-200 mt-0.5">Mathematical vectors</div>
+                  <div className="sm:px-3">
+                    <div className="text-[10px] text-slate-400 font-mono uppercase">Personal taste</div>
+                    <div className="font-mono text-xs font-medium text-slate-100 mt-0.5">Mathematical vectors</div>
                   </div>
 
-                  <div className="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04]">
-                    <div className="text-[10px] text-slate-500 font-mono uppercase">Language lock</div>
+                  <div className="pl-3">
+                    <div className="text-[10px] text-slate-400 font-mono uppercase">Language lock</div>
                     <div className="font-mono text-xs font-medium text-emerald-400 mt-0.5">Strict zero-bleed</div>
                   </div>
                 </div>
@@ -647,17 +679,17 @@ export default function HomePage() {
               {/* Genre / Mood Showcase */}
               <div className="pt-1 pb-4">
                 <div className="flex items-center justify-between mb-3">
-                  <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                  <p className="text-[11px] font-semibold text-slate-300 uppercase tracking-wider">
                     Curated Moods &amp; AutoPlay Genres (Strict Language Isolation)
                   </p>
                   <Link
                     href="/audia#sec-05"
-                    className="text-[11px] text-purple-400 hover:text-purple-300 font-medium transition-colors"
+                    className="text-[11px] text-purple-300 hover:text-purple-200 font-medium transition-colors"
                   >
                     View Signal Processing →
                   </Link>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {[
                     { name: "Romantic & Soulful", id: "1568327378504130600" },
                     { name: "Lo-Fi & Chill", id: "1568327227983007864" },
@@ -668,9 +700,9 @@ export default function HomePage() {
                     { name: "EDM & Dance", id: "1568327771501895762" },
                     { name: "K-Pop", id: "1568327830981583039" },
                   ].map((genre) => (
-                    <div
+                    <span
                       key={genre.id}
-                      className="flex items-center gap-1.5 px-2.5 py-1 bg-white/[0.03] border border-white/[0.06] hover:border-purple-500/30 rounded-lg text-xs text-slate-300 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs text-slate-200 bg-white/[0.025] border border-white/[0.08]"
                     >
                       <img
                         src={`https://cdn.discordapp.com/emojis/${genre.id}.png`}
@@ -678,45 +710,48 @@ export default function HomePage() {
                         alt=""
                       />
                       <span>{genre.name}</span>
-                    </div>
+                    </span>
                   ))}
                 </div>
               </div>
 
               {/* Feature grid with Studio SVG Symbols */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-4 border-t border-white/[0.04]">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-4 border-t border-white/[0.06]">
                 <FeatureItem
                   icon={AutoPlayWaveSymbol}
                   title="Audia AI AutoPlay"
                   description="Six-stage recommendation pipeline continuously analyzes track completions, skips, and vibes to queue the next song automatically."
-                  accentClass="bg-purple-500/10 text-purple-400"
+                  accentClass="bg-purple-500/15 text-purple-400"
+                  physicsGroup="bot3-feat"
                 />
                 <FeatureItem
                   icon={ParametricTasteSymbol}
                   title="Parametric Taste Modeling"
                   description="Builds structured mathematical preference weights from your play history and explicit like/dislike ratings."
-                  accentClass="bg-purple-500/10 text-purple-400"
+                  accentClass="bg-purple-500/15 text-purple-400"
+                  physicsGroup="bot3-feat"
                 />
                 <FeatureItem
                   icon={AcousticIsolationSymbol}
                   title="Acoustic & Language Isolation"
                   description="Multi-attribute classifier eliminates repetitive loops and guarantees strict zero-bleed language boundaries."
-                  accentClass="bg-purple-500/10 text-purple-400"
+                  accentClass="bg-purple-500/15 text-purple-400"
+                  physicsGroup="bot3-feat"
                 />
               </div>
             </div>
-          </div>
+          </LiquidGlass>
 
           {/* ─── BOT 4: SUPPORT & SECURITY BOT ─────────────────────── */}
-          <div className="rounded-xl bg-[#0c0f18] border border-white/[0.08] transition-colors overflow-hidden">
-            <div className="p-6 sm:p-8">
-              <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.06]">
+          <LiquidGlass variant="surface" accent="blue" physics className="rounded-2xl overflow-hidden">
+            <div className="p-6 sm:p-8 relative z-10">
+              <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
                 <div className="flex items-start sm:items-center gap-4">
-                  <div className="w-14 h-14 rounded-xl bg-[#101420] border border-white/[0.08] p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                  <div className="w-14 h-14 rounded-xl bg-white/[0.03] border border-white/[0.09] p-1 flex items-center justify-center shrink-0 overflow-hidden">
                     <img
                       src={botAvatarUrl || "/syncink-support-logo.png"}
                       alt="SyncInk Support Bot"
-                      className="w-full h-full object-cover rounded-lg select-none"
+                      className="w-full h-full object-cover rounded-xl select-none"
                       onError={(e) => {
                         if (e.currentTarget.src !== "/syncink-support-logo.png") {
                           e.currentTarget.src = "/syncink-support-logo.png";
@@ -726,15 +761,15 @@ export default function HomePage() {
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-400/25">
                         Internal only
                       </span>
-                      <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
                         Active defense
                       </span>
                     </div>
                     <h3 className="text-xl sm:text-2xl font-semibold text-white">Support &amp; Security Bot</h3>
-                    <p className="text-sm text-slate-400 mt-1 max-w-lg leading-relaxed">
+                    <p className="text-sm text-slate-300/85 mt-1 max-w-lg leading-relaxed">
                       Dedicated defense shield protecting the official SyncInk Support Server 24/7.
                       Raid dampening, quarantine isolation, and synchronized moderation logs.
                     </p>
@@ -742,14 +777,16 @@ export default function HomePage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-                  <Link
+                  <LiquidButton
                     href="/dashboard/security"
-                    className="flex-1 lg:flex-initial justify-center h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs transition-colors flex items-center gap-2"
+                    tone="primary"
+                    physicsGroup="bot4-cta"
+                    className="flex-1 lg:flex-initial h-9 px-4 rounded-full font-medium text-xs"
                   >
                     <Shield className="w-3.5 h-3.5" />
                     <span>Security Console</span>
-                  </Link>
-                  <span className="hidden sm:inline-flex h-9 px-3.5 rounded-lg bg-white/[0.03] border border-white/[0.06] text-[11px] font-mono text-slate-400 items-center">
+                  </LiquidButton>
+                  <span className="hidden sm:inline-flex h-9 px-3.5 rounded-full bg-white/[0.025] border border-white/[0.08] text-[11px] font-mono text-slate-300 items-center">
                     ID: 1520457643842342912
                   </span>
                 </div>
@@ -760,28 +797,31 @@ export default function HomePage() {
                   icon={Shield}
                   title="Velocity Raid Dampeners"
                   description="Real-time join spike and message velocity dampening. Engages emergency lockdown in milliseconds."
-                  accentClass="bg-indigo-500/10 text-indigo-400"
+                  accentClass="bg-indigo-500/15 text-indigo-400"
+                  physicsGroup="bot4-feat"
                 />
                 <FeatureItem
                   icon={Lock}
                   title="Quarantine Isolation"
                   description="Threat actors are stripped of interaction rights and jailed in quarantine automatically."
-                  accentClass="bg-indigo-500/10 text-indigo-400"
+                  accentClass="bg-indigo-500/15 text-indigo-400"
+                  physicsGroup="bot4-feat"
                 />
                 <FeatureItem
                   icon={Activity}
                   title="Persistent Database Sync"
                   description="Moderation cases, strike tallies, and audit trails synchronized to a high-availability PostgreSQL engine."
-                  accentClass="bg-indigo-500/10 text-indigo-400"
+                  accentClass="bg-indigo-500/15 text-indigo-400"
+                  physicsGroup="bot4-feat"
                 />
               </div>
             </div>
-          </div>
+          </LiquidGlass>
 
           {/* ═════════════════════════════════════════════════════════
              FAQ ACCORDION
              ═════════════════════════════════════════════════════════ */}
-          <div className="rounded-xl bg-[#0c0f18] border border-white/[0.08] p-6 sm:p-10">
+          <div className="py-4">
             <div className="text-center max-w-lg mx-auto mb-6">
               <p className="text-xs font-mono text-slate-400 mb-1">Help</p>
               <h3 className="text-xl sm:text-2xl font-semibold text-white">
@@ -789,28 +829,21 @@ export default function HomePage() {
               </h3>
             </div>
 
-            <div className="max-w-2xl mx-auto space-y-2">
+            <LiquidGlass variant="surface" className="max-w-2xl mx-auto rounded-2xl overflow-hidden divide-y divide-white/[0.06]">
               {FAQ_ITEMS.map((faq, idx) => {
                 const isOpen = openFaq === idx;
                 return (
-                  <div
-                    key={idx}
-                    className={`border rounded-lg overflow-hidden transition-colors ${
-                      isOpen
-                        ? "border-blue-500/20 bg-blue-500/[0.03]"
-                        : "border-white/[0.06] bg-white/[0.01] hover:border-white/[0.1]"
-                    }`}
-                  >
+                  <div key={idx} className={isOpen ? "bg-white/[0.025]" : "hover:bg-white/[0.015] transition-colors"}>
                     <button
                       type="button"
                       onClick={() => setOpenFaq(isOpen ? null : idx)}
-                      className="w-full flex items-center justify-between p-4 text-left text-sm font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg"
+                      className="w-full flex items-center justify-between p-4 sm:px-5 text-left text-sm font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 touch-manipulation relative z-10"
                       aria-expanded={isOpen}
                     >
                       <span className="pr-4">{faq.q}</span>
                       <ChevronDown
-                        className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
-                          isOpen ? "rotate-180 text-blue-400" : ""
+                        className={`w-4 h-4 text-slate-300 shrink-0 transition-transform duration-200 ${
+                          isOpen ? "rotate-180 text-blue-300" : ""
                         }`}
                       />
                     </button>
@@ -822,9 +855,9 @@ export default function HomePage() {
                           animate={{ opacity: 1, height: "auto" }}
                           exit={{ opacity: 0, height: 0 }}
                           transition={transition.expand}
-                          className="overflow-hidden"
+                          className="overflow-hidden relative z-10"
                         >
-                          <div className="px-4 pb-4 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-white/[0.04] pt-3">
+                          <div className="px-4 sm:px-5 pb-4 text-xs sm:text-sm text-slate-300/90 leading-relaxed pt-0.5">
                             {faq.a}
                           </div>
                         </motion.div>
@@ -833,44 +866,47 @@ export default function HomePage() {
                   </div>
                 );
               })}
-            </div>
+            </LiquidGlass>
           </div>
 
           {/* ═════════════════════════════════════════════════════════
              RECRUITMENT CTA
              ═════════════════════════════════════════════════════════ */}
-          <div className="rounded-xl bg-[#0c0f18] border border-white/[0.08] p-8 sm:p-12 text-center">
-            <div className="max-w-lg mx-auto space-y-4">
-              <div className="w-10 h-10 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center mx-auto text-blue-400">
+          <LiquidGlass variant="surface" accent="blue" physics className="rounded-2xl p-8 sm:p-12 text-center">
+            <div className="max-w-lg mx-auto space-y-4 relative z-10">
+              <div className="w-11 h-11 rounded-xl bg-blue-500/10 border border-blue-400/20 flex items-center justify-center mx-auto text-blue-300">
                 <Users className="w-5 h-5" />
               </div>
               <h3 className="text-xl sm:text-2xl font-semibold text-white">
                 Join the team
               </h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
+              <p className="text-sm text-slate-300/85 leading-relaxed">
                 Passionate about community moderation or bot development? Apply through
                 our portal with your Discord account in under two minutes.
               </p>
               <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-                <Link
+                <LiquidButton
                   href="/apply"
-                  className="h-9 px-5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs transition-colors flex items-center gap-2"
+                  tone="primary"
+                  physicsGroup="join-cta"
+                  className="h-9 px-5 rounded-full font-medium text-xs"
                 >
                   <span>Apply now</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-blue-200" />
-                </Link>
-                <a
+                  <ArrowRight className="w-3.5 h-3.5 text-blue-100" />
+                </LiquidButton>
+                <LiquidButton
                   href="https://discord.gg/PmxfJwmQuB"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="h-9 px-5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 font-medium text-xs transition-colors border border-white/[0.08] flex items-center gap-2"
+                  external
+                  tone="glass"
+                  physicsGroup="join-cta"
+                  className="h-9 px-5 rounded-full font-medium text-xs"
                 >
                   <span>Discord server</span>
-                  <ExternalLink className="w-3 h-3 text-slate-400" />
-                </a>
+                  <ExternalLink className="w-3 h-3 text-slate-300" />
+                </LiquidButton>
               </div>
             </div>
-          </div>
+          </LiquidGlass>
         </section>
       </main>
 

@@ -101,7 +101,7 @@ export default function StandaloneTranscriptPage() {
   }, [ticketId, guildId]);
 
   return (
-    <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col font-sans selection:bg-purple-600 selection:text-white">
+    <div className="min-h-screen text-slate-100 flex flex-col font-sans selection:bg-purple-600 selection:text-white relative">
       <PublicNavbar />
 
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -109,16 +109,16 @@ export default function StandaloneTranscriptPage() {
         <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
           <Link
             href="/dashboard/tickets?tab=transcripts"
-            className="text-xs font-bold text-slate-400 hover:text-white transition-colors flex items-center gap-2 group"
+            className="text-xs font-bold text-slate-300 hover:text-white transition-colors flex items-center gap-2 group"
           >
-            <div className="p-1 rounded-md bg-white/[0.05] group-hover:bg-purple-600 group-hover:text-white transition-all">
+            <div className="p-1.5 rounded-full liquid-glass liquid-glass-pill group-hover:border-purple-400/50 transition-all">
               <ArrowLeft className="w-3.5 h-3.5" />
             </div>
             <span>Back to Transcripts Archive</span>
           </Link>
 
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-500/15 text-purple-300 border border-purple-500/25">
+            <span className="liquid-glass liquid-glass-pill lg-chromatic inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider text-purple-300">
               <Lock className="w-3 h-3 text-purple-400" />
               Encrypted Discord Archive
             </span>
@@ -127,7 +127,7 @@ export default function StandaloneTranscriptPage() {
               <button
                 type="button"
                 onClick={fetchTranscript}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-xs font-semibold text-slate-300 hover:text-white transition-all border border-white/[0.08]"
+                className="liquid-glass-btn rounded-full inline-flex items-center gap-1.5 px-3.5 py-1 text-xs font-semibold text-slate-200"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Retry</span>
@@ -147,7 +147,7 @@ export default function StandaloneTranscriptPage() {
         </div>
 
         {/* Security & Verification Footer */}
-        <div className="p-4 rounded-2xl bg-[#0c0f1d] border border-white/[0.06] flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
+        <div className="p-4 rounded-3xl liquid-glass liquid-glass-subtle flex flex-wrap items-center justify-between gap-4 text-xs text-slate-300">
           <div className="flex items-center gap-2">
             <Shield className="w-4 h-4 text-purple-400" />
             <span>Cryptographically sealed and signed by SyncInk Discord Ticket Infrastructure.</span>

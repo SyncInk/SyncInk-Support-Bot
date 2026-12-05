@@ -52,16 +52,16 @@ export function PublicFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="w-full border-t border-white/[0.08] bg-[#060812] text-slate-400">
+    <footer className="w-full relative mt-8 border-t border-white/[0.1] bg-[#060916]/60 backdrop-blur-2xl text-slate-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8">
           {/* Brand Column */}
           <div className="lg:col-span-4 space-y-4">
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg"
+              className="inline-flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-xl"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0c0f18] border border-white/[0.08]">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl liquid-glass liquid-glass-subtle">
                 <Image
                   src="/syncink-main-logo.png"
                   alt="SyncInk"
@@ -74,7 +74,7 @@ export function PublicFooter() {
                 <span className="text-sm font-semibold text-white tracking-tight">
                   SyncInk
                 </span>
-                <span className="font-mono text-[11px] text-slate-500">.site</span>
+                <span className="font-mono text-[11px] text-slate-400">.site</span>
               </div>
             </Link>
 
@@ -85,9 +85,9 @@ export function PublicFooter() {
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <Link
                 href="/updates"
-                className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#0c0f18] border border-white/[0.08] hover:border-white/[0.16] text-[11px] font-mono text-slate-300 transition-colors touch-manipulation"
+                className="liquid-glass liquid-glass-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-mono text-slate-200 hover:text-white transition-colors touch-manipulation"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)] shrink-0" />
                 <span>All systems operational</span>
               </Link>
 
@@ -95,20 +95,20 @@ export function PublicFooter() {
                 href="https://discord.gg/PmxfJwmQuB"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.08] text-[11px] text-slate-300 hover:text-white transition-colors touch-manipulation"
+                className="liquid-glass liquid-glass-pill inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] text-slate-300 hover:text-white transition-colors touch-manipulation"
               >
                 <span>Discord</span>
-                <ArrowUpRight className="w-3 h-3 text-slate-500" />
+                <ArrowUpRight className="w-3 h-3 text-slate-400" />
               </a>
 
               <a
                 href="https://github.com/SyncInk"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.08] text-[11px] text-slate-300 hover:text-white transition-colors touch-manipulation"
+                className="liquid-glass liquid-glass-pill inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] text-slate-300 hover:text-white transition-colors touch-manipulation"
               >
                 <span>GitHub</span>
-                <ArrowUpRight className="w-3 h-3 text-slate-500" />
+                <ArrowUpRight className="w-3 h-3 text-slate-400" />
               </a>
             </div>
           </div>
@@ -122,6 +122,7 @@ export function PublicFooter() {
                   <li key={item.href}>
                     <Link
                       href={item.href}
+                      prefetch={item.href.startsWith("/dashboard") ? false : undefined}
                       className="text-slate-400 hover:text-white transition-colors inline-block py-0.5 touch-manipulation"
                     >
                       {item.label}
@@ -138,6 +139,7 @@ export function PublicFooter() {
                   <li key={item.href}>
                     <Link
                       href={item.href}
+                      prefetch={item.href.startsWith("/dashboard") ? false : undefined}
                       className="text-slate-400 hover:text-white transition-colors inline-block py-0.5 touch-manipulation"
                     >
                       {item.label}
@@ -164,9 +166,10 @@ export function PublicFooter() {
                 <Link
                   key={item.name}
                   href={item.href}
-                  className="group flex items-start justify-between gap-3 px-3 py-2.5 rounded-lg bg-[#0c0f18] border border-white/[0.06] hover:border-white/[0.14] transition-colors touch-manipulation"
+                  prefetch={item.href.startsWith("/dashboard") ? false : undefined}
+                  className="group liquid-glass liquid-glass-subtle flex items-start justify-between gap-3 px-3.5 py-2.5 rounded-xl transition-all touch-manipulation"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 relative z-10">
                     <div className="text-xs font-medium text-slate-100 group-hover:text-white truncate">
                       {item.name}
                     </div>
@@ -174,7 +177,7 @@ export function PublicFooter() {
                       {item.desc}
                     </div>
                   </div>
-                  <span className="font-mono text-[10px] text-slate-400 px-1.5 py-0.5 rounded bg-white/[0.03] border border-white/[0.06] shrink-0">
+                  <span className="relative z-10 font-mono text-[10px] text-slate-300 px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.1] shrink-0">
                     {item.meta}
                   </span>
                 </Link>

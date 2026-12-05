@@ -28,6 +28,8 @@ import {
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { spring, transition } from "@/lib/motion-tokens";
+import { LiquidGlass, LiquidButton, LiquidCluster } from "@/components/liquid/LiquidSurface";
+import { LiquidGlassField } from "@/components/ui/liquid-glass-field";
 
 type BotFilter = "all" | "ticket" | "voice" | "radio" | "security";
 
@@ -266,22 +268,22 @@ export default function AboutPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col font-sans selection:bg-brand-blue selection:text-white overflow-x-hidden">
+      <div className="min-h-screen text-slate-100 flex flex-col font-sans selection:bg-brand-blue selection:text-white overflow-x-hidden pb-16">
         <PublicNavbar />
 
         <main className="flex-1 w-full">
           {/* Hero Section */}
           <section
             aria-labelledby="about-hero-title"
-            className="pt-14 sm:pt-20 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-b border-white/[0.06]"
+            className="pt-14 sm:pt-20 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-b border-white/[0.08]"
           >
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={transition.enter}
+              transition={spring.liquid}
               className="max-w-3xl space-y-5"
             >
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#0c0f18] border border-white/[0.08] font-mono text-[11px] text-slate-300">
+              <div className="liquid-glass liquid-glass-pill lg-chromatic inline-flex items-center gap-2 px-3 py-1 rounded-full font-mono text-[11px] text-slate-200">
                 <Layers className="h-3.5 w-3.5 text-blue-400" />
                 <span>About SyncInk · Platform architecture</span>
               </div>
@@ -293,15 +295,15 @@ export default function AboutPage() {
                 Purpose-built automation for modern Discord communities
               </h1>
 
-              <p className="text-sm sm:text-base text-slate-400 max-w-2xl leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-300/85 max-w-2xl leading-relaxed">
                 SyncInk designs and operates specialized Discord bots, web consoles, and community infrastructure. Instead of cramming every feature into a fragile monolith, each system runs independently for reliability, privacy, and predictable scale.
               </p>
 
               {/* Spec Summary Strip */}
-              <div className="pt-2 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div className="p-3 rounded-lg bg-[#0c0f18] border border-white/[0.08]">
+              <div className="pt-4 mt-2 border-t border-white/[0.07] grid grid-cols-2 sm:grid-cols-4 gap-y-4 sm:gap-y-0 sm:divide-x divide-white/[0.07]">
+                <div className="sm:pr-4">
                   <div className="flex items-center gap-1.5 text-xs font-medium text-white">
-                    <Cpu className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <Cpu className="w-3.5 h-3.5 text-blue-300 shrink-0" />
                     <span className="truncate">Micro-bots</span>
                   </div>
                   <div className="text-[11px] text-slate-400 mt-1">
@@ -309,9 +311,9 @@ export default function AboutPage() {
                   </div>
                 </div>
 
-                <div className="p-3 rounded-lg bg-[#0c0f18] border border-white/[0.08]">
+                <div className="pl-4 sm:px-4">
                   <div className="flex items-center gap-1.5 text-xs font-medium text-white">
-                    <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <Lock className="w-3.5 h-3.5 text-cyan-300 shrink-0" />
                     <span className="truncate">Thread-native</span>
                   </div>
                   <div className="text-[11px] text-slate-400 mt-1">
@@ -319,9 +321,9 @@ export default function AboutPage() {
                   </div>
                 </div>
 
-                <div className="p-3 rounded-lg bg-[#0c0f18] border border-white/[0.08]">
+                <div className="sm:px-4">
                   <div className="flex items-center gap-1.5 text-xs font-medium text-white">
-                    <Zap className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <Zap className="w-3.5 h-3.5 text-purple-300 shrink-0" />
                     <span className="truncate tabular-nums">1.5s purge</span>
                   </div>
                   <div className="text-[11px] text-slate-400 mt-1">
@@ -329,9 +331,9 @@ export default function AboutPage() {
                   </div>
                 </div>
 
-                <div className="p-3 rounded-lg bg-[#0c0f18] border border-white/[0.08]">
+                <div className="pl-4">
                   <div className="flex items-center gap-1.5 text-xs font-medium text-white">
-                    <Server className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <Server className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
                     <span className="truncate">PostgreSQL</span>
                   </div>
                   <div className="text-[11px] text-slate-400 mt-1">
@@ -340,19 +342,44 @@ export default function AboutPage() {
                 </div>
               </div>
             </motion.div>
+            {/* Interactive WebGL2 Optical Field (StarKnightt foundation + Multi-Surface SDF) */}
+            <div className="mt-8 h-52 sm:h-64 rounded-2xl border border-white/[0.09] overflow-hidden relative">
+              <LiquidGlassField
+                text={["SyncInk", "Ecosystem"]}
+                subText="Interactive Optical Architecture"
+                tagline="Drag lenses together to merge · Click a droplet to filter below"
+                backgroundColor="#04050b"
+                textColor="#f8fafc"
+                accentColors={[]}
+                frost={0.03}
+                magnification={1.15}
+                refraction={0.58}
+                mergeRadius={26}
+                nodes={[
+                  { id: "ticket", x: 0.20, y: 0.50, radius: 44, tint: "#60a5fa" },
+                  { id: "voice", x: 0.40, y: 0.50, radius: 44, tint: "#22d3ee" },
+                  { id: "radio", x: 0.60, y: 0.50, radius: 44, tint: "#a78bfa" },
+                  { id: "security", x: 0.80, y: 0.50, radius: 44, tint: "#34d399" },
+                ]}
+                onNodeClick={(id) => {
+                  setSelectedBot(id as BotFilter);
+                  document.getElementById("bots")?.scrollIntoView({ behavior: "smooth" });
+                }}
+              />
+            </div>
           </section>
 
           {/* Mobile Sticky Jump Strip */}
-          <div className="lg:hidden sticky top-16 z-30 bg-[#060812]/90 backdrop-blur-md border-b border-white/[0.06] px-4 py-2">
+          <div className="lg:hidden sticky top-20 z-30 bg-[#050814]/55 backdrop-blur-md border-b border-white/[0.08] px-4 py-2">
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-6xl mx-auto">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500 shrink-0 pr-1">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400 shrink-0 pr-1">
                 Sections
               </span>
               {QUICK_JUMP_SECTIONS.map((sec) => (
                 <a
                   key={sec.id}
                   href={`#${sec.id}`}
-                  className="shrink-0 min-h-[30px] px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08] text-xs font-medium text-slate-300 hover:text-white inline-flex items-center touch-manipulation"
+                  className="liquid-glass liquid-glass-pill shrink-0 min-h-[30px] px-3 py-1 rounded-full text-xs font-medium text-slate-200 hover:text-white inline-flex items-center touch-manipulation"
                 >
                   {sec.label}
                 </a>
@@ -364,7 +391,7 @@ export default function AboutPage() {
           <section
             id="philosophy"
             aria-labelledby="philosophy-title"
-            className="scroll-mt-32 lg:scroll-mt-24 py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-b border-white/[0.06]"
+            className="scroll-mt-32 lg:scroll-mt-24 py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-b border-white/[0.08]"
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
               <div className="lg:col-span-5 space-y-4">
@@ -385,43 +412,43 @@ export default function AboutPage() {
                 </p>
               </div>
 
-              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-5 rounded-xl bg-[#0c0f18] border border-white/[0.08] space-y-2.5">
-                  <div className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-slate-300">
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="p-5 rounded-xl bg-white/[0.015] border border-white/[0.06] space-y-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-400/20 flex items-center justify-center text-blue-300">
                     <Layers className="w-4 h-4" />
                   </div>
                   <h3 className="text-sm font-semibold text-white">Zero channel clutter</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
+                  <p className="text-xs text-slate-300/85 leading-relaxed">
                     Instead of creating hundreds of separate text channels near Discord&apos;s 500-channel cap, tickets run inside native private threads.
                   </p>
                 </div>
 
-                <div className="p-5 rounded-xl bg-[#0c0f18] border border-white/[0.08] space-y-2.5">
-                  <div className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-slate-300">
+                <div className="p-5 rounded-xl bg-white/[0.015] border border-white/[0.06] space-y-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center text-cyan-300">
                     <Zap className="w-4 h-4" />
                   </div>
                   <h3 className="text-sm font-semibold text-white">Ephemeral resources</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
+                  <p className="text-xs text-slate-300/85 leading-relaxed">
                     Voice rooms spawn on demand and purge cleanly within 1.5 seconds once empty, leaving zero dead rooms behind.
                   </p>
                 </div>
 
-                <div className="p-5 rounded-xl bg-[#0c0f18] border border-white/[0.08] space-y-2.5">
-                  <div className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-slate-300">
+                <div className="p-5 rounded-xl bg-white/[0.015] border border-white/[0.06] space-y-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-400/20 flex items-center justify-center text-purple-300">
                     <Lock className="w-4 h-4" />
                   </div>
                   <h3 className="text-sm font-semibold text-white">Confidential transcripts</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
+                  <p className="text-xs text-slate-300/85 leading-relaxed">
                     Ticket archives save as encrypted HTML transcripts accessible only to authorized staff and the original ticket author.
                   </p>
                 </div>
 
-                <div className="p-5 rounded-xl bg-[#0c0f18] border border-white/[0.08] space-y-2.5">
-                  <div className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-slate-300">
+                <div className="p-5 rounded-xl bg-white/[0.015] border border-white/[0.06] space-y-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-400/20 flex items-center justify-center text-emerald-300">
                     <Activity className="w-4 h-4" />
                   </div>
                   <h3 className="text-sm font-semibold text-white">Decoupled operations</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
+                  <p className="text-xs text-slate-300/85 leading-relaxed">
                     A surge in temporary voice hubs never slows down ticket support or security defense triggers.
                   </p>
                 </div>
@@ -433,7 +460,7 @@ export default function AboutPage() {
           <section
             id="bots"
             aria-labelledby="products-title"
-            className="scroll-mt-32 lg:scroll-mt-24 py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-b border-white/[0.06]"
+            className="scroll-mt-32 lg:scroll-mt-24 py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto border-b border-white/[0.08]"
           >
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
               <div className="space-y-2 max-w-xl">
@@ -451,39 +478,21 @@ export default function AboutPage() {
                 </p>
               </div>
 
-              {/* Smooth Animated Filter Tabs */}
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-[#0c0f18] border border-white/[0.08] overflow-x-auto no-scrollbar shrink-0">
-                {(
-                  [
-                    { id: "all", label: "All bots" },
-                    { id: "ticket", label: "Ticket" },
-                    { id: "voice", label: "Voice" },
-                    { id: "radio", label: "Radio" },
-                    { id: "security", label: "Security" },
-                  ] as const
-                ).map((tab) => {
-                  const active = selectedBot === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setSelectedBot(tab.id)}
-                      className={`relative px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors touch-manipulation ${
-                        active ? "text-white" : "text-slate-400 hover:text-slate-200"
-                      }`}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="aboutBotTab"
-                          transition={spring.snappy}
-                          className="absolute inset-0 rounded-lg bg-blue-600"
-                        />
-                      )}
-                      <span className="relative z-10">{tab.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              {/* Liquid Metaball Filter Tabs */}
+              <LiquidCluster
+                activeId={selectedBot}
+                onSelect={(id) => setSelectedBot(id as BotFilter)}
+                scrollable
+                className="p-1 rounded-full liquid-glass liquid-glass-capsule shrink-0"
+                pillTint="rgba(88, 101, 242, 0.52)"
+                items={[
+                  { id: "all", label: "All bots" },
+                  { id: "ticket", label: "Ticket" },
+                  { id: "voice", label: "Voice" },
+                  { id: "radio", label: "Radio" },
+                  { id: "security", label: "Security" },
+                ]}
+              />
             </div>
 
             <AnimatePresence mode="popLayout">
@@ -495,8 +504,8 @@ export default function AboutPage() {
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
-                    transition={transition.enter}
-                    className="p-5 sm:p-7 rounded-xl bg-[#0c0f18] border border-white/[0.08] hover:border-white/[0.14] transition-colors"
+                    transition={spring.liquid}
+                    className="liquid-glass liquid-glass-surface lg-chromatic p-5 sm:p-7 rounded-2xl"
                   >
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5 border-b border-white/[0.06]">
                       <div className="flex items-start sm:items-center gap-4 min-w-0">
@@ -681,8 +690,8 @@ export default function AboutPage() {
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
-                    transition={transition.enter}
-                    className="p-6 sm:p-8 rounded-xl bg-[#0c0f18] border border-white/[0.08] space-y-5"
+                    transition={spring.liquid}
+                    className="liquid-glass liquid-glass-elevated lg-chromatic p-6 sm:p-8 rounded-2xl space-y-5"
                   >
                     <div className="flex items-start justify-between gap-3 pb-4 border-b border-white/[0.06]">
                       <div>
@@ -774,18 +783,18 @@ export default function AboutPage() {
                 <Link
                   key={card.href}
                   href={card.href}
-                  className="group p-5 rounded-xl bg-[#0c0f18] border border-white/[0.08] hover:border-white/[0.16] transition-colors space-y-2.5 touch-manipulation"
+                  className="group p-5 rounded-xl bg-white/[0.015] border border-white/[0.06] hover:border-white/[0.15] hover:bg-white/[0.03] transition-all space-y-2.5 touch-manipulation"
                 >
                   <div className="flex items-center justify-between">
-                    <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-slate-300">
+                    <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-slate-200">
                       <card.icon className="w-4 h-4" />
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-white transition-colors" />
+                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-white transition-colors" />
                   </div>
                   <h3 className="text-sm font-semibold text-white">
                     {card.title}
                   </h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
+                  <p className="text-xs text-slate-300/85 leading-relaxed">
                     {card.desc}
                   </p>
                 </Link>
@@ -795,18 +804,18 @@ export default function AboutPage() {
                 href="https://github.com/SyncInk"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group p-5 rounded-xl bg-[#0c0f18] border border-white/[0.08] hover:border-white/[0.16] transition-colors space-y-2.5 touch-manipulation"
+                className="group p-5 rounded-xl bg-white/[0.015] border border-white/[0.06] hover:border-white/[0.15] hover:bg-white/[0.03] transition-all space-y-2.5 touch-manipulation"
               >
                 <div className="flex items-center justify-between">
-                  <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-slate-300">
+                  <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-slate-200">
                     <Terminal className="w-4 h-4" />
                   </div>
-                  <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-white transition-colors" />
+                  <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-white transition-colors" />
                 </div>
                 <h3 className="text-sm font-semibold text-white">
                   GitHub Organization
                 </h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <p className="text-xs text-slate-300/85 leading-relaxed">
                   Official open repositories, issue tracking, and updates from the SyncInk development team.
                 </p>
               </a>
@@ -818,10 +827,10 @@ export default function AboutPage() {
             aria-labelledby="community-cta-title"
             className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto"
           >
-            <div className="p-6 sm:p-10 rounded-xl bg-[#0c0f18] border border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="space-y-2 max-w-xl">
-                <div className="inline-flex items-center gap-2 text-xs font-mono text-slate-400">
-                  <Users className="w-3.5 h-3.5 text-slate-400" />
+            <LiquidGlass variant="surface" accent="blue" physics className="p-6 sm:p-10 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="space-y-2 max-w-xl relative z-10">
+                <div className="inline-flex items-center gap-2 text-xs font-mono text-slate-300">
+                  <Users className="w-3.5 h-3.5 text-blue-300" />
                   <span>SyncInk Community</span>
                 </div>
                 <h2
@@ -830,31 +839,34 @@ export default function AboutPage() {
                 >
                   Ready to deploy in your server?
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-300/85 leading-relaxed">
                   Connect with our developer community or open the Multi-Bot Console to configure your bots right away.
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
-                <a
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0 relative z-10">
+                <LiquidButton
                   href="https://discord.gg/PmxfJwmQuB"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="h-10 px-4 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-medium transition-colors inline-flex items-center justify-center gap-2 active:scale-[0.98] touch-manipulation"
+                  external
+                  tone="primary"
+                  physicsGroup="about-cta"
+                  className="h-10 px-5 rounded-full text-xs sm:text-sm font-medium"
                 >
                   <span>Join Support Discord</span>
                   <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+                </LiquidButton>
 
-                <Link
+                <LiquidButton
                   href="/dashboard"
-                  className="h-10 px-4 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-slate-200 hover:text-white text-xs sm:text-sm font-medium transition-colors inline-flex items-center justify-center gap-2 touch-manipulation"
+                  tone="glass"
+                  physicsGroup="about-cta"
+                  className="h-10 px-5 rounded-full text-xs sm:text-sm font-medium"
                 >
-                  <Layers className="w-3.5 h-3.5 text-slate-400" />
+                  <Layers className="w-3.5 h-3.5 text-sky-300" />
                   <span>Multi-Bot Console</span>
-                </Link>
+                </LiquidButton>
               </div>
-            </div>
+            </LiquidGlass>
           </section>
         </main>
 

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { safeJsonLdString } from "@/lib/security";
+import { LiquidProvider } from "@/components/liquid/LiquidProvider";
 import "./globals.css";
 
 const inter = Inter({
@@ -198,8 +199,8 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: safeJsonLdString(jsonLd) }}
         />
       </head>
-      <body className="min-h-screen bg-[#060812] text-slate-100 font-sans antialiased overflow-x-hidden selection:bg-brand-blue selection:text-white">
-        {children}
+      <body className="min-h-screen bg-[#050711] text-slate-100 font-sans antialiased overflow-x-hidden selection:bg-brand-blue selection:text-white">
+        <LiquidProvider>{children}</LiquidProvider>
       </body>
     </html>
   );

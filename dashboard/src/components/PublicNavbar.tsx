@@ -5,7 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { transition } from "@/lib/motion-tokens";
+import { spring, transition } from "@/lib/motion-tokens";
+import { LiquidButton, LiquidCluster } from "@/components/liquid/LiquidSurface";
 import {
   Shield,
   Radio,
@@ -174,33 +175,44 @@ export function PublicNavbar() {
     ? `https://cdn.discordapp.com/embed/avatars/${parseInt(currentUser.id || "0", 10) % 5}.png`
     : null;
 
+  const activeNavId =
+    pathname === "/"
+      ? "bots"
+      : pathname.startsWith("/about")
+      ? "about"
+      : pathname.startsWith("/updates")
+      ? "updates"
+      : pathname.startsWith("/apply")
+      ? "apply"
+      : "";
+
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/[0.08] bg-[#070913]/90 backdrop-blur-xl transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+    <header className="sticky top-3 z-50 w-full px-3 sm:px-6 lg:px-8 pointer-events-none">
+      <div className="max-w-7xl mx-auto pointer-events-auto">
+        <div className="liquid-glass liquid-glass-capsule lg-chromatic rounded-full px-3 sm:px-5 h-14 sm:h-[60px] flex items-center justify-between gap-2 relative">
           {/* ========================================================= */}
           {/* LEFT AREA — BRAND */}
           {/* ========================================================= */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-3 shrink-0 relative z-10">
             <Link
               href="/"
-              className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg p-0.5"
+              className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-full p-0.5"
             >
-              <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.04] border border-white/10 group-hover:border-blue-500/40 transition-colors shadow-sm">
+              <div className="relative flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full liquid-glass liquid-glass-pill group-hover:scale-105 transition-transform">
                 <Image
                   src="/syncink-main-logo.png"
                   alt="SyncInk Logo"
-                  width={24}
-                  height={24}
+                  width={22}
+                  height={22}
                   className="object-contain drop-shadow"
                 />
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-base font-semibold text-white tracking-tight group-hover:text-blue-400 transition-colors">
+                <span className="text-sm sm:text-base font-semibold text-white tracking-tight group-hover:text-blue-300 transition-colors">
                   SyncInk
                 </span>
-                <span className="hidden sm:inline-flex px-1.5 py-0.5 text-[10px] font-mono font-medium bg-white/[0.04] text-slate-400 border border-white/[0.08] rounded-md">
+                <span className="hidden sm:inline-flex px-2 py-0.5 text-[10px] font-mono font-medium bg-white/[0.06] text-slate-300 border border-white/[0.12] rounded-full">
                   .site
                 </span>
               </div>
@@ -208,61 +220,30 @@ export function PublicNavbar() {
           </div>
 
           {/* ========================================================= */}
-          {/* CENTER AREA — PRIMARY NAVIGATION */}
+          {/* CENTER AREA — METABALL LIQUID CLUSTER NAVIGATION */}
           {/* ========================================================= */}
-          <nav className="hidden md:flex items-center gap-1 lg:gap-1.5">
-            <Link
-              href="/#bots"
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                pathname === "/"
-                  ? "text-white bg-white/[0.06]"
-                  : "text-slate-300 hover:text-white hover:bg-white/[0.04]"
-              }`}
-            >
-              Bots
-            </Link>
-
-            <Link
-              href="/about"
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                pathname === "/about"
-                  ? "text-blue-300 bg-blue-500/15 border border-blue-500/25"
-                  : "text-slate-300 hover:text-white hover:bg-white/[0.04]"
-              }`}
-            >
-              About
-            </Link>
-
-            <Link
-              href="/updates"
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                pathname === "/updates"
-                  ? "text-blue-300 bg-blue-500/15 border border-blue-500/25"
-                  : "text-slate-300 hover:text-white hover:bg-white/[0.04]"
-              }`}
-            >
-              Updates
-            </Link>
-
-            <Link
-              href="/apply"
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                pathname === "/apply"
-                  ? "text-blue-300 bg-blue-500/15 border border-blue-500/25"
-                  : "text-slate-300 hover:text-white hover:bg-white/[0.04]"
-              }`}
-            >
-              Team
-            </Link>
+          <nav className="hidden md:flex items-center gap-1 relative z-10">
+            <LiquidCluster
+              activeId={activeNavId}
+              className="p-1 rounded-full bg-white/[0.03] border border-white/[0.08]"
+              pillTint="rgba(88, 101, 242, 0.42)"
+              items={[
+                { id: "bots", label: "Bots", href: "/#bots" },
+                { id: "about", label: "About", href: "/about" },
+                { id: "updates", label: "Updates", href: "/updates" },
+                { id: "apply", label: "Team", href: "/apply" },
+              ]}
+            />
 
             {/* Resources Dropdown */}
             <div className="relative" ref={resourcesRef}>
               <button
+                type="button"
                 onClick={() => setResourcesOpen((prev) => !prev)}
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors focus:outline-none ${
+                className={`liquid-glass-btn px-3 py-1.5 rounded-full text-xs font-medium transition-all focus:outline-none touch-manipulation ${
                   resourcesOpen
-                    ? "text-white bg-white/[0.08]"
-                    : "text-slate-300 hover:text-white hover:bg-white/[0.04]"
+                    ? "liquid-btn-glass text-white border-white/25"
+                    : "liquid-btn-ghost text-slate-300 hover:text-white border-transparent"
                 }`}
                 aria-expanded={resourcesOpen}
                 aria-haspopup="true"
@@ -270,7 +251,7 @@ export function PublicNavbar() {
                 <span>Resources</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                    resourcesOpen ? "rotate-180 text-blue-400" : "text-slate-400"
+                    resourcesOpen ? "rotate-180 text-blue-300" : "text-slate-400"
                   }`}
                 />
               </button>
@@ -278,15 +259,16 @@ export function PublicNavbar() {
               <AnimatePresence>
                 {resourcesOpen && (
                   <motion.div
-                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                    initial={{ opacity: 0, y: 10, scale: 0.96 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                    transition={transition.enter}
-                    className="absolute left-0 mt-2 w-52 rounded-xl bg-[#0c0f18] border border-white/[0.1] shadow-card p-1.5 z-50 origin-top-left"
+                    exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                    transition={spring.liquid}
+                    className="absolute left-0 mt-3 w-56 rounded-2xl liquid-glass-dropdown lg-chromatic p-1.5 z-50 origin-top-left"
                   >
                   <Link
                     href="/dashboard/radio"
-                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-purple-300 hover:text-white hover:bg-white/[0.06] transition-colors"
+                    prefetch={false}
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-purple-200 hover:text-white hover:bg-white/[0.08] transition-colors"
                   >
                     <Radio className="w-3.5 h-3.5 text-purple-400" />
                     <span>Radio Dashboard</span>
@@ -294,7 +276,7 @@ export function PublicNavbar() {
 
                   <Link
                     href="/audia"
-                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-purple-300 hover:text-white hover:bg-white/[0.06] transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-purple-200 hover:text-white hover:bg-white/[0.08] transition-colors"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-purple-400" />
                     <span>Audia AI Specification</span>
@@ -302,7 +284,7 @@ export function PublicNavbar() {
 
                   <Link
                     href="/report"
-                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-amber-300 hover:text-white hover:bg-white/[0.06] transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-amber-200 hover:text-white hover:bg-white/[0.08] transition-colors"
                   >
                     <LifeBuoy className="w-3.5 h-3.5 text-amber-400" />
                     <span>Report &amp; Recovery Desk</span>
@@ -310,7 +292,7 @@ export function PublicNavbar() {
 
                   <Link
                     href="/rules"
-                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/[0.06] transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:text-white hover:bg-white/[0.08] transition-colors"
                   >
                     <BookOpen className="w-3.5 h-3.5 text-blue-400" />
                     <span>Server Rules</span>
@@ -318,7 +300,7 @@ export function PublicNavbar() {
 
                   <Link
                     href="/faq"
-                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/[0.06] transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:text-white hover:bg-white/[0.08] transition-colors"
                   >
                     <HelpCircle className="w-3.5 h-3.5 text-amber-400" />
                     <span>FAQ</span>
@@ -326,7 +308,7 @@ export function PublicNavbar() {
 
                   <Link
                     href="/terms"
-                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/[0.06] transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:text-white hover:bg-white/[0.08] transition-colors"
                   >
                     <FileCheck className="w-3.5 h-3.5 text-cyan-400" />
                     <span>Terms of Service</span>
@@ -334,7 +316,7 @@ export function PublicNavbar() {
 
                   <Link
                     href="/privacy"
-                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/[0.06] transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:text-white hover:bg-white/[0.08] transition-colors"
                   >
                     <Lock className="w-3.5 h-3.5 text-emerald-400" />
                     <span>Privacy Policy</span>
@@ -348,28 +330,30 @@ export function PublicNavbar() {
           {/* ========================================================= */}
           {/* RIGHT AREA — ACCOUNT & PRIMARY ACTIONS */}
           {/* ========================================================= */}
-          <div className="hidden sm:flex items-center gap-2.5">
+          <div className="hidden sm:flex items-center gap-2 relative z-10">
             {/* Multi-Bot Console Link */}
-            <Link
+            <LiquidButton
               href="/dashboard"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 bg-white/[0.04] border border-white/10 hover:bg-white/[0.08] hover:text-white transition-all shadow-sm"
+              tone="glass"
+              magnetic={0.14}
+              className="px-3 py-1.5 rounded-full text-xs font-semibold"
             >
               <Layers className="w-3.5 h-3.5 text-sky-400" />
               <span>Multi-Bot Console</span>
-            </Link>
+            </LiquidButton>
 
             {/* Account Control */}
             {authLoading ? (
-              <div className="h-8 w-24 rounded-lg bg-white/[0.04] animate-pulse" />
+              <div className="h-8 w-24 rounded-full bg-white/[0.06] animate-pulse" />
             ) : currentUser ? (
               /* Signed-in Profile Menu */
               <div className="relative" ref={userMenuRef}>
                 <button
                   onClick={() => setUserDropdownOpen((prev) => !prev)}
-                  className={`flex items-center gap-2 px-2.5 py-1 rounded-xl transition-all border ${
+                  className={`flex items-center gap-2 px-2.5 py-1 rounded-full transition-all border touch-manipulation ${
                     userDropdownOpen
-                      ? "bg-white/[0.08] border-white/20"
-                      : "bg-white/[0.03] border-white/10 hover:border-white/20 hover:bg-white/[0.06]"
+                      ? "bg-white/[0.12] border-white/25"
+                      : "liquid-glass liquid-glass-pill hover:border-white/25"
                   }`}
                   aria-expanded={userDropdownOpen}
                   aria-haspopup="true"
@@ -378,27 +362,27 @@ export function PublicNavbar() {
                     <img
                       src={avatarUrl}
                       alt={currentUser.username}
-                      className="w-6 h-6 rounded-full object-cover ring-1 ring-white/20"
+                      className="w-6 h-6 rounded-full object-cover ring-1 ring-white/25"
                     />
                   ) : (
-                    <div className="w-6 h-6 rounded-full bg-blue-600/30 text-blue-400 flex items-center justify-center text-xs font-bold">
+                    <div className="w-6 h-6 rounded-full bg-blue-600/30 text-blue-300 flex items-center justify-center text-xs font-bold">
                       {currentUser.username.charAt(0).toUpperCase()}
                     </div>
                   )}
 
-                  <span className="text-xs font-semibold text-slate-200">
+                  <span className="text-xs font-semibold text-slate-100">
                     {greeting || currentUser.username}
                   </span>
 
                   {isOwnerUser && (
-                    <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium uppercase bg-amber-500/15 text-amber-300 border border-amber-500/25">
+                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-medium uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30">
                       Owner
                     </span>
                   )}
 
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
-                      userDropdownOpen ? "rotate-180 text-blue-400" : ""
+                    className={`w-3.5 h-3.5 text-slate-300 transition-transform duration-200 ${
+                      userDropdownOpen ? "rotate-180 text-blue-300" : ""
                     }`}
                   />
                 </button>
@@ -407,11 +391,11 @@ export function PublicNavbar() {
                 <AnimatePresence>
                   {userDropdownOpen && (
                     <motion.div
-                      initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                      initial={{ opacity: 0, y: 10, scale: 0.96 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 4, scale: 0.98 }}
-                      transition={transition.enter}
-                      className="absolute right-0 mt-2 w-64 rounded-xl bg-[#0c0f18] border border-white/[0.1] shadow-card p-2 z-50 origin-top-right"
+                      exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                      transition={spring.liquid}
+                      className="absolute right-0 mt-3 w-64 rounded-2xl liquid-glass-dropdown lg-chromatic p-2 z-50 origin-top-right"
                     >
                     {/* User Identity Banner */}
                     <div className="px-3 py-2.5 border-b border-white/[0.08] mb-1">
@@ -422,7 +406,7 @@ export function PublicNavbar() {
                         @{currentUser.username} • {currentUser.id}
                       </div>
                       <div className="mt-1 flex items-center gap-1.5">
-                        <span className="text-[10px] font-semibold text-blue-300 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">
+                        <span className="text-[10px] font-semibold text-blue-300 bg-blue-500/15 px-2 py-0.5 rounded-full border border-blue-500/25">
                           {currentUser.role || "Member"}
                         </span>
                       </div>
@@ -432,7 +416,8 @@ export function PublicNavbar() {
                     {(isOwnerUser || currentUser?.isAdmin) && (
                       <Link
                         href="/dashboard/admin"
-                        className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 transition-colors my-1"
+                        prefetch={false}
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-amber-300 bg-amber-500/12 hover:bg-amber-500/22 border border-amber-500/25 transition-colors my-1"
                       >
                         <Crown className="w-3.5 h-3.5 text-amber-400" />
                         <span>Admin Control Panel</span>
@@ -443,7 +428,8 @@ export function PublicNavbar() {
                     {isStaffUser && (
                       <Link
                         href="/dashboard/applications"
-                        className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/[0.05] transition-colors"
+                        prefetch={false}
+                        className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:text-white hover:bg-white/[0.07] transition-colors"
                       >
                         <ClipboardList className="w-3.5 h-3.5 text-blue-400" />
                         <span>Manage Applications</span>
@@ -452,7 +438,7 @@ export function PublicNavbar() {
 
                     <Link
                       href="/report"
-                      className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-amber-300 hover:text-white hover:bg-white/[0.05] transition-colors"
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-amber-200 hover:text-white hover:bg-white/[0.07] transition-colors"
                     >
                       <LifeBuoy className="w-3.5 h-3.5 text-amber-400" />
                       <span>My Recovery Reports</span>
@@ -460,7 +446,8 @@ export function PublicNavbar() {
 
                     <Link
                       href="/dashboard"
-                      className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/[0.05] transition-colors"
+                      prefetch={false}
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:text-white hover:bg-white/[0.07] transition-colors"
                     >
                       <Layers className="w-3.5 h-3.5 text-cyan-400" />
                       <span>Bot Ecosystem Dashboard</span>
@@ -471,7 +458,7 @@ export function PublicNavbar() {
                     {/* Sign Out Button */}
                     <button
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors"
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-red-400 hover:text-red-300 hover:bg-red-500/12 transition-colors"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                       <span>Sign Out</span>
@@ -482,9 +469,11 @@ export function PublicNavbar() {
               </div>
             ) : (
               /* Signed-out Discord Login Button */
-              <a
+              <LiquidButton
                 href="/api/auth/discord"
-                className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium text-white bg-[#5865F2] hover:bg-[#4752c4] transition-colors touch-manipulation"
+                tone="primary"
+                magnetic={0.16}
+                className="px-3.5 py-1.5 rounded-full text-xs font-medium"
               >
                 <svg
                   className="w-3.5 h-3.5 fill-current"
@@ -494,18 +483,18 @@ export function PublicNavbar() {
                   <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
                 </svg>
                 <span>Sign in with Discord</span>
-              </a>
+              </LiquidButton>
             )}
           </div>
 
           {/* ========================================================= */}
           {/* MOBILE MENU TOGGLE */}
           {/* ========================================================= */}
-          <div className="flex md:hidden items-center gap-2">
+          <div className="flex md:hidden items-center gap-2 relative z-10">
             {!authLoading && !currentUser && (
               <a
                 href="/api/auth/discord"
-                className="px-2.5 py-1 text-[11px] font-bold text-white bg-[#5865F2] rounded-md"
+                className="liquid-glass-btn liquid-btn-primary px-3 py-1.5 text-[11px] font-bold text-white rounded-full"
               >
                 Sign in
               </a>
@@ -513,10 +502,10 @@ export function PublicNavbar() {
 
             <button
               onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="p-2 rounded-lg bg-white/[0.04] text-slate-300 hover:text-white border border-white/10 focus:outline-none"
+              className="p-2 rounded-full liquid-glass liquid-glass-pill text-slate-200 hover:text-white focus:outline-none touch-manipulation"
               aria-label="Toggle navigation menu"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
         </div>
@@ -527,13 +516,13 @@ export function PublicNavbar() {
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={transition.expand}
-              className="md:hidden overflow-hidden"
+              initial={{ opacity: 0, y: -6, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.98 }}
+              transition={spring.liquid}
+              className="md:hidden mt-2 rounded-3xl liquid-glass-dropdown lg-chromatic overflow-hidden"
             >
-              <div className="py-4 border-t border-white/[0.08] space-y-3">
+              <div className="p-4 space-y-3">
             {currentUser && (
               <div className="px-3 py-2 bg-white/[0.02] border border-white/5 rounded-xl mb-2 flex items-center justify-between">
                 <div>
@@ -548,6 +537,7 @@ export function PublicNavbar() {
                 {isOwnerUser && (
                   <Link
                     href="/dashboard/admin"
+                    prefetch={false}
                     onClick={() => setMobileMenuOpen(false)}
                     className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1"
                   >
@@ -561,6 +551,7 @@ export function PublicNavbar() {
             <div className="grid grid-cols-2 gap-1.5">
               <Link
                 href="/dashboard/radio"
+                prefetch={false}
                 onClick={() => setMobileMenuOpen(false)}
                 className="col-span-2 px-3 py-2 rounded-lg text-xs font-semibold text-purple-300 bg-purple-500/10 border border-purple-500/20 hover:bg-purple-500/20 flex items-center gap-2"
               >
@@ -636,6 +627,7 @@ export function PublicNavbar() {
             <div className="pt-2 border-t border-white/[0.08] space-y-2">
               <Link
                 href="/dashboard"
+                prefetch={false}
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-white/[0.05] border border-white/10"
               >
@@ -646,6 +638,7 @@ export function PublicNavbar() {
               {(isOwnerUser || currentUser?.isAdmin) && (
                 <Link
                   href="/dashboard/admin"
+                  prefetch={false}
                   onClick={() => setMobileMenuOpen(false)}
                   className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/20"
                 >

@@ -21,7 +21,8 @@ import {
 } from "lucide-react";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
-import { transition } from "@/lib/motion-tokens";
+import { transition, spring } from "@/lib/motion-tokens";
+import { LiquidGlass, LiquidButton } from "@/components/liquid/LiquidSurface";
 
 interface FAQItem {
   question: string;
@@ -397,7 +398,7 @@ export default function FAQPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col overflow-x-hidden font-sans">
+      <div className="min-h-screen text-slate-100 flex flex-col overflow-x-hidden font-sans pb-16">
         <PublicNavbar />
 
         {/* Hero Section */}
@@ -405,10 +406,10 @@ export default function FAQPage() {
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={transition.enter}
+            transition={spring.liquid}
             className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#0c0f18] border border-white/[0.08] text-slate-300 font-mono text-[11px] mb-4">
+            <div className="liquid-glass liquid-glass-pill lg-chromatic inline-flex items-center gap-2 px-3 py-1 rounded-full text-slate-200 font-mono text-[11px] mb-4">
               <HelpCircle className="h-3.5 w-3.5 text-amber-400" />
               <span>Knowledge base</span>
             </div>
@@ -417,40 +418,43 @@ export default function FAQPage() {
               Frequently asked questions
             </h1>
 
-            <p className="mt-3 text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
+            <p className="mt-3 text-sm sm:text-base text-slate-300/85 max-w-2xl mx-auto leading-relaxed">
               Everything you need to know about the SyncInk Support Server, Ticket Bot, Voice Bot, SyncInk Radio, Security Shield, and AI Assistant.
             </p>
 
             {/* Quick Jump Buttons */}
             <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 text-xs">
-              <Link
+              <LiquidButton
                 href="/rules"
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white/[0.04] border border-white/[0.08] text-slate-200 hover:bg-white/[0.08] hover:text-white transition-colors touch-manipulation"
+                tone="glass"
+                physicsGroup="faq-hero-cta"
+                className="h-9 px-4 rounded-full font-medium"
               >
-                <BookOpen className="h-3.5 w-3.5 text-slate-400" />
+                <BookOpen className="h-3.5 w-3.5 text-slate-300" />
                 <span>Read Server Rules</span>
-              </Link>
+              </LiquidButton>
 
-              <a
+              <LiquidButton
                 href="https://discord.com/channels/1520457643842342912/1520460624864350218"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#5865F2] hover:bg-[#4752c4] text-white font-medium transition-colors touch-manipulation"
+                external
+                tone="primary"
+                physicsGroup="faq-hero-cta"
+                className="h-9 px-4 rounded-full font-medium"
               >
                 <span>Discord #faq channel</span>
                 <ExternalLink className="h-3 w-3" />
-              </a>
+              </LiquidButton>
             </div>
 
             {/* Search Bar */}
             <div className="mt-7 max-w-md mx-auto relative">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none z-10" />
               <input
                 type="text"
                 placeholder="Search FAQ (e.g. ticket, voice, radio, ai, apply)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full h-10 bg-[#0c0f18] border border-white/[0.1] rounded-lg pl-10 pr-4 text-base sm:text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                className="liquid-glass-input w-full h-10 rounded-full pl-10 pr-4 text-base sm:text-xs text-white placeholder-slate-400 focus:outline-none"
               />
             </div>
           </motion.div>
@@ -463,7 +467,7 @@ export default function FAQPage() {
             return (
               <div key={sIdx} className="space-y-3.5">
                 <div className="flex items-center gap-2.5 border-b border-white/[0.08] pb-3">
-                  <span className={`p-1.5 rounded-lg border ${section.color}`}>
+                  <span className={`p-1.5 rounded-xl border ${section.color}`}>
                     <Icon className="h-4 w-4" />
                   </span>
                   <h2 className="text-base sm:text-lg font-semibold text-white tracking-tight">
@@ -471,7 +475,7 @@ export default function FAQPage() {
                   </h2>
                 </div>
 
-                <div className="space-y-2.5">
+                <LiquidGlass variant="surface" className="rounded-2xl overflow-hidden divide-y divide-white/[0.06]">
                   {section.items.map((item, iIdx) => {
                     const itemKey = `${sIdx}-${iIdx}`;
                     const isOpen = Boolean(openItems[itemKey]);
@@ -479,23 +483,19 @@ export default function FAQPage() {
                     return (
                       <div
                         key={iIdx}
-                        className={`rounded-xl border overflow-hidden transition-colors ${
-                          isOpen
-                            ? "border-white/[0.14] bg-[#0c0f18]"
-                            : "border-white/[0.08] bg-[#0c0f18]/70 hover:border-white/[0.12]"
-                        }`}
+                        className={isOpen ? "bg-white/[0.025]" : "hover:bg-white/[0.015] transition-colors"}
                       >
                         <button
                           type="button"
                           onClick={() => toggleItem(itemKey)}
                           aria-expanded={isOpen}
-                          className="w-full px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between text-left hover:bg-white/[0.02] transition-colors focus:outline-none touch-manipulation"
+                          className="w-full px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 touch-manipulation relative z-10"
                         >
                           <span className="text-sm font-medium text-white pr-4">
                             {item.question}
                           </span>
                           <ChevronDown
-                            className={`h-4 w-4 text-slate-400 flex-shrink-0 transition-transform duration-200 ${
+                            className={`h-4 w-4 text-slate-300 flex-shrink-0 transition-transform duration-200 ${
                               isOpen ? "rotate-180 text-white" : ""
                             }`}
                           />
@@ -508,9 +508,9 @@ export default function FAQPage() {
                               animate={{ height: "auto", opacity: 1 }}
                               exit={{ height: 0, opacity: 0 }}
                               transition={transition.expand}
-                              className="overflow-hidden"
+                              className="overflow-hidden relative z-10"
                             >
-                              <div className="px-4 sm:px-5 pb-4 pt-3 border-t border-white/[0.06] text-slate-300">
+                              <div className="px-4 sm:px-5 pb-4 pt-3 border-t border-white/[0.07] text-slate-300">
                                 {item.answer}
                               </div>
                             </motion.div>
@@ -519,39 +519,42 @@ export default function FAQPage() {
                       </div>
                     );
                   })}
-                </div>
+                </LiquidGlass>
               </div>
             );
           })}
 
           {/* Still have questions banner */}
-          <section className="rounded-xl border border-white/[0.08] bg-[#0c0f18] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-5 text-center sm:text-left">
-            <div className="space-y-1.5">
+          <LiquidGlass variant="surface" accent="blue" physics className="rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-5 text-center sm:text-left">
+            <div className="space-y-1.5 relative z-10">
               <h3 className="text-base font-semibold text-white">
                 Still have a question not covered here?
               </h3>
-              <p className="text-xs text-slate-400 max-w-lg leading-relaxed">
+              <p className="text-xs text-slate-300/85 max-w-lg leading-relaxed">
                 Our support team and AI assistant are available on Discord to help with bot setup, permissions, or recovery requests.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0">
-              <a
+            <div className="flex flex-wrap items-center justify-center gap-2.5 shrink-0 relative z-10">
+              <LiquidButton
                 href="https://discord.com/channels/1520457643842342912/1520460764937322566"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="h-9 px-4 rounded-lg text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 transition-colors inline-flex items-center touch-manipulation"
+                external
+                tone="primary"
+                physicsGroup="faq-foot-cta"
+                className="h-9 px-4 rounded-full text-xs font-medium"
               >
                 Open Support Ticket
-              </a>
-              <Link
+              </LiquidButton>
+              <LiquidButton
                 href="/rules"
-                className="h-9 px-4 rounded-lg text-xs font-medium text-slate-200 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-colors inline-flex items-center touch-manipulation"
+                tone="glass"
+                physicsGroup="faq-foot-cta"
+                className="h-9 px-4 rounded-full text-xs font-medium"
               >
                 Read Rules
-              </Link>
+              </LiquidButton>
             </div>
-          </section>
+          </LiquidGlass>
         </main>
 
         <PublicFooter />

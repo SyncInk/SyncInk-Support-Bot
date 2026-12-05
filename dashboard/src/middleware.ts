@@ -96,7 +96,13 @@ export function middleware(request: NextRequest) {
 
     // If unauthenticated, redirect to login page server-side immediately
     if (!isAuthenticated) {
-      const loginUrl = new URL("/login", request.url);
+      const host = request.headers.get("x-forwarded-host") || request.headers.get("host");
+      const proto =
+        request.headers.get("x-forwarded-proto") ||
+        request.nextUrl.protocol.replace(":", "") ||
+        "http";
+      const baseOrigin = host ? `${proto}://${host}` : request.url;
+      const loginUrl = new URL("/login", baseOrigin);
       loginUrl.searchParams.set("redirect", pathname);
       return NextResponse.redirect(loginUrl);
     }

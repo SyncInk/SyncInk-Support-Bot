@@ -5,7 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
-import { transition } from "@/lib/motion-tokens";
+import { spring, transition } from "@/lib/motion-tokens";
+import { LiquidButton, LiquidCluster } from "@/components/liquid/LiquidSurface";
 import {
   Shield,
   BookOpen,
@@ -63,19 +64,23 @@ export function TicketMarketingFrame({
     { href: "/dashboard/tickets/terms", label: "Terms of Service", icon: FileText, id: "terms" },
   ];
 
+  const activeId =
+    navLinks.find((n) => pathname === n.href || active === n.id)?.id || "";
+
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen bg-[#060812] text-slate-100 flex flex-col font-sans overflow-x-hidden selection:bg-[#8b4cff]/30 selection:text-white">
-      {/* Sticky Full-Width Navbar */}
-      <header className="sticky top-0 z-50 w-full border-b border-white/[0.08] bg-[#060812]/90 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+    <div className="min-h-screen text-slate-100 flex flex-col font-sans overflow-x-hidden selection:bg-[#8b4cff]/30 selection:text-white">
+      {/* Sticky Floating Liquid Glass Navigation Capsule */}
+      <header className="sticky top-3 z-50 w-full px-3 sm:px-6 lg:px-8 pointer-events-none">
+        <div className="max-w-7xl mx-auto pointer-events-auto">
+          <div className="liquid-glass liquid-glass-capsule lg-chromatic rounded-full px-3 sm:px-5 h-14 sm:h-[60px] flex items-center justify-between gap-2 relative">
             {/* Brand Logo & Name */}
             <Link
               href="/dashboard/tickets"
-              className="flex items-center gap-3 group focus:outline-none"
+              prefetch={false}
+              className="flex items-center gap-3 group focus:outline-none relative z-10"
             >
-              <div className="relative flex h-9 w-9 items-center justify-center rounded-lg bg-[#0c0f18] border border-white/[0.08] group-hover:border-white/[0.16] transition-colors">
+              <div className="relative flex h-9 w-9 items-center justify-center rounded-full liquid-glass liquid-glass-pill group-hover:scale-105 transition-transform">
                 <Image
                   src="/syncink-main-logo.png"
                   alt="SyncInk"
@@ -86,10 +91,10 @@ export function TicketMarketingFrame({
               </div>
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-sm sm:text-base font-semibold text-white tracking-tight group-hover:text-blue-400 transition-colors">
+                  <span className="text-sm sm:text-base font-semibold text-white tracking-tight group-hover:text-blue-300 transition-colors">
                     SyncInk Ticket
                   </span>
-                  <span className="px-1.5 py-0.5 text-[10px] font-mono bg-white/[0.04] text-slate-300 border border-white/[0.08] rounded">
+                  <span className="px-2 py-0.5 text-[10px] font-mono bg-white/[0.06] text-slate-200 border border-white/[0.12] rounded-full">
                     Tickets
                   </span>
                 </div>
@@ -99,8 +104,74 @@ export function TicketMarketingFrame({
               </div>
             </Link>
 
-            {/* Desktop Navigation Links */}
-            <nav className="hidden lg:flex items-center gap-1">
+            {/* Desktop Liquid Metaball Navigation */}
+            <nav className="hidden lg:flex items-center relative z-10">
+              <LiquidCluster
+                activeId={activeId}
+                className="p-1 rounded-full bg-white/[0.03] border border-white/[0.08]"
+                pillTint="rgba(139, 92, 246, 0.38)"
+                items={navLinks.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = pathname === item.href || active === item.id;
+                  return {
+                    id: item.id,
+                    href: item.href,
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Icon className={`h-3.5 w-3.5 ${isActive ? "text-blue-300" : "text-slate-400"}`} />
+                        <span>{item.label}</span>
+                      </span>
+                    ),
+                  };
+                })}
+              />
+            </nav>
+
+            {/* Right Action Buttons */}
+            <div className="hidden sm:flex items-center gap-2 relative z-10">
+              <LiquidButton
+                href="/dashboard/tickets"
+                tone="glass"
+                magnetic={0.14}
+                className="px-3.5 py-1.5 rounded-full text-xs font-medium"
+              >
+                <Shield className="h-3.5 w-3.5 text-slate-300" />
+                <span>Ticket Console</span>
+              </LiquidButton>
+              <LiquidButton
+                href={SUPPORT_URL}
+                external
+                tone="primary"
+                magnetic={0.16}
+                className="px-3.5 py-1.5 rounded-full text-xs font-medium"
+              >
+                <MessageSquare className="h-3.5 w-3.5" />
+                <span>Join Discord</span>
+              </LiquidButton>
+            </div>
+
+            {/* Mobile Menu Button */}
+            <button
+              type="button"
+              className="lg:hidden relative z-10 p-2 rounded-full liquid-glass liquid-glass-pill text-slate-300 hover:text-white transition-colors touch-manipulation"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label="Toggle navigation menu"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+
+          {/* Mobile Navigation Drawer */}
+          <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -6, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.98 }}
+              transition={spring.liquid}
+              className="lg:hidden mt-2 overflow-hidden rounded-3xl liquid-glass-dropdown lg-chromatic"
+            >
+            <div className="px-4 pt-3 pb-5 space-y-1">
               {navLinks.map((item) => {
                 const Icon = item.icon;
                 const isActive = pathname === item.href || active === item.id;
@@ -108,112 +179,47 @@ export function TicketMarketingFrame({
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium transition-colors touch-manipulation ${
                       isActive
-                        ? "bg-white/[0.08] text-white border border-white/[0.12]"
-                        : "text-slate-300 hover:text-white hover:bg-white/[0.04]"
+                        ? "bg-white/[0.1] text-white border border-white/[0.15]"
+                        : "text-slate-300 hover:text-white hover:bg-white/[0.06]"
                     }`}
                   >
-                    <Icon
-                      className={`h-3.5 w-3.5 ${
-                        isActive ? "text-blue-400" : "text-slate-400"
-                      }`}
-                    />
+                    <Icon className={`h-4 w-4 ${isActive ? "text-blue-400" : "text-slate-400"}`} />
                     <span>{item.label}</span>
                   </Link>
                 );
               })}
-            </nav>
-
-            {/* Right Action Buttons */}
-            <div className="hidden sm:flex items-center gap-2">
-              <Link
-                href="/dashboard/tickets"
-                className="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium text-white bg-[#0c0f18] border border-white/[0.08] hover:border-white/[0.16] hover:bg-white/[0.04] transition-colors touch-manipulation"
-              >
-                <Shield className="h-3.5 w-3.5 text-slate-400" />
-                <span>Ticket Console</span>
-              </Link>
-              <a
-                href={SUPPORT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium text-white bg-[#5865F2] hover:bg-[#4752c4] transition-colors touch-manipulation"
-              >
-                <MessageSquare className="h-3.5 w-3.5" />
-                <span>Join Discord</span>
-              </a>
-            </div>
-
-            {/* Mobile Menu Button */}
-            <button
-              type="button"
-              className="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors touch-manipulation"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle navigation menu"
-            >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Navigation Drawer */}
-        <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={transition.expand}
-            className="lg:hidden overflow-hidden border-t border-white/[0.08] bg-[#0c0f18]"
-          >
-          <div className="px-4 pt-3 pb-5 space-y-1">
-            {navLinks.map((item) => {
-              const Icon = item.icon;
-              const isActive = pathname === item.href || active === item.id;
-              return (
+              <div className="pt-3 border-t border-white/[0.08] flex flex-col gap-2">
                 <Link
-                  key={item.href}
-                  href={item.href}
+                  href="/dashboard/tickets"
+                  prefetch={false}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors touch-manipulation ${
-                    isActive
-                      ? "bg-white/[0.08] text-white border border-white/[0.12]"
-                      : "text-slate-300 hover:text-white hover:bg-white/[0.04]"
-                  }`}
+                  className="liquid-glass-btn liquid-btn-glass flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-white"
                 >
-                  <Icon className={`h-4 w-4 ${isActive ? "text-blue-400" : "text-slate-400"}`} />
-                  <span>{item.label}</span>
+                  <Shield className="h-4 w-4 text-slate-300" />
+                  <span>Ticket Console</span>
                 </Link>
-              );
-            })}
-            <div className="pt-3 border-t border-white/[0.08] flex flex-col gap-2">
-              <Link
-                href="/dashboard/tickets"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg text-xs font-medium text-white bg-white/[0.04] border border-white/[0.08]"
-              >
-                <Shield className="h-4 w-4 text-slate-300" />
-                <span>Ticket Console</span>
-              </Link>
-              <a
-                href={SUPPORT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg text-xs font-medium text-white bg-[#5865F2]"
-              >
-                <MessageSquare className="h-4 w-4" />
-                <span>Join Discord Support</span>
-              </a>
+                <a
+                  href={SUPPORT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="liquid-glass-btn liquid-btn-primary flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium text-white"
+                >
+                  <MessageSquare className="h-4 w-4" />
+                  <span>Join Discord Support</span>
+                </a>
+              </div>
             </div>
-          </div>
-          </motion.div>
-        )}
-        </AnimatePresence>
+            </motion.div>
+          )}
+          </AnimatePresence>
+        </div>
       </header>
 
       {/* Hero Section */}
-      <section className="pt-12 pb-12 border-b border-white/[0.08]">
+      <section className="pt-12 pb-10 border-b border-white/[0.08]">
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -221,7 +227,7 @@ export function TicketMarketingFrame({
           className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center"
         >
           {eyebrow && (
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#0c0f18] border border-white/[0.08] text-slate-300 font-mono text-[11px] mb-4">
+            <div className="liquid-glass liquid-glass-pill lg-chromatic inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-slate-200 font-mono text-[11px] mb-4">
               {eyebrowIcon || <Sparkles className="h-3.5 w-3.5 text-blue-400" />}
               <span>{eyebrow}</span>
             </div>
@@ -240,12 +246,20 @@ export function TicketMarketingFrame({
               {actions.map((act, i) => {
                 const isPrimary = act.tone !== "secondary";
                 const btnClass = isPrimary
-                  ? "inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium transition-colors touch-manipulation"
-                  : "inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-white/[0.04] border border-white/[0.08] hover:border-white/[0.16] text-slate-200 hover:text-white transition-colors font-medium touch-manipulation";
+                  ? "liquid-glass-btn liquid-btn-primary inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-white font-medium touch-manipulation"
+                  : "liquid-glass-btn liquid-btn-glass inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-slate-100 font-medium touch-manipulation";
 
                 if (act.to) {
+                  const isProtectedDashboard =
+                    act.to === "/dashboard/tickets" ||
+                    (act.to.startsWith("/dashboard") && !act.to.startsWith("/dashboard/tickets/"));
                   return (
-                    <Link key={i} href={act.to} className={btnClass}>
+                    <Link
+                      key={i}
+                      href={act.to}
+                      prefetch={isProtectedDashboard ? false : undefined}
+                      className={btnClass}
+                    >
                       <span>{act.label}</span>
                     </Link>
                   );

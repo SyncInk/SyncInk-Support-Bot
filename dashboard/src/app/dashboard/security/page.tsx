@@ -3,6 +3,8 @@
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { MotionConfig } from "framer-motion";
+import { LiquidGlass, LiquidButton } from "@/components/liquid/LiquidSurface";
 import {
   Shield,
   ShieldAlert,
@@ -1138,45 +1140,55 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-background text-slate-400">
-        <div className="relative">
-          <div className="h-16 w-16 animate-spin rounded-full border-2 border-brand-red border-t-transparent" />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <Shield className="h-6 w-6 text-brand-red animate-pulse" />
+      <MotionConfig reducedMotion="user">
+      <div className="flex min-h-screen flex-col items-center justify-center text-slate-400 relative">
+        <LiquidGlass variant="modal" accent="red" className="p-8 rounded-2xl flex flex-col items-center text-center">
+          <div className="relative">
+            <div className="h-16 w-16 animate-spin rounded-full border-2 border-brand-red border-t-transparent" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Shield className="h-6 w-6 text-brand-red animate-pulse" />
+            </div>
           </div>
-        </div>
-        <p className="mt-4 font-mono text-sm tracking-wider text-slate-300">
-          INITIALIZING CYBER DEFENSE TERMINAL...
-        </p>
+          <p className="mt-4 font-mono text-sm tracking-wider text-slate-200">
+            INITIALIZING CYBER DEFENSE TERMINAL...
+          </p>
+        </LiquidGlass>
       </div>
+      </MotionConfig>
     );
   }
 
   if (!currentUser) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-brand-red/10 border border-brand-red/30 flex items-center justify-center mb-4 shadow-[0_0_25px_rgba(231,76,60,0.2)]">
-          <ShieldAlert className="w-8 h-8 text-brand-red" />
-        </div>
-        <h2 className="text-xl font-bold text-white mb-2">Authentication Required</h2>
-        <p className="text-sm text-slate-400 max-w-md mb-6 leading-relaxed">
-          You must be signed in with your Discord account or provide an administrator passkey to access the security command center.
-        </p>
-        <div className="flex items-center gap-3">
-          <Link
-            href="/login"
-            className="px-6 py-2.5 rounded-xl bg-brand-red hover:bg-brand-crimson text-white font-bold text-sm transition-all shadow-glow"
-          >
-            Sign In with Discord
-          </Link>
-          <Link
-            href="/"
-            className="px-6 py-2.5 rounded-xl bg-surface-card hover:bg-surface border border-border text-slate-300 font-bold text-sm transition-all"
-          >
-            Back to Home
-          </Link>
-        </div>
+      <MotionConfig reducedMotion="user">
+      <div className="flex min-h-screen flex-col items-center justify-center px-4 text-center relative">
+        <LiquidGlass variant="modal" accent="red" className="max-w-md w-full p-8 rounded-2xl flex flex-col items-center">
+          <div className="w-16 h-16 rounded-2xl bg-brand-red/15 border border-brand-red/35 flex items-center justify-center mb-4 shadow-[0_0_25px_rgba(231,76,60,0.25)]">
+            <ShieldAlert className="w-8 h-8 text-brand-red" />
+          </div>
+          <h2 className="text-xl font-bold text-white mb-2">Authentication Required</h2>
+          <p className="text-sm text-slate-300/90 max-w-md mb-6 leading-relaxed">
+            You must be signed in with your Discord account or provide an administrator passkey to access the security command center.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <LiquidButton
+              href="/login"
+              tone="danger"
+              className="px-6 py-2.5 rounded-full font-bold text-sm"
+            >
+              Sign In with Discord
+            </LiquidButton>
+            <LiquidButton
+              href="/"
+              tone="glass"
+              className="px-6 py-2.5 rounded-full font-bold text-sm text-slate-200"
+            >
+              Back to Home
+            </LiquidButton>
+          </div>
+        </LiquidGlass>
       </div>
+      </MotionConfig>
     );
   }
 
@@ -1184,20 +1196,21 @@ export default function DashboardPage() {
   const isLockdown = raidState === "LOCKDOWN";
 
   return (
-    <div className="min-h-screen bg-[#07090e] text-slate-100 flex flex-col lg:flex-row selection:bg-brand-red/30 selection:text-white">
+    <MotionConfig reducedMotion="user">
+    <div className="min-h-screen text-slate-100 flex flex-col lg:flex-row selection:bg-brand-red/30 selection:text-white relative">
       {/* --- IN-APP TOAST SYSTEM --- */}
       <div className="fixed top-4 right-4 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none">
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto flex items-start gap-3 rounded-2xl border p-4 shadow-2xl backdrop-blur-xl transition-all duration-300 animate-in slide-in-from-top-4 ${
+            className={`pointer-events-auto flex items-start gap-3 rounded-2xl border p-4 liquid-glass lg-chromatic transition-all duration-300 animate-in slide-in-from-top-4 ${
               t.type === "success"
-                ? "border-emerald-500/40 bg-emerald-950/80 text-emerald-300 shadow-emerald-950/50"
+                ? "border-emerald-400/45 bg-emerald-950/65 text-emerald-200"
                 : t.type === "error"
-                ? "border-red-500/50 bg-red-950/85 text-red-300 shadow-red-950/60"
+                ? "border-red-400/50 bg-red-950/70 text-red-200"
                 : t.type === "warning"
-                ? "border-amber-500/40 bg-amber-950/80 text-amber-300 shadow-amber-950/50"
-                : "border-cyan-500/40 bg-slate-900/90 text-cyan-300 shadow-cyan-950/50"
+                ? "border-amber-400/45 bg-amber-950/65 text-amber-200"
+                : "border-cyan-400/45 bg-slate-900/75 text-cyan-200"
             }`}
           >
             {t.type === "success" && <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400 mt-0.5" />}
@@ -1220,8 +1233,8 @@ export default function DashboardPage() {
 
       {/* --- CONFIRMATION MODAL --- */}
       {confirmModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="glass-card max-w-md w-full rounded-2xl border border-border p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-lg animate-in fade-in duration-200">
+          <div className="liquid-glass liquid-glass-modal lg-chromatic max-w-md w-full rounded-2xl p-6 space-y-4">
             <div className="flex items-center gap-3">
               <div
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
@@ -1237,22 +1250,22 @@ export default function DashboardPage() {
                 <p className="text-xs text-slate-400 mt-0.5">Authorization Verification Required</p>
               </div>
             </div>
-            <p className="text-sm text-slate-300 leading-relaxed">{confirmModal.message}</p>
+            <p className="text-sm text-slate-200 leading-relaxed">{confirmModal.message}</p>
             <div className="flex justify-end gap-2.5 pt-2">
               <button
                 onClick={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
-                className="rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-slate-300 hover:text-white transition-colors"
+                className="liquid-glass-btn rounded-full px-4 py-2 text-xs font-semibold text-slate-200"
               >
                 Cancel
               </button>
               <button
                 onClick={confirmModal.onConfirm}
-                className={`rounded-xl px-4 py-2 text-xs font-bold transition-all shadow-lg active:scale-95 ${
+                className={`liquid-glass-btn rounded-full px-5 py-2 text-xs font-bold ${
                   confirmModal.confirmVariant === "danger"
-                    ? "bg-red-600 hover:bg-red-500 text-white shadow-red-950/50"
+                    ? "liquid-btn-danger"
                     : confirmModal.confirmVariant === "warning"
-                    ? "bg-amber-600 hover:bg-amber-500 text-white shadow-amber-950/50"
-                    : "bg-brand-red hover:bg-brand-crimson text-white shadow-brand-red/40"
+                    ? "liquid-btn-amber"
+                    : "liquid-btn-danger"
                 }`}
               >
                 {confirmModal.confirmLabel}
@@ -1265,7 +1278,7 @@ export default function DashboardPage() {
       {/* ========================================================= */}
       {/* DESKTOP SIDE PANEL (>= lg) */}
       {/* ========================================================= */}
-      <aside className="hidden lg:flex flex-col justify-between w-64 xl:w-72 bg-[#07090f] border-r border-border/70 p-4 shrink-0 sticky top-0 h-screen overflow-y-auto z-30">
+      <aside className="hidden lg:flex flex-col justify-between w-64 xl:w-72 liquid-glass liquid-glass-panel border-r border-white/[0.08] p-4 shrink-0 sticky top-0 h-screen overflow-y-auto z-30">
         <div className="space-y-5">
           {/* Brand & Server Header */}
           <div className="pb-4 border-b border-border/70">
@@ -1529,7 +1542,7 @@ export default function DashboardPage() {
       {/* ========================================================= */}
       {/* MOBILE COMPACT TOP BAR (< lg) */}
       {/* ========================================================= */}
-      <header className="lg:hidden sticky top-0 z-40 border-b border-border/70 bg-[#07090e]/95 backdrop-blur-xl px-4 py-3 flex items-center justify-between">
+      <header className="lg:hidden sticky top-2 z-40 mx-3 mt-2 rounded-full liquid-glass liquid-glass-capsule lg-chromatic px-4 py-2.5 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => setMobileNavOpen(true)}
@@ -1587,7 +1600,7 @@ export default function DashboardPage() {
           onClick={() => setMobileNavOpen(false)}
         >
           <div
-            className="w-[84%] max-w-[320px] h-full bg-[#07090f] border-r border-border/80 p-5 flex flex-col justify-between overflow-y-auto shadow-2xl animate-in slide-in-from-left duration-250"
+            className="w-[84%] max-w-[320px] h-full liquid-glass liquid-glass-modal border-r border-white/[0.1] p-5 flex flex-col justify-between overflow-y-auto animate-in slide-in-from-left duration-250"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="space-y-5">
@@ -4354,8 +4367,8 @@ export default function DashboardPage() {
 
     {/* --- MEMBER INTELLIGENCE DETAIL MODAL --- */}
     {selectedMemberId && (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-        <div className="glass-card max-w-2xl w-full rounded-2xl border border-border p-6 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-lg animate-in fade-in duration-200">
+        <div className="liquid-glass liquid-glass-modal lg-chromatic max-w-2xl w-full rounded-2xl p-6 space-y-6 max-h-[90vh] overflow-y-auto">
           {/* Header */}
           <div className="flex items-start justify-between gap-4 pb-4 border-b border-border">
             <div className="flex items-center gap-3.5">
@@ -4625,6 +4638,7 @@ export default function DashboardPage() {
     )}
   </main>
     </div>
+    </MotionConfig>
   );
 }
 
@@ -4648,10 +4662,10 @@ function NavTab({
   return (
     <button
       onClick={onClick}
-      className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-xs font-bold rounded-xl transition-all text-left ${
+      className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-xs font-bold rounded-2xl transition-all text-left lg-physics-active ${
         active
-          ? "bg-brand-red text-white shadow-glow"
-          : "text-slate-400 hover:text-slate-200 hover:bg-surface-hover"
+          ? "liquid-glass-btn liquid-btn-danger text-white shadow-[0_6px_22px_rgba(239,68,68,0.28)]"
+          : "text-slate-300 hover:text-white hover:bg-white/[0.06] border border-transparent hover:border-white/[0.08]"
       }`}
     >
       <div className="flex items-center gap-2.5 truncate">
