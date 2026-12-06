@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
 
 const PLATFORM_LINKS = [
   { label: "About", href: "/about" },
@@ -102,13 +102,12 @@ export function PublicFooter() {
               </a>
 
               <a
-                href="https://github.com/SyncInk"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="liquid-glass liquid-glass-pill inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] text-slate-300 hover:text-white transition-colors touch-manipulation"
+                href="mailto:support@syncink.site"
+                aria-label="Email SyncInk Business Support at support@syncink.site"
+                className="liquid-glass liquid-glass-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] text-slate-200 hover:text-white transition-colors touch-manipulation"
               >
-                <span>GitHub</span>
-                <ArrowUpRight className="w-3 h-3 text-slate-400" />
+                <Mail className="w-3 h-3 text-blue-300 shrink-0" />
+                <span>support@syncink.site</span>
               </a>
             </div>
           </div>

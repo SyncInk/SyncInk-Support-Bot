@@ -125,9 +125,14 @@ export default function RootLayout({
           width: 512,
           height: 512,
         },
+        email: "support@syncink.site",
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "customer support",
+          email: "support@syncink.site",
+        },
         sameAs: [
           "https://discord.gg/PmxfJwmQuB",
-          "https://github.com/SyncInk",
         ],
         description:
           "SyncInk builds professional Discord bots, automation tools, dashboards and community solutions for modern online communities.",

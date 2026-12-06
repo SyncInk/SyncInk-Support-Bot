@@ -63,9 +63,14 @@ const aboutJsonLd = {
         "@type": "ImageObject",
         url: "https://syncink.site/favicon.png",
       },
+      email: "support@syncink.site",
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        email: "support@syncink.site",
+      },
       sameAs: [
         "https://discord.gg/PmxfJwmQuB",
-        "https://github.com/SyncInk",
       ],
       description:
         "SyncInk builds professional Discord bots, automation tools, dashboards and community solutions for modern online communities.",

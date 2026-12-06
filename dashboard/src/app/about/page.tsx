@@ -19,6 +19,8 @@ import {
   HelpCircle,
   Sparkles,
   ArrowRight,
+  ArrowUpRight,
+  Mail,
   Server,
   Zap,
   Terminal,
@@ -823,22 +825,21 @@ export default function AboutPage() {
               ))}
 
               <a
-                href="https://github.com/SyncInk"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="mailto:support@syncink.site"
                 className="group p-5 rounded-xl bg-white/[0.015] border border-white/[0.06] hover:border-white/[0.15] hover:bg-white/[0.03] transition-all space-y-2.5 touch-manipulation"
               >
                 <div className="flex items-center justify-between">
                   <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-slate-200">
-                    <Terminal className="w-4 h-4" />
+                    <Mail className="w-4 h-4" />
                   </div>
-                  <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-white transition-colors" />
+                  <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-white transition-colors" />
                 </div>
                 <h3 className="text-sm font-semibold text-white">
-                  GitHub Organization
+                  Business Email
                 </h3>
                 <p className="text-xs text-slate-300/85 leading-relaxed">
-                  Official open repositories, issue tracking, and updates from the SyncInk development team.
+                  Official support, partnerships, and business inquiries via{" "}
+                  <span className="font-mono text-white">support@syncink.site</span>.
                 </p>
               </a>
             </div>
