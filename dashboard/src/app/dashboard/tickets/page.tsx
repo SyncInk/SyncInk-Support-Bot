@@ -59,6 +59,7 @@ import {
   X
 } from "lucide-react";
 import { DiscordTranscriptViewer, TranscriptTicket } from "@/components/DiscordTranscriptViewer";
+import { TICKET_BACKEND_PUBLIC_URL } from "@/lib/ticket-backend";
 
 // Types
 interface DiscordUser {
@@ -588,10 +589,10 @@ export default function NativeTicketDashboardPage() {
 
       let res = await fetch(proxyUrl);
       if (!res.ok) {
-        // Direct Render backend fallback with guildId if available
+        // Direct Cloudflare Tunnel backend fallback with guildId if available
         const fallbackUrl = gId
-          ? `https://syncink-ticket.onrender.com/api/guilds/${gId}/tickets/${ticketId}/transcript`
-          : `https://syncink-ticket.onrender.com/api/transcripts/${ticketId}`;
+          ? `${TICKET_BACKEND_PUBLIC_URL}/api/guilds/${gId}/tickets/${ticketId}/transcript`
+          : `${TICKET_BACKEND_PUBLIC_URL}/api/transcripts/${ticketId}`;
         res = await fetch(fallbackUrl);
       }
 
@@ -658,8 +659,8 @@ export default function NativeTicketDashboardPage() {
         }
         if (!res || !res.ok) {
           const directUrl = targetGuildId
-            ? `https://syncink-ticket.onrender.com/api/guilds/${targetGuildId}/tickets/${ticketId}/transcript`
-            : `https://syncink-ticket.onrender.com/api/transcripts/${ticketId}`;
+            ? `${TICKET_BACKEND_PUBLIC_URL}/api/guilds/${targetGuildId}/tickets/${ticketId}/transcript`
+            : `${TICKET_BACKEND_PUBLIC_URL}/api/transcripts/${ticketId}`;
           res = await fetch(directUrl);
         }
 
@@ -857,11 +858,11 @@ export default function NativeTicketDashboardPage() {
         headers
       }).catch(() => null);
 
-      // 2. If proxy returns 502/404 or fails, try direct Render backend
+      // 2. If proxy returns 502/404 or fails, try direct Cloudflare Tunnel backend
       if (!res || !res.ok) {
         const directUrl = activeToken
-          ? `https://syncink-ticket.onrender.com/api/auth/me?token=${encodeURIComponent(activeToken)}`
-          : "https://syncink-ticket.onrender.com/api/auth/me";
+          ? `${TICKET_BACKEND_PUBLIC_URL}/api/auth/me?token=${encodeURIComponent(activeToken)}`
+          : `${TICKET_BACKEND_PUBLIC_URL}/api/auth/me`;
         res = await fetch(directUrl, {
           credentials: "include",
           headers
@@ -892,8 +893,8 @@ export default function NativeTicketDashboardPage() {
 
   const handleLogin = () => {
     const returnTarget = encodeURIComponent(window.location.origin + "/dashboard/tickets");
-    // Direct OAuth endpoint avoids Vercel 15s serverless proxy timeout during backend cold starts
-    window.location.href = `https://syncink-ticket.onrender.com/api/auth/login?redirect=${returnTarget}`;
+    // Direct OAuth endpoint avoids Vercel serverless proxy timeout
+    window.location.href = `${TICKET_BACKEND_PUBLIC_URL}/api/auth/login?redirect=${returnTarget}`;
   };
 
   const handleLogout = async () => {
@@ -902,7 +903,7 @@ export default function NativeTicketDashboardPage() {
       localStorage.removeItem("syncink_selected_guild");
     }
     const returnTarget = encodeURIComponent(window.location.origin + "/dashboard/tickets");
-    window.location.href = `https://syncink-ticket.onrender.com/api/auth/logout?redirect=${returnTarget}`;
+    window.location.href = `${TICKET_BACKEND_PUBLIC_URL}/api/auth/logout?redirect=${returnTarget}`;
   };
 
   // Fetch Guild Data Snapshot
@@ -919,9 +920,9 @@ export default function NativeTicketDashboardPage() {
         headers
       }).catch(() => null);
 
-      // 2. Fall back to direct Render backend
+      // 2. Fall back to direct Cloudflare Tunnel backend
       if (!res || !res.ok) {
-        res = await fetch(`https://syncink-ticket.onrender.com/api/guilds/${guildId}/bootstrap?_t=${Date.now()}${tokenParam}`, {
+        res = await fetch(`${TICKET_BACKEND_PUBLIC_URL}/api/guilds/${guildId}/bootstrap?_t=${Date.now()}${tokenParam}`, {
           credentials: "include",
           headers
         }).catch(() => null);
@@ -1108,7 +1109,7 @@ export default function NativeTicketDashboardPage() {
       }).catch(() => null);
 
       if (!res || !res.ok) {
-        res = await fetch(`https://syncink-ticket.onrender.com/api/guilds/${selectedGuildId}/settings${tokenParam}`, {
+        res = await fetch(`${TICKET_BACKEND_PUBLIC_URL}/api/guilds/${selectedGuildId}/settings${tokenParam}`, {
           method: "POST",
           headers,
           credentials: "include",
@@ -1146,7 +1147,7 @@ export default function NativeTicketDashboardPage() {
       }).catch(() => null);
 
       if (!res || !res.ok) {
-        res = await fetch(`https://syncink-ticket.onrender.com/api/guilds/${selectedGuildId}/panel/deploy${tokenParam}`, {
+        res = await fetch(`${TICKET_BACKEND_PUBLIC_URL}/api/guilds/${selectedGuildId}/panel/deploy${tokenParam}`, {
           method: "POST",
           headers,
           credentials: "include",

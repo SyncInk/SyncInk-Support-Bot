@@ -7,6 +7,7 @@ import { ArrowLeft, Shield, Lock, Sparkles, RefreshCw } from "lucide-react";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { DiscordTranscriptViewer, TranscriptTicket } from "@/components/DiscordTranscriptViewer";
+import { TICKET_BACKEND_PUBLIC_URL } from "@/lib/ticket-backend";
 
 export default function StandaloneTranscriptPage() {
   const params = useParams();
@@ -33,11 +34,11 @@ export default function StandaloneTranscriptPage() {
         res = await fetch(`/api/tickets/transcripts/${ticketId}`);
       }
 
-      // 3. Direct Render backend fallback
+      // 3. Direct Cloudflare Tunnel backend fallback
       if (!res || !res.ok) {
         const directUrl = guildId
-          ? `https://syncink-ticket.onrender.com/api/guilds/${guildId}/tickets/${ticketId}/transcript`
-          : `https://syncink-ticket.onrender.com/api/transcripts/${ticketId}`;
+          ? `${TICKET_BACKEND_PUBLIC_URL}/api/guilds/${guildId}/tickets/${ticketId}/transcript`
+          : `${TICKET_BACKEND_PUBLIC_URL}/api/transcripts/${ticketId}`;
         res = await fetch(directUrl);
       }
 
@@ -72,8 +73,8 @@ export default function StandaloneTranscriptPage() {
         }
         if (!res || !res.ok) {
           const directUrl = guildId
-            ? `https://syncink-ticket.onrender.com/api/guilds/${guildId}/tickets/${ticketId}/transcript`
-            : `https://syncink-ticket.onrender.com/api/transcripts/${ticketId}`;
+            ? `${TICKET_BACKEND_PUBLIC_URL}/api/guilds/${guildId}/tickets/${ticketId}/transcript`
+            : `${TICKET_BACKEND_PUBLIC_URL}/api/transcripts/${ticketId}`;
           res = await fetch(directUrl);
         }
 

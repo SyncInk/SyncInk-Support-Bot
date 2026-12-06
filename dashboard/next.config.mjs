@@ -50,7 +50,7 @@ const nextConfig = {
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob: https://cdn.discordapp.com https://files.catbox.moe https://cdn3.emoji.gg https://syncink.github.io https://*.google.com https://*.googleusercontent.com",
               "font-src 'self' data: https:",
-              "connect-src 'self' https://discord.com https://syncink-ticket.onrender.com https://syncink-voice.onrender.com https://*.supabase.co wss:",
+              "connect-src 'self' https://discord.com https://ticket.syncink.site https://voice.syncink.site wss://ticket.syncink.site wss://voice.syncink.site https://*.supabase.co wss:",
               "frame-ancestors 'self'",
               "object-src 'none'",
               "base-uri 'self'",
@@ -88,11 +88,11 @@ const nextConfig = {
       beforeFiles: [
         {
           source: '/dashboard/voice',
-          destination: 'https://syncink-voice.onrender.com/dashboard/voice/',
+          destination: 'https://voice.syncink.site/dashboard/voice/',
         },
         {
           source: '/dashboard/voice/:path*',
-          destination: 'https://syncink-voice.onrender.com/dashboard/voice/:path*',
+          destination: 'https://voice.syncink.site/dashboard/voice/:path*',
         },
       ],
     };

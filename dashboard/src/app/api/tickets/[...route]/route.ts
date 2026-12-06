@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { isSafeOutboundUrl, validateCsrfOrigin, redactSensitive } from "@/lib/security";
 import { rateLimiter, getClientIp } from "@/lib/rate-limit";
+import { TICKET_BACKEND_SERVER_URL } from "@/lib/ticket-backend";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_BACKEND = "https://syncink-ticket.onrender.com";
-const TICKET_BACKEND_URL = (process.env.TICKET_BOT_API_URL || DEFAULT_BACKEND).replace(/\/+$/, "");
+const TICKET_BACKEND_URL = TICKET_BACKEND_SERVER_URL;
 
 async function proxyRequest(request: Request, { params }: { params: { route: string[] } }) {
   // 1. CSRF Protection for mutating proxy requests (Item 3)
