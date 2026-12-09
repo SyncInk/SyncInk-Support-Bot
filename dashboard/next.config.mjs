@@ -13,6 +13,33 @@ const nextConfig = {
     ],
   },
   async headers() {
+    const jinaaSecurityHeaders = [
+      {
+        key: 'X-Robots-Tag',
+        value: 'noindex, nofollow, noarchive',
+      },
+      {
+        key: 'Permissions-Policy',
+        value: 'camera=(), microphone=(), geolocation=(self), browsing-topics=()',
+      },
+      {
+        key: 'Content-Security-Policy',
+        value: [
+          "default-src 'self'",
+          "script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com",
+          "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+          "img-src 'self' data: blob: https://i.ytimg.com https://*.scdn.co https://*.spotifycdn.com https://*.google.com",
+          "font-src 'self' data: https: https://fonts.gstatic.com",
+          "media-src 'self' blob:",
+          "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com",
+          "connect-src 'self' https://get.geojs.io https://ipapi.co https://ipwho.is https://www.youtube.com https://youtube.com https://*.googlevideo.com",
+          "frame-ancestors 'self'",
+          "object-src 'none'",
+          "base-uri 'self'",
+        ].join('; '),
+      },
+    ];
+
     return [
       {
         source: '/(.*)',
@@ -81,11 +108,42 @@ const nextConfig = {
           },
         ],
       },
+      {
+        source: '/jinaa2027-02-23',
+        headers: [
+          ...jinaaSecurityHeaders,
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=0, must-revalidate',
+          },
+        ],
+      },
+      {
+        source: '/jinaa2027-02-23/:path*',
+        headers: jinaaSecurityHeaders,
+      },
+      {
+        source: '/jinaa2027-02-23/assets/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
     ];
   },
   async rewrites() {
     return {
       beforeFiles: [
+        {
+          source: '/jinaa2027-02-23',
+          destination: '/jinaa2027-02-23/index.html',
+        },
+        {
+          source: '/jinaa2027-02-23/',
+          destination: '/jinaa2027-02-23/index.html',
+        },
         {
           source: '/dashboard/voice',
           destination: 'https://voice.syncink.site/dashboard/voice/',
