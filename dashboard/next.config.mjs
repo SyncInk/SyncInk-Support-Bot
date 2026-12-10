@@ -114,7 +114,25 @@ const nextConfig = {
           ...jinaaSecurityHeaders,
           {
             key: 'Cache-Control',
-            value: 'public, max-age=0, must-revalidate',
+            value: 'private, no-cache, no-store, must-revalidate',
+          },
+          {
+            key: 'CDN-Cache-Control',
+            value: 'no-store',
+          },
+        ],
+      },
+      {
+        source: '/jinaa2027-02-23/index.html',
+        headers: [
+          ...jinaaSecurityHeaders,
+          {
+            key: 'Cache-Control',
+            value: 'private, no-cache, no-store, must-revalidate',
+          },
+          {
+            key: 'CDN-Cache-Control',
+            value: 'no-store',
           },
         ],
       },

@@ -1,0 +1,132 @@
+import crypto from "node:crypto";
+
+export const SURPRISE_TARGET_ISO = "2027-02-23T00:00:00+05:30";
+export const SURPRISE_TARGET_MS = Date.parse(SURPRISE_TARGET_ISO);
+
+export const GUWAHATI_CENTER = {
+  lat: 26.1445,
+  lng: 91.7362,
+  radiusKm: 35,
+  // Tighter bounding envelope for Greater Guwahati (excludes Shillong, Nalbari, Tezpur, Jorhat)
+  minLat: 25.92,
+  maxLat: 26.36,
+  minLng: 91.45,
+  maxLng: 92.04,
+} as const;
+
+export const ALLOWED_LOCAL_CITIES = new Set([
+  "guwahati",
+  "gauhati",
+  "dispur",
+  "north guwahati",
+  "amingaon",
+  "azara",
+  "beltola",
+  "khanapara",
+  "sonapur",
+  "mirza",
+]);
+
+export const ANALYZER_COOKIE_NAME = "syncink_surprise_analyzer";
+
+export const NO_STORE_HEADERS: Record<string, string> = {
+  "Cache-Control": "private, no-store, no-cache, must-revalidate, max-age=0",
+  "CDN-Cache-Control": "no-store",
+  "Vercel-CDN-Cache-Control": "no-store",
+  "Surrogate-Control": "no-store",
+  Pragma: "no-cache",
+  Expires: "0",
+  Vary: "CF-Connecting-IP, CF-IPCountry, CF-IPCity, X-Forwarded-For, X-Vercel-IP-Country, X-Vercel-IP-City, Cookie",
+};
+
+export function getAnalyzerKey(): string {
+  return process.env.SURPRISE_ANALYZER_KEY || "jinaa-23-analyze";
+}
+
+function getSigningSecret(): string {
+  return (
+    process.env.SESSION_SECRET ||
+    process.env.ADMIN_JWT_SECRET ||
+    `${getAnalyzerKey()}-surprise-hmac-key`
+  );
+}
+
+export function createAnalyzerCookieToken(): string {
+  const exp = Date.now() + 1000 * 60 * 60 * 12; // 12h session
+  const payload = Buffer.from(JSON.stringify({ role: "analyzer", exp })).toString("base64url");
+  const sig = crypto
+    .createHmac("sha256", getSigningSecret())
+    .update(payload)
+    .digest("base64url");
+  return `${payload}.${sig}`;
+}
+
+export function verifyAnalyzerCookieToken(token?: string | null): boolean {
+  if (!token || typeof token !== "string") return false;
+  const parts = token.split(".");
+  if (parts.length !== 2) return false;
+  const [payload, sig] = parts;
+  const expected = crypto
+    .createHmac("sha256", getSigningSecret())
+    .update(payload)
+    .digest("base64url");
+  if (sig.length !== expected.length) return false;
+  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) {
+    return false;
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    return parsed?.role === "analyzer" && typeof parsed?.exp === "number" && parsed.exp > Date.now();
+  } catch {
+    return false;
+  }
+}
+
+export function timingSafeKeyMatch(input: string): boolean {
+  const expected = getAnalyzerKey();
+  const a = Buffer.from(input);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+export function haversineKm(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
+): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) *
+      Math.cos(toRad(lat2)) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export function isWithinGuwahatiCoords(
+  lat: number,
+  lng: number,
+  radiusKm: number = GUWAHATI_CENTER.radiusKm
+): { inside: boolean; distanceKm: number } {
+  const distanceKm = haversineKm(
+    lat,
+    lng,
+    GUWAHATI_CENTER.lat,
+    GUWAHATI_CENTER.lng
+  );
+  const inBox =
+    lat >= GUWAHATI_CENTER.minLat &&
+    lat <= GUWAHATI_CENTER.maxLat &&
+    lng >= GUWAHATI_CENTER.minLng &&
+    lng <= GUWAHATI_CENTER.maxLng;
+  return {
+    inside: inBox && distanceKm <= radiusKm,
+    distanceKm,
+  };
+}
