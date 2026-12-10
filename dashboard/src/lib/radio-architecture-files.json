@@ -1,0 +1,68 @@
+{
+  "generatedAt": "2026-12-10T18:25:58.552Z",
+  "pngDimensions": {
+    "width": 3360,
+    "height": 2520
+  },
+  "viewBox": {
+    "width": 1680,
+    "height": 1260
+  },
+  "files": [
+    {
+      "id": "png",
+      "format": "PNG",
+      "title": "Ultra-HD Architecture Image",
+      "subtitle": "3360 x 2520 px lossless raster diagram",
+      "filename": "syncink-radio-architecture.png",
+      "href": "/downloads/radio-architecture/syncink-radio-architecture.png",
+      "bytes": 1804521,
+      "humanSize": "1.72 MB",
+      "recommendedFor": "Slides, Discord dev docs, offline study, high-DPI zoom"
+    },
+    {
+      "id": "svg",
+      "format": "SVG",
+      "title": "Infinite-Zoom Vector Blueprint",
+      "subtitle": "1680 x 1260 scalable vector paths & typography",
+      "filename": "syncink-radio-architecture.svg",
+      "href": "/downloads/radio-architecture/syncink-radio-architecture.svg",
+      "bytes": 36319,
+      "humanSize": "35.5 KB",
+      "recommendedFor": "Figma imports, print posters, crisp vector inspection"
+    },
+    {
+      "id": "mmd",
+      "format": "MMD",
+      "title": "Mermaid Flow Diagram Source",
+      "subtitle": "Editable subgraph & signal-edge topology script",
+      "filename": "syncink-radio-architecture.mmd",
+      "href": "/downloads/radio-architecture/syncink-radio-architecture.mmd",
+      "bytes": 4170,
+      "humanSize": "4.1 KB",
+      "recommendedFor": "Customizing diagrams in Mermaid Live or Notion"
+    },
+    {
+      "id": "md",
+      "format": "MD",
+      "title": "Developer Architecture Guide",
+      "subtitle": "Complete module roles, takeaways & engineering patterns",
+      "filename": "syncink-radio-architecture.md",
+      "href": "/downloads/radio-architecture/syncink-radio-architecture.md",
+      "bytes": 14318,
+      "humanSize": "14.0 KB",
+      "recommendedFor": "Offline handbook for Discord.py & WebSocket architecture"
+    },
+    {
+      "id": "json",
+      "format": "JSON",
+      "title": "Structured Topology Spec",
+      "subtitle": "Machine-readable layers, 21 nodes, 28 edges & flows",
+      "filename": "syncink-radio-architecture.json",
+      "href": "/downloads/radio-architecture/syncink-radio-architecture.json",
+      "bytes": 27393,
+      "humanSize": "26.8 KB",
+      "recommendedFor": "Tooling, graph visualization, or automated documentation"
+    }
+  ]
+}

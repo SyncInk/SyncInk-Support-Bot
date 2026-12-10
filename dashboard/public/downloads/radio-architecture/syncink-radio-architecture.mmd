@@ -1,0 +1,77 @@
+%% SyncInk Radio — Verified System Architecture (Closed-Source Developer Reference)
+%% Interactive Viewer: https://syncink.site/radio/architecture
+%% Download Center:    https://syncink.site/radio/architecture/download
+
+flowchart TB
+  subgraph edge["01 · Edge Ingress, Tunnel & Keepalive"]
+    actors["Listeners & Web Users\n(Discord Voice + Browser)"]
+    cf_worker["Cloudflare Edge Router\n(radio-router Worker)"]
+    cf_tunnel["Cloudflare Tunnel Daemon\n(cloudflared → localhost:8888)"]
+    host_runner["Keepalive Host Runner\n(start.sh (Termux / Linux))"]
+  end
+
+  subgraph core["02 · Discord Bot Core & Voice Transport"]
+    bot_entry["Bot Entrypoint & Loop\n(main.py (SyncInkRadioBot))"]
+    music_cog["Music, Radio & Audia Cog\n(cogs/music.py)"]
+    spotify_cog["Spotify Slash Cog\n(cogs/spotify.py)"]
+    support_cogs["Help & Self-Healing Updater\n(cogs/help.py + updater.py)"]
+    voice_proto["Voice & DAVE E2EE Engine\n(davey_shim.py + libopus + FFmpeg)"]
+  end
+
+  subgraph playback["03 · Audio Playback, Metadata & Audia AI Discovery"]
+    music_service["Audio & Queue Orchestrator\n(services/music_service.py)"]
+    radio_service["Global Radio Station Engine\n(services/radio_service.py)"]
+    autoplay_service["Audia AI Taste-Vector Engine\n(services/autoplay_service.py)"]
+    track_cleaner["Smart Metadata Cleaner\n(services/track_cleaner.py)"]
+    enrichment_services["Lyrics, Artwork & TTL Cache\n(lyrics + artwork + cache_service.py)"]
+  end
+
+  subgraph web["04 · Unified Web Dashboard & 1Hz WebSockets (:8888)"]
+    web_server["Unified AsyncIO Web Server\n(services/web/server.py)"]
+    web_frontend["Web Player Frontend SPA\n(static/index.html + app.js)"]
+    web_auth["Discord OAuth2 & RBAC Auth\n(services/web/auth.py)"]
+    web_api["REST API Controller\n(services/web/api.py)"]
+    web_ws["1Hz WebSocket Sync Manager\n(services/web/websocket.py)"]
+  end
+
+  subgraph spotify["05 · Spotify PKCE & Resolver Pipeline"]
+    spotify_auth["Spotify PKCE & Token Vault\n(spotify/auth.py + crypto.py)"]
+    spotify_client["Spotify Web API Client\n(services/spotify/client.py)"]
+    spotify_resolver["Spotify Metadata & Embed Resolver\n(services/spotify/resolver.py)"]
+  end
+
+  subgraph persistence["06 · Dual Persistence, Migrations & Platform Core"]
+    db_adapter["Dual PostgreSQL / SQLite Adapter & Migrations\n(database.py + migrations/001..006)"]
+    platform_utils["Settings Cache, App Emojis, i18n & Background Tasks\n(settings_service.py + utils/emoji_manager.py + i18n.py + tasks.py)"]
+  end
+
+  actors -->|"Slash / Prefix Commands"| music_cog
+  actors -->|"HTTPS / WS Dashboard"| cf_worker
+  cf_worker -->|"radio.syncink.site Proxy"| cf_tunnel
+  cf_tunnel -->|"http://localhost:8888"| web_server
+  host_runner -.->|"Keepalive Boot"| bot_entry
+  bot_entry -->|"setup_hook() → :8888"| web_server
+  bot_entry -->|"db.connect() + Migrations"| db_adapter
+  bot_entry -->|"App Emojis & Locales"| platform_utils
+  music_cog -->|"Queue & Playback Control"| music_service
+  music_cog -->|"Live Station Search"| radio_service
+  music_cog -->|"Taste & Audia Settings"| autoplay_service
+  music_service -->|"48kHz PCM → Opus / DAVE"| voice_proto
+  music_service -->|"Normalize Metadata"| track_cleaner
+  music_service -->|"Cover Art + LRC Lyrics"| enrichment_services
+  music_service -->|"Queue Idle → Prefetch Next"| autoplay_service
+  spotify_cog -->|"Parse Track / Playlist URL"| spotify_resolver
+  spotify_cog -->|"Link / Refresh User OAuth"| spotify_auth
+  spotify_resolver -->|"API / Embed Metadata"| spotify_client
+  spotify_resolver -->|"NormalizedTrack → Audio"| music_service
+  web_server -->|"Serve Static UI"| web_frontend
+  web_server -->|"REST /api/* & Subpath"| web_api
+  web_server -->|"Upgrade /ws"| web_ws
+  web_server -->|"Discord OAuth2"| web_auth
+  web_server -->|"/callback PKCE"| spotify_auth
+  web_ws -->|"1Hz Playback Snapshot"| music_service
+  web_api -->|"Web Controls & Queue"| music_service
+  web_api -->|"History, Favorites & Stats"| db_adapter
+  autoplay_service -->|"User Taste Vectors"| db_adapter
+  spotify_auth -->|"Encrypted OAuth Tokens"| db_adapter
+  platform_utils -->|"Guild Settings CRUD"| db_adapter

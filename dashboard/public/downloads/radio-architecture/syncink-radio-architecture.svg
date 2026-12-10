@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1260" width="1680" height="1260">
+  
+  <defs>
+    <pattern id="obsidianGrid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M 44 0 L 0 0 0 44" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="topGlow" cx="50%" cy="12%" r="65%">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.16"/>
+      <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#050609" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arrowHead" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#94a3b8" fill-opacity="0.8"/>
+    </marker>
+    
+    <marker id="arrow-edge" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#38bdf8" fill-opacity="0.9"/>
+    </marker>
+    <marker id="arrow-core" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#60a5fa" fill-opacity="0.9"/>
+    </marker>
+    <marker id="arrow-playback" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#f59e0b" fill-opacity="0.9"/>
+    </marker>
+    <marker id="arrow-web" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#fb7185" fill-opacity="0.9"/>
+    </marker>
+    <marker id="arrow-spotify" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#34d399" fill-opacity="0.9"/>
+    </marker>
+    <marker id="arrow-persistence" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#a78bfa" fill-opacity="0.9"/>
+    </marker>
+  </defs>
+  <rect width="1680" height="1260" fill="#050609"/>
+  <rect width="1680" height="1260" fill="url(#obsidianGrid)"/>
+  <rect width="1680" height="1260" fill="url(#topGlow)"/>
+
+  <!-- Header -->
+  <g id="header">
+    <rect x="40" y="24" width="1600" height="84" rx="18" fill="#0b0e17" fill-opacity="0.92" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
+    <text x="66" y="57" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="22" font-weight="800" fill="#ffffff">SyncInk Radio — Verified Production System Architecture</text>
+    <text x="66" y="82" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13" fill="#94a3b8">Discord.py Voice Pipeline · Audia AI Discovery · Unified AsyncIO Dashboard (:8888) · Spotify PKCE · Dual Postgres/SQLite</text>
+    <rect x="1286" y="42" width="330" height="46" rx="12" fill="rgba(245,158,11,0.10)" stroke="rgba(245,158,11,0.38)" stroke-width="1.1"/>
+    <text x="1451" y="61" text-anchor="middle" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#fcd34d">CLOSED-SOURCE REFERENCE</text>
+    <text x="1451" y="77" text-anchor="middle" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#fde68a">Shared to help Discord bot developers</text>
+  </g>
+
+  
+  <g id="layer-edge">
+    <rect x="40" y="126" width="1600" height="152" rx="18" fill="rgba(14, 165, 233, 0.06)" stroke="rgba(56, 189, 248, 0.34)" stroke-width="1.25"/>
+    <text x="62" y="154" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="14" font-weight="700" fill="#38bdf8">01 · Edge Ingress, Tunnel &amp; Keepalive</text>
+    <text x="62" y="172" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="11.5" fill="#94a3b8">Cloudflare edge sub-path proxy → Termux/Linux localhost:8888</text>
+    <rect x="1518" y="140" width="102" height="22" rx="11" fill="#0b0e17" stroke="rgba(56, 189, 248, 0.34)" stroke-width="1"/>
+    <text x="1569" y="155" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#38bdf8">Edge Network</text>
+  </g>
+  <g id="layer-core">
+    <rect x="40" y="306" width="1600" height="170" rx="18" fill="rgba(59, 130, 246, 0.06)" stroke="rgba(96, 165, 250, 0.34)" stroke-width="1.25"/>
+    <text x="62" y="334" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="14" font-weight="700" fill="#60a5fa">02 · Discord Bot Core &amp; Voice Transport</text>
+    <text x="62" y="352" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="11.5" fill="#94a3b8">discord.py &gt;= 2.7.0 Gateway, slash/prefix cogs &amp; DAVE E2EE voice</text>
+    <rect x="1518" y="320" width="102" height="22" rx="11" fill="#0b0e17" stroke="rgba(96, 165, 250, 0.34)" stroke-width="1"/>
+    <text x="1569" y="335" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#60a5fa">Discord Gateway</text>
+  </g>
+  <g id="layer-playback">
+    <rect x="40" y="504" width="1600" height="172" rx="18" fill="rgba(245, 158, 11, 0.06)" stroke="rgba(245, 158, 11, 0.36)" stroke-width="1.25"/>
+    <text x="62" y="532" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="14" font-weight="700" fill="#f59e0b">03 · Audio Playback, Metadata &amp; Audia AI Discovery</text>
+    <text x="62" y="550" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="11.5" fill="#94a3b8">Per-guild queues, 50+ global radio feeds, smart cleaners &amp; 3-tier AI recommendations</text>
+    <rect x="1518" y="518" width="102" height="22" rx="11" fill="#0b0e17" stroke="rgba(245, 158, 11, 0.36)" stroke-width="1"/>
+    <text x="1569" y="533" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#f59e0b">Audio &amp; AI</text>
+  </g>
+  <g id="layer-web">
+    <rect x="40" y="704" width="960" height="256" rx="18" fill="rgba(244, 63, 94, 0.06)" stroke="rgba(251, 113, 133, 0.34)" stroke-width="1.25"/>
+    <text x="62" y="732" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="14" font-weight="700" fill="#fb7185">04 · Unified Web Dashboard &amp; 1Hz WebSockets (:8888)</text>
+    <text x="62" y="750" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="11.5" fill="#94a3b8">Single aiohttp.web app mounted at both / and /dashboard/radio/*</text>
+    <rect x="878" y="718" width="102" height="22" rx="11" fill="#0b0e17" stroke="rgba(251, 113, 133, 0.34)" stroke-width="1"/>
+    <text x="929" y="733" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#fb7185">aiohttp :8888</text>
+  </g>
+  <g id="layer-spotify">
+    <rect x="1024" y="704" width="616" height="256" rx="18" fill="rgba(16, 185, 129, 0.06)" stroke="rgba(52, 211, 153, 0.34)" stroke-width="1.25"/>
+    <text x="1046" y="732" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="14" font-weight="700" fill="#34d399">05 · Spotify PKCE &amp; Resolver Pipeline</text>
+    <text x="1046" y="750" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="11.5" fill="#94a3b8">User OAuth PKCE vault, Client Credentials &amp; embed fallback</text>
+    <rect x="1518" y="718" width="102" height="22" rx="11" fill="#0b0e17" stroke="rgba(52, 211, 153, 0.34)" stroke-width="1"/>
+    <text x="1569" y="733" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#34d399">Spotify Bridge</text>
+  </g>
+  <g id="layer-persistence">
+    <rect x="40" y="988" width="1600" height="168" rx="18" fill="rgba(139, 92, 246, 0.07)" stroke="rgba(167, 139, 250, 0.36)" stroke-width="1.25"/>
+    <text x="62" y="1016" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="14" font-weight="700" fill="#a78bfa">06 · Dual Persistence, Migrations &amp; Platform Core</text>
+    <text x="62" y="1034" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="11.5" fill="#94a3b8">Seamless PostgreSQL (asyncpg) / SQLite store, REST app emojis, i18n &amp; background tasks</text>
+    <rect x="1518" y="1002" width="102" height="22" rx="11" fill="#0b0e17" stroke="rgba(167, 139, 250, 0.36)" stroke-width="1"/>
+    <text x="1569" y="1017" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="600" fill="#a78bfa">Storage &amp; Core</text>
+  </g>
+  <g id="connections">
+  <path d="M 234.0 260.0 C 234.0 306.8, 525.0 317.2, 525.0 364.0" fill="none" stroke="#38bdf8" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-edge)"/>
+  <path d="M 404.0 219.0 C 428.0 219.0, 420.0 219.0, 444.0 219.0" fill="none" stroke="#38bdf8" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-edge)"/>
+  <path d="M 804.0 219.0 C 828.0 219.0, 820.0 219.0, 844.0 219.0" fill="none" stroke="#38bdf8" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-edge)"/>
+  <path d="M 1024.0 260.0 C 1024.0 487.7, 207.0 538.3, 207.0 766.0" fill="none" stroke="#38bdf8" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-edge)"/>
+  <path d="M 1244.0 219.0 C 841.7 219.0, 752.3 410.0, 350.0 410.0" fill="none" stroke="#38bdf8" stroke-opacity="0.48" stroke-width="1.65" stroke-dasharray="5 4" marker-end="url(#arrow-edge)"/>
+  <path d="M 207.0 456.0 C 207.0 595.5, 207.0 626.5, 207.0 766.0" fill="none" stroke="#60a5fa" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-core)"/>
+  <path d="M 207.0 456.0 C 207.0 722.4, 444.0 781.6, 444.0 1048.0" fill="none" stroke="#60a5fa" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-core)"/>
+  <path d="M 207.0 456.0 C 207.0 722.4, 1236.0 781.6, 1236.0 1048.0" fill="none" stroke="#60a5fa" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-core)"/>
+  <path d="M 525.0 456.0 C 525.0 504.6, 211.0 515.4, 211.0 564.0" fill="none" stroke="#60a5fa" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-core)"/>
+  <path d="M 525.0 456.0 C 525.0 504.6, 529.0 515.4, 529.0 564.0" fill="none" stroke="#60a5fa" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-core)"/>
+  <path d="M 525.0 456.0 C 525.0 504.6, 853.0 515.4, 853.0 564.0" fill="none" stroke="#60a5fa" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-core)"/>
+  <path d="M 358.0 610.0 C 794.5 610.0, 891.5 410.0, 1328.0 410.0" fill="none" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-playback)"/>
+  <path d="M 358.0 610.0 C 662.2 610.0, 729.8 610.0, 1034.0 610.0" fill="none" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-playback)"/>
+  <path d="M 358.0 610.0 C 798.1 610.0, 895.9 610.0, 1336.0 610.0" fill="none" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-playback)"/>
+  <path d="M 358.0 610.0 C 511.9 610.0, 546.1 610.0, 700.0 610.0" fill="none" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-playback)"/>
+  <path d="M 843.0 456.0 C 843.0 639.6, 1332.0 680.4, 1332.0 864.0" fill="none" stroke="#60a5fa" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-core)"/>
+  <path d="M 843.0 456.0 C 843.0 595.5, 1181.0 626.5, 1181.0 766.0" fill="none" stroke="#60a5fa" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-core)"/>
+  <path d="M 1332.0 864.0 C 1332.0 836.0, 1476.0 874.0, 1476.0 846.0" fill="none" stroke="#34d399" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-spotify)"/>
+  <path d="M 1048.0 903.0 C 737.5 903.0, 668.5 610.0, 358.0 610.0" fill="none" stroke="#34d399" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-spotify)"/>
+  <path d="M 350.0 806.0 C 374.0 806.0, 350.0 806.0, 374.0 806.0" fill="none" stroke="#fb7185" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-web)"/>
+  <path d="M 207.0 846.0 C 207.0 874.0, 286.0 836.0, 286.0 864.0" fill="none" stroke="#fb7185" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-web)"/>
+  <path d="M 350.0 806.0 C 431.9 806.0, 450.1 903.0, 532.0 903.0" fill="none" stroke="#fb7185" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-web)"/>
+  <path d="M 350.0 806.0 C 503.9 806.0, 538.1 806.0, 692.0 806.0" fill="none" stroke="#fb7185" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-web)"/>
+  <path d="M 350.0 806.0 C 664.1 806.0, 733.9 806.0, 1048.0 806.0" fill="none" stroke="#fb7185" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-web)"/>
+  <path d="M 754.0 864.0 C 754.0 770.4, 211.0 749.6, 211.0 656.0" fill="none" stroke="#fb7185" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-web)"/>
+  <path d="M 286.0 864.0 C 286.0 770.4, 211.0 749.6, 211.0 656.0" fill="none" stroke="#fb7185" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-web)"/>
+  <path d="M 286.0 942.0 C 286.0 989.7, 444.0 1000.3, 444.0 1048.0" fill="none" stroke="#fb7185" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-web)"/>
+  <path d="M 853.0 656.0 C 853.0 832.4, 444.0 871.6, 444.0 1048.0" fill="none" stroke="#f59e0b" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-playback)"/>
+  <path d="M 1048.0 806.0 C 947.2 806.0, 924.8 1092.0, 824.0 1092.0" fill="none" stroke="#34d399" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-spotify)"/>
+  <path d="M 856.0 1092.0 C 832.0 1092.0, 848.0 1092.0, 824.0 1092.0" fill="none" stroke="#a78bfa" stroke-opacity="0.48" stroke-width="1.65"  marker-end="url(#arrow-persistence)"/>
+  </g>
+  
+  <g id="node-actors">
+    <rect x="64" y="178" width="340" height="82" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="64" y="190" width="3.5" height="58" rx="1.75" fill="#38bdf8"/>
+    <text x="79" y="200" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Listeners &amp; Web Users</text>
+    <text x="79" y="216" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#38bdf8">Discord Voice + Browser</text>
+    <text x="79" y="233" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Server members invoking slash/prefix commands in</text><text x="79" y="247" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Discord or opening…</text>
+  </g>
+  <g id="node-cf_worker">
+    <rect x="444" y="178" width="360" height="82" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="444" y="190" width="3.5" height="58" rx="1.75" fill="#38bdf8"/>
+    <text x="459" y="200" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Cloudflare Edge Router</text>
+    <text x="459" y="216" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#38bdf8">radio-router Worker</text>
+    <text x="459" y="233" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Intercepts syncink.site/dashboard/radio* at</text><text x="459" y="247" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Cloudflare&apos;s edge before Vercel sees it and forwards…</text>
+  </g>
+  <g id="node-cf_tunnel">
+    <rect x="844" y="178" width="360" height="82" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="844" y="190" width="3.5" height="58" rx="1.75" fill="#38bdf8"/>
+    <text x="859" y="200" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Cloudflare Tunnel Daemon</text>
+    <text x="859" y="216" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#38bdf8">cloudflared → localhost:8888</text>
+    <text x="859" y="233" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Maintains an encrypted outbound QUIC/HTTP2 tunnel</text><text x="859" y="247" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">from the host device to Cloudflare with WebSocket +…</text>
+  </g>
+  <g id="node-host_runner">
+    <rect x="1244" y="178" width="372" height="82" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="1244" y="190" width="3.5" height="58" rx="1.75" fill="#38bdf8"/>
+    <text x="1259" y="200" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Keepalive Host Runner</text>
+    <text x="1259" y="216" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#38bdf8">start.sh (Termux / Linux)</text>
+    <text x="1259" y="233" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Acquires termux-wake-lock, checks Git updates, ensures</text><text x="1259" y="247" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">FFmpeg/Opus/PyNaCl deps, and auto-restarts main.py on…</text>
+  </g>
+  <g id="node-bot_entry">
+    <rect x="64" y="364" width="286" height="92" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="64" y="376" width="3.5" height="68" rx="1.75" fill="#60a5fa"/>
+    <text x="79" y="386" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Bot Entrypoint &amp; Loop</text>
+    <text x="79" y="402" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#60a5fa">main.py (SyncInkRadioBot)</text>
+    <text x="79" y="419" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Initializes DAVE + Opus protocols,</text><text x="79" y="433" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">connects the DB adapter, boots the…</text>
+  </g>
+  <g id="node-music_cog">
+    <rect x="378" y="364" width="294" height="92" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="378" y="376" width="3.5" height="68" rx="1.75" fill="#60a5fa"/>
+    <text x="393" y="386" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Music, Radio &amp; Audia Cog</text>
+    <text x="393" y="402" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#60a5fa">cogs/music.py</text>
+    <text x="393" y="419" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Hybrid slash/prefix commands (/play,</text><text x="393" y="433" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">/radio, /audia, /dj, /queue, /lyrics) and…</text>
+  </g>
+  <g id="node-spotify_cog">
+    <rect x="700" y="364" width="286" height="92" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="700" y="376" width="3.5" height="68" rx="1.75" fill="#60a5fa"/>
+    <text x="715" y="386" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Spotify Slash Cog</text>
+    <text x="715" y="402" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#60a5fa">cogs/spotify.py</text>
+    <text x="715" y="419" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Handles /spotify link status, saved</text><text x="715" y="433" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">playlist imports, liked tracks, and…</text>
+  </g>
+  <g id="node-support_cogs">
+    <rect x="1014" y="364" width="286" height="92" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="1014" y="376" width="3.5" height="68" rx="1.75" fill="#60a5fa"/>
+    <text x="1029" y="386" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Help &amp; Self-Healing Updater</text>
+    <text x="1029" y="402" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#60a5fa">cogs/help.py + updater.py</text>
+    <text x="1029" y="419" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Dynamic interactive command manual and</text><text x="1029" y="433" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">admin-only dependency/runtime updater…</text>
+  </g>
+  <g id="node-voice_proto">
+    <rect x="1328" y="364" width="288" height="92" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="1328" y="376" width="3.5" height="68" rx="1.75" fill="#60a5fa"/>
+    <text x="1343" y="386" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Voice &amp; DAVE E2EE Engine</text>
+    <text x="1343" y="402" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#60a5fa">davey_shim.py + libopus + FFmpeg</text>
+    <text x="1343" y="419" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Loads native libopus C library, PyNaCl,</text><text x="1343" y="433" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Discord DAVE E2EE (davey), and…</text>
+  </g>
+  <g id="node-music_service">
+    <rect x="64" y="564" width="294" height="92" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="64" y="576" width="3.5" height="68" rx="1.75" fill="#f59e0b"/>
+    <text x="79" y="586" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Audio &amp; Queue Orchestrator</text>
+    <text x="79" y="602" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#f59e0b">services/music_service.py</text>
+    <text x="79" y="619" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Manages per-guild GuildMusicQueue, yt-dlp</text><text x="79" y="633" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">audio extraction, loop/shuffle modes…</text>
+  </g>
+  <g id="node-radio_service">
+    <rect x="386" y="564" width="286" height="92" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="386" y="576" width="3.5" height="68" rx="1.75" fill="#f59e0b"/>
+    <text x="401" y="586" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Global Radio Station Engine</text>
+    <text x="401" y="602" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#f59e0b">services/radio_service.py</text>
+    <text x="401" y="619" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Queries resilient radio-browser.info</text><text x="401" y="633" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">mirrors and serves curated 50+ station…</text>
+  </g>
+  <g id="node-autoplay_service">
+    <rect x="700" y="564" width="306" height="92" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="700" y="576" width="3.5" height="68" rx="1.75" fill="#f59e0b"/>
+    <text x="715" y="586" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Audia AI Taste-Vector Engine</text>
+    <text x="715" y="602" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#f59e0b">services/autoplay_service.py</text>
+    <text x="715" y="619" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Learns from full listens, early skips &amp;</text><text x="715" y="633" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">deletions. Recommends via Tier 1 Gemini…</text>
+  </g>
+  <g id="node-track_cleaner">
+    <rect x="1034" y="564" width="274" height="92" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="1034" y="576" width="3.5" height="68" rx="1.75" fill="#f59e0b"/>
+    <text x="1049" y="586" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Smart Metadata Cleaner</text>
+    <text x="1049" y="602" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#f59e0b">services/track_cleaner.py</text>
+    <text x="1049" y="619" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Strips YouTube uploaders, actor tags,</text><text x="1049" y="633" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">movie suffixes, pipe segments, and…</text>
+  </g>
+  <g id="node-enrichment_services">
+    <rect x="1336" y="564" width="280" height="92" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="1336" y="576" width="3.5" height="68" rx="1.75" fill="#f59e0b"/>
+    <text x="1351" y="586" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Lyrics, Artwork &amp; TTL Cache</text>
+    <text x="1351" y="602" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#f59e0b">lyrics + artwork + cache_service.py</text>
+    <text x="1351" y="619" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Fetches synced LRC lyrics, upgrades</text><text x="1351" y="633" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">rectangular video thumbs to square album…</text>
+  </g>
+  <g id="node-web_server">
+    <rect x="64" y="766" width="286" height="80" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="64" y="778" width="3.5" height="56" rx="1.75" fill="#fb7185"/>
+    <text x="79" y="788" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Unified AsyncIO Web Server</text>
+    <text x="79" y="804" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#fb7185">services/web/server.py</text>
+    <text x="79" y="821" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Registers every HTTP, WS, and static</text><text x="79" y="835" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">route at both root (/) and…</text>
+  </g>
+  <g id="node-web_frontend">
+    <rect x="374" y="766" width="294" height="80" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="374" y="778" width="3.5" height="56" rx="1.75" fill="#fb7185"/>
+    <text x="389" y="788" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Web Player Frontend SPA</text>
+    <text x="389" y="804" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#fb7185">static/index.html + app.js</text>
+    <text x="389" y="821" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Cyber Violet live control surface with</text><text x="389" y="835" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">guild switcher, animated cover art, lyrics…</text>
+  </g>
+  <g id="node-web_auth">
+    <rect x="692" y="766" width="284" height="80" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="692" y="778" width="3.5" height="56" rx="1.75" fill="#fb7185"/>
+    <text x="707" y="788" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Discord OAuth2 &amp; RBAC Auth</text>
+    <text x="707" y="804" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#fb7185">services/web/auth.py</text>
+    <text x="707" y="821" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Handles Discord OAuth2 code exchange,</text><text x="707" y="835" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">persistent user sessions, and server…</text>
+  </g>
+  <g id="node-web_api">
+    <rect x="64" y="864" width="444" height="78" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="64" y="876" width="3.5" height="54" rx="1.75" fill="#fb7185"/>
+    <text x="79" y="886" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">REST API Controller</text>
+    <text x="79" y="902" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#fb7185">services/web/api.py</text>
+    <text x="79" y="919" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Exposes endpoints for play/pause/skip/volume/loop, queue edits,</text><text x="79" y="933" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">favorites, playlists, listening history, and analytics charts.</text>
+  </g>
+  <g id="node-web_ws">
+    <rect x="532" y="864" width="444" height="78" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="532" y="876" width="3.5" height="54" rx="1.75" fill="#fb7185"/>
+    <text x="547" y="886" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">1Hz WebSocket Sync Manager</text>
+    <text x="547" y="902" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#fb7185">services/web/websocket.py</text>
+    <text x="547" y="919" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Broadcasts frame-accurate 1-second playback_tick events per</text><text x="547" y="933" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">subscribed guild whenever clients are connected.</text>
+  </g>
+  <g id="node-spotify_auth">
+    <rect x="1048" y="766" width="266" height="80" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="1048" y="778" width="3.5" height="56" rx="1.75" fill="#34d399"/>
+    <text x="1063" y="788" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Spotify PKCE &amp; Token Vault</text>
+    <text x="1063" y="804" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#34d399">spotify/auth.py + crypto.py</text>
+    <text x="1063" y="821" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Runs User OAuth 2.0 + PKCE under</text><text x="1063" y="835" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">/dashboard/radio/callback with CSRF…</text>
+  </g>
+  <g id="node-spotify_client">
+    <rect x="1336" y="766" width="280" height="80" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="1336" y="778" width="3.5" height="56" rx="1.75" fill="#34d399"/>
+    <text x="1351" y="788" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Spotify Web API Client</text>
+    <text x="1351" y="804" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#34d399">services/spotify/client.py</text>
+    <text x="1351" y="821" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">App Client Credentials flow with async</text><text x="1351" y="835" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">token lock, pre-expiry refresh, and…</text>
+  </g>
+  <g id="node-spotify_resolver">
+    <rect x="1048" y="864" width="568" height="78" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="1048" y="876" width="3.5" height="54" rx="1.75" fill="#34d399"/>
+    <text x="1063" y="886" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Spotify Metadata &amp; Embed Resolver</text>
+    <text x="1063" y="902" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#34d399">services/spotify/resolver.py</text>
+    <text x="1063" y="919" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Parses track/album/playlist/artist URLs &amp; URIs into NormalizedTrack models with</text><text x="1063" y="933" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">zero-key embed fallback, then maps to playable audio.</text>
+  </g>
+  <g id="node-db_adapter">
+    <rect x="64" y="1048" width="760" height="88" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="64" y="1060" width="3.5" height="64" rx="1.75" fill="#a78bfa"/>
+    <text x="79" y="1070" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Dual PostgreSQL / SQLite Adapter &amp; Migrations</text>
+    <text x="79" y="1086" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#a78bfa">database.py + migrations/001..006</text>
+    <text x="79" y="1103" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">Connects asyncpg pool when DATABASE_URL is set, otherwise initializes SQLite automatically and rewrites $1,$2</text><text x="79" y="1117" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">placeholders → ?1,?2.</text>
+  </g>
+  <g id="node-platform_utils">
+    <rect x="856" y="1048" width="760" height="88" rx="12" fill="#0b0e17" fill-opacity="0.96" stroke="rgba(255,255,255,0.14)" stroke-width="1.1"/>
+    <rect x="856" y="1060" width="3.5" height="64" rx="1.75" fill="#a78bfa"/>
+    <text x="871" y="1070" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#f8fafc">Settings Cache, App Emojis, i18n &amp; Background Tasks</text>
+    <text x="871" y="1086" font-family="JetBrains Mono, Consolas, monospace" font-size="10.2" font-weight="500" fill="#a78bfa">settings_service.py + utils/emoji_manager.py + i18n.py + tasks.py</text>
+    <text x="871" y="1103" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">30s TTL cached guild preferences, Discord API v10 Application Emoji auto-uploader, JSON localization, and safe</text><text x="871" y="1117" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" fill="#cbd5e1">background task registry.</text>
+  </g>
+
+  <!-- Bottom Notice -->
+  <g id="footer-notice">
+    <rect x="40" y="1174" width="1600" height="62" rx="14" fill="#0b0e17" fill-opacity="0.94" stroke="rgba(167,139,250,0.30)" stroke-width="1.1"/>
+    <text x="64" y="1200" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="12" font-weight="700" fill="#e2e8f0">Not Open Source — Built to Help Discord Developers</text>
+    <text x="64" y="1220" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="11" fill="#94a3b8">SyncInk Radio is proprietary and not open source. This diagram documents structural module boundaries &amp; protocols for Discord developers.  •  syncink.site/radio/architecture</text>
+  </g>
+</svg>

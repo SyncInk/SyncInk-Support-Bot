@@ -32,6 +32,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
     },
     {
+      url: `${baseUrl}/radio/architecture`,
+      lastModified: now,
+    },
+    {
+      url: `${baseUrl}/radio/architecture/download`,
+      lastModified: now,
+    },
+    {
       url: `${baseUrl}/terms`,
       lastModified: now,
     },

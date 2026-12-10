@@ -28,6 +28,8 @@ import {
   ChevronRight,
   ClipboardList,
   LifeBuoy,
+  Network,
+  Download,
 } from "lucide-react";
 
 interface AuthenticatedUser {
@@ -243,7 +245,7 @@ export function PublicNavbar() {
                 onClick={() => setResourcesOpen((prev) => !prev)}
                 className={`liquid-glass-btn px-3 py-1.5 rounded-full text-xs font-medium focus:outline-none touch-manipulation ${
                   resourcesOpen ||
-                  ["/audia", "/faq", "/rules", "/report", "/privacy", "/terms", "/verify"].some((p) =>
+                  ["/audia", "/radio", "/faq", "/rules", "/report", "/privacy", "/terms", "/verify"].some((p) =>
                     pathname.startsWith(p)
                   )
                     ? "liquid-btn-glass text-white border-white/25"
@@ -284,6 +286,22 @@ export function PublicNavbar() {
                   >
                     <Sparkles className="w-3.5 h-3.5 text-purple-400" />
                     <span>Audia AI Specification</span>
+                  </Link>
+
+                  <Link
+                    href="/radio/architecture"
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-sky-200 hover:text-white hover:bg-white/[0.08] transition-colors"
+                  >
+                    <Network className="w-3.5 h-3.5 text-sky-400" />
+                    <span>Radio Architecture</span>
+                  </Link>
+
+                  <Link
+                    href="/radio/architecture/download"
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-emerald-200 hover:text-white hover:bg-white/[0.08] transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Architecture Downloads</span>
                   </Link>
 
                   <Link
@@ -561,6 +579,22 @@ export function PublicNavbar() {
               >
                 <Radio className="w-3.5 h-3.5 text-purple-400" />
                 <span>SyncInk Radio Dashboard</span>
+              </Link>
+              <Link
+                href="/radio/architecture"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2 rounded-lg text-xs font-semibold text-sky-300 bg-sky-500/10 border border-sky-500/20 hover:bg-sky-500/20 flex items-center gap-1.5"
+              >
+                <Network className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                <span>Radio Architecture</span>
+              </Link>
+              <Link
+                href="/radio/architecture/download"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-2 rounded-lg text-xs font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 flex items-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span>Arch Downloads</span>
               </Link>
               <Link
                 href="/report"

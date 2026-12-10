@@ -40,6 +40,8 @@ import {
   ArrowRight,
   Clock,
   Flame,
+  Network,
+  Download,
 } from "lucide-react";
 import { MotionConfig } from "framer-motion";
 import { PublicNavbar } from "@/components/PublicNavbar";
@@ -382,6 +384,27 @@ export default function RadioDashboardPage() {
               >
                 <Sparkles className="w-4 h-4 text-purple-400" />
                 <span>Audia AI Spec</span>
+              </LiquidButton>
+
+              <LiquidButton
+                href="/radio/architecture"
+                tone="glass"
+                physicsGroup="radio-cta"
+                className="flex-1 sm:flex-initial h-11 px-5 rounded-full font-bold text-xs sm:text-sm text-sky-200"
+              >
+                <Network className="w-4 h-4 text-sky-400" />
+                <span>Architecture</span>
+              </LiquidButton>
+
+              <LiquidButton
+                href="/radio/architecture/download"
+                tone="ghost"
+                physicsGroup="radio-cta"
+                className="h-11 px-4 rounded-full font-semibold text-xs text-slate-200"
+                title="Download SyncInk Radio Architecture Diagrams & Spec"
+              >
+                <Download className="w-4 h-4 text-purple-300" />
+                <span className="hidden sm:inline">Download Spec</span>
               </LiquidButton>
 
               <LiquidButton

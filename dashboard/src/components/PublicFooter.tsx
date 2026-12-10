@@ -8,6 +8,7 @@ const PLATFORM_LINKS = [
   { label: "Updates", href: "/updates" },
   { label: "Incident Desk", href: "/report" },
   { label: "FAQ", href: "/faq" },
+  { label: "Radio Architecture", href: "/radio/architecture" },
   { label: "Server Rules", href: "/rules" },
   { label: "Join Team", href: "/apply" },
 ];
@@ -151,14 +152,22 @@ export function PublicFooter() {
 
           {/* Clean Stacked Product Suite */}
           <div className="lg:col-span-4 space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3">
               <h4 className="text-xs font-medium text-slate-200">Product suite</h4>
-              <Link
-                href="/audia"
-                className="text-[11px] font-mono text-slate-400 hover:text-white transition-colors"
-              >
-                Audia Spec
-              </Link>
+              <div className="flex items-center gap-3">
+                <Link
+                  href="/radio/architecture/download"
+                  className="text-[11px] font-mono text-slate-400 hover:text-white transition-colors"
+                >
+                  Blueprints
+                </Link>
+                <Link
+                  href="/audia"
+                  className="text-[11px] font-mono text-slate-400 hover:text-white transition-colors"
+                >
+                  Audia Spec
+                </Link>
+              </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
               {ECOSYSTEM_ITEMS.map((item) => (
