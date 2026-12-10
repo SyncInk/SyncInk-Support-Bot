@@ -13,14 +13,14 @@ const nextConfig = {
     ],
   },
   async headers() {
-    const jinaaSecurityHeaders = [
+    const surpriseSecurityHeaders = [
       {
         key: 'X-Robots-Tag',
         value: 'noindex, nofollow, noarchive',
       },
       {
         key: 'Permissions-Policy',
-        value: 'camera=(), microphone=(), geolocation=(self), browsing-topics=()',
+        value: 'camera=(), microphone=(self), geolocation=(self), browsing-topics=()',
       },
       {
         key: 'Content-Security-Policy',
@@ -30,7 +30,7 @@ const nextConfig = {
           "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
           "img-src 'self' data: blob: https://i.ytimg.com https://*.scdn.co https://*.spotifycdn.com https://*.google.com",
           "font-src 'self' data: https: https://fonts.gstatic.com",
-          "media-src 'self' blob:",
+          "media-src 'self' blob: mediastream:",
           "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com",
           "connect-src 'self' https://get.geojs.io https://ipapi.co https://ipwho.is https://www.youtube.com https://youtube.com https://*.googlevideo.com",
           "frame-ancestors 'self'",
@@ -42,7 +42,7 @@ const nextConfig = {
 
     return [
       {
-        source: '/(.*)',
+        source: '/((?!surprise2027).*)',
         headers: [
           {
             key: 'X-DNS-Prefetch-Control',
@@ -109,9 +109,9 @@ const nextConfig = {
         ],
       },
       {
-        source: '/jinaa2027-02-23',
+        source: '/surprise2027',
         headers: [
-          ...jinaaSecurityHeaders,
+          ...surpriseSecurityHeaders,
           {
             key: 'Cache-Control',
             value: 'private, no-cache, no-store, must-revalidate',
@@ -120,12 +120,16 @@ const nextConfig = {
             key: 'CDN-Cache-Control',
             value: 'no-store',
           },
+          {
+            key: 'Vercel-CDN-Cache-Control',
+            value: 'no-store',
+          },
         ],
       },
       {
-        source: '/jinaa2027-02-23/index.html',
+        source: '/surprise2027/index.html',
         headers: [
-          ...jinaaSecurityHeaders,
+          ...surpriseSecurityHeaders,
           {
             key: 'Cache-Control',
             value: 'private, no-cache, no-store, must-revalidate',
@@ -134,14 +138,18 @@ const nextConfig = {
             key: 'CDN-Cache-Control',
             value: 'no-store',
           },
+          {
+            key: 'Vercel-CDN-Cache-Control',
+            value: 'no-store',
+          },
         ],
       },
       {
-        source: '/jinaa2027-02-23/:path*',
-        headers: jinaaSecurityHeaders,
+        source: '/surprise2027/:path*',
+        headers: surpriseSecurityHeaders,
       },
       {
-        source: '/jinaa2027-02-23/assets/:path*',
+        source: '/surprise2027/assets/:path*',
         headers: [
           {
             key: 'Cache-Control',
@@ -155,12 +163,12 @@ const nextConfig = {
     return {
       beforeFiles: [
         {
-          source: '/jinaa2027-02-23',
-          destination: '/jinaa2027-02-23/index.html',
+          source: '/surprise2027',
+          destination: '/surprise2027/index.html',
         },
         {
-          source: '/jinaa2027-02-23/',
-          destination: '/jinaa2027-02-23/index.html',
+          source: '/surprise2027/',
+          destination: '/surprise2027/index.html',
         },
         {
           source: '/dashboard/voice',

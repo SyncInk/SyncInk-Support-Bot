@@ -83,7 +83,35 @@ export function middleware(request: NextRequest) {
   }
 
   // ==========================================
-  // 2. Authentication Protection for /dashboard
+  // 2. Surprise Route Permissions & Cache Headers (/surprise2027)
+  // ==========================================
+  if (pathname === "/surprise2027" || pathname.startsWith("/surprise2027/")) {
+    const response = NextResponse.next();
+    response.headers.set(
+      "Permissions-Policy",
+      "camera=(), microphone=(self), geolocation=(self), browsing-topics=()"
+    );
+    response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    response.headers.set("X-Content-Type-Options", "nosniff");
+    response.headers.set("X-Frame-Options", "SAMEORIGIN");
+    response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    if (
+      pathname === "/surprise2027" ||
+      pathname === "/surprise2027/" ||
+      pathname === "/surprise2027/index.html"
+    ) {
+      response.headers.set(
+        "Cache-Control",
+        "private, no-cache, no-store, must-revalidate"
+      );
+      response.headers.set("CDN-Cache-Control", "no-store");
+      response.headers.set("Vercel-CDN-Cache-Control", "no-store");
+    }
+    return response;
+  }
+
+  // ==========================================
+  // 3. Authentication Protection for /dashboard
   // ==========================================
   if (pathname.startsWith("/dashboard")) {
     // Allow public documentation / guides under /dashboard
@@ -135,5 +163,7 @@ export const config = {
   matcher: [
     "/dashboard/:path*",
     "/api/:path*",
+    "/surprise2027",
+    "/surprise2027/:path*",
   ],
 };

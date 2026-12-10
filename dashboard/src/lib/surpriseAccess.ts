@@ -83,11 +83,18 @@ export function verifyAnalyzerCookieToken(token?: string | null): boolean {
 }
 
 export function timingSafeKeyMatch(input: string): boolean {
-  const expected = getAnalyzerKey();
+  const candidates = process.env.SURPRISE_ANALYZER_KEY
+    ? [process.env.SURPRISE_ANALYZER_KEY]
+    : ["surprise-23-analyze", "jinaa-23-analyze"];
+
   const a = Buffer.from(input);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
+  for (const candidate of candidates) {
+    const b = Buffer.from(candidate);
+    if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function haversineKm(
