@@ -184,6 +184,10 @@ async function resolveVisitorGeo(): Promise<ResolvedEdgeGeo> {
   const h = await headers();
   const clientIp = extractClientIp(h);
 
+  const behindCloudflare = Boolean(
+    h.get("cf-connecting-ip") || h.get("cf-ipcountry") || h.get("cf-ray")
+  );
+
   const edgeCountry = (
     h.get("cf-ipcountry") ||
     h.get("x-vercel-ip-country") ||
@@ -192,20 +196,23 @@ async function resolveVisitorGeo(): Promise<ResolvedEdgeGeo> {
     .trim()
     .toUpperCase();
 
-  const edgeCity =
-    safeDecode(h.get("cf-ipcity")) || safeDecode(h.get("x-vercel-ip-city"));
-  const edgeRegion =
-    safeDecode(h.get("cf-region")) ||
-    safeDecode(h.get("cf-region-code")) ||
-    safeDecode(h.get("x-vercel-ip-country-region"));
-  const edgeLat = toNum(
-    h.get("cf-iplatitude") || h.get("x-vercel-ip-latitude")
-  );
-  const edgeLng = toNum(
-    h.get("cf-iplongitude") || h.get("x-vercel-ip-longitude")
-  );
+  // Behind Cloudflare proxy, Vercel's x-vercel-ip-city / x-vercel-ip-latitude reflect Cloudflare's
+  // edge PoP server (e.g. Singapore/Marseille), NOT the end user. Only read cf-* city headers here
+  // and resolve the real cf-connecting-ip via uncached server GeoIP when cf-ipcity is absent.
+  const edgeCity = behindCloudflare
+    ? safeDecode(h.get("cf-ipcity"))
+    : safeDecode(h.get("x-vercel-ip-city"));
+  const edgeRegion = behindCloudflare
+    ? safeDecode(h.get("cf-region")) || safeDecode(h.get("cf-region-code"))
+    : safeDecode(h.get("x-vercel-ip-country-region"));
+  const edgeLat = behindCloudflare
+    ? toNum(h.get("cf-iplatitude"))
+    : toNum(h.get("x-vercel-ip-latitude"));
+  const edgeLng = behindCloudflare
+    ? toNum(h.get("cf-iplongitude"))
+    : toNum(h.get("x-vercel-ip-longitude"));
 
-  // If edge headers already give country + (city or coords), use them directly
+  // If edge headers for the real client IP already give country + (city or coords), use them directly
   if (edgeCountry && edgeCountry !== "XX" && edgeCountry !== "T1") {
     if (edgeCity || (edgeLat !== null && edgeLng !== null)) {
       return {
@@ -216,7 +223,7 @@ async function resolveVisitorGeo(): Promise<ResolvedEdgeGeo> {
         latitude: edgeLat,
         longitude: edgeLng,
         ipMasked: maskIp(clientIp),
-        source: h.get("cf-ipcountry") ? "cloudflare-edge" : "vercel-edge",
+        source: behindCloudflare ? "cloudflare-edge" : "vercel-edge",
       };
     }
   }
