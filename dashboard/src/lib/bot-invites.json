@@ -1,0 +1,17 @@
+{
+  "ticket": {
+    "clientId": "1513075101992747158",
+    "permissions": "361046068240",
+    "url": "https://discord.com/oauth2/authorize?client_id=1513075101992747158&permissions=361046068240&integration_type=0&scope=bot+applications.commands"
+  },
+  "voice": {
+    "clientId": "1516578887109181520",
+    "permissions": "286346256",
+    "url": "https://discord.com/oauth2/authorize?client_id=1516578887109181520&permissions=286346256&integration_type=0&scope=bot+applications.commands"
+  },
+  "radio": {
+    "clientId": "1500567606648897819",
+    "permissions": "277028555776",
+    "url": "https://discord.com/oauth2/authorize?client_id=1500567606648897819&permissions=277028555776&scope=bot%20applications.commands"
+  }
+}

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { MotionConfig } from "framer-motion";
 import { LiquidGlass, LiquidButton } from "@/components/liquid/LiquidSurface";
+import { SYNCINK_INVITE_URLS } from "@/lib/invites";
 import {
   Shield,
   ShieldAlert,
@@ -3955,7 +3956,7 @@ export default function DashboardPage() {
                 <ChevronRight className="w-4 h-4" />
               </Link>
               <a
-                href="https://discord.com/oauth2/authorize?client_id=1513075101992747158&permissions=361046068240&integration_type=0&scope=bot+applications.commands"
+                href={SYNCINK_INVITE_URLS.ticket}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-4 py-2.5 rounded-xl bg-surface border border-border hover:border-slate-500 text-white font-bold text-xs transition-all flex items-center gap-2"
@@ -4222,7 +4223,7 @@ export default function DashboardPage() {
                 <ChevronRight className="w-4 h-4" />
               </Link>
               <a
-                href="https://discord.com/oauth2/authorize?client_id=1516578887109181520&permissions=286346256&integration_type=0&scope=bot+applications.commands"
+                href={SYNCINK_INVITE_URLS.voice}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-4 py-2.5 rounded-xl bg-surface border border-border hover:border-slate-500 text-white font-bold text-xs transition-all flex items-center gap-2"

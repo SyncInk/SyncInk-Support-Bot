@@ -72,7 +72,7 @@ const BOT_SPECS: BotSpec[] = [
     logoAlt: "SyncInk Ticket Bot Logo",
     primaryAction: {
       label: "Invite Ticket Bot",
-      href: "https://discord.com/oauth2/authorize?client_id=1513075101992747158&permissions=361046068240&integration_type=0&scope=bot+applications.commands",
+      href: SYNCINK_INVITE_URLS.ticket,
       external: true,
     },
     secondaryAction: {
@@ -104,7 +104,7 @@ const BOT_SPECS: BotSpec[] = [
     logoAlt: "SyncInk Voice Bot Logo",
     primaryAction: {
       label: "Invite Voice Bot",
-      href: "https://discord.com/oauth2/authorize?client_id=1516578887109181520&permissions=285220880&integration_type=0&scope=bot+applications.commands",
+      href: SYNCINK_INVITE_URLS.voice,
       external: true,
     },
     secondaryAction: {

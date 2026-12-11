@@ -16,6 +16,7 @@
   --brand-900: #150641;
   --brand-950: #080420;
 
+  /* Icons, rings & large UI accents only — never use --accent for body text */
   --accent: #ab83f4;
   --accent-highlight: #dccaf9;
   --accent-glow: rgba(100, 59, 234, 0.38);

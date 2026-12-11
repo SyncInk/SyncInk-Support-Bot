@@ -410,7 +410,7 @@ export default function HomePage() {
 
                 <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
                   <LiquidButton
-                    href="https://discord.com/oauth2/authorize?client_id=1513075101992747158&permissions=361046068240&integration_type=0&scope=bot+applications.commands"
+                    href={SYNCINK_INVITE_URLS.ticket}
                     external
                     tone="primary"
                     physicsGroup="bot1-cta"
@@ -518,7 +518,7 @@ export default function HomePage() {
 
                 <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
                   <LiquidButton
-                    href="https://discord.com/oauth2/authorize?client_id=1516578887109181520&permissions=285220880&integration_type=0&scope=bot+applications.commands"
+                    href={SYNCINK_INVITE_URLS.voice}
                     external
                     tone="cyan"
                     physicsGroup="bot2-cta"

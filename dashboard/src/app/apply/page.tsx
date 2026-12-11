@@ -122,16 +122,19 @@ function DiscordEmoji({
     lg: "w-6 h-6",
     xl: "w-7 h-7",
   };
+  const pxMap = { xs: 14, sm: 16, md: 20, lg: 24, xl: 28 };
+  const px = pxMap[size];
   return (
     <span
       className={`inline-flex items-center justify-center bg-white/[0.04] border border-white/[0.08] shrink-0 align-middle ${boxClasses[size]} ${className}`}
       title={alt}
     >
-      <img
+      <Image
         src={src}
         alt={alt}
+        width={px}
+        height={px}
         className={`object-contain select-none ${imgClasses[size]}`}
-        loading="lazy"
       />
     </span>
   );
@@ -459,13 +462,42 @@ export default function ApplyPage() {
             </p>
           </motion.div>
 
-          {/* Loading State */}
+          {/* Reserved height container prevents CLS when session check resolves into full form */}
+          <div className="min-h-[960px]">
           {authLoading || appLoading ? (
-            <LiquidGlass variant="panel" className="p-10 sm:p-12 rounded-2xl text-center space-y-3">
-              <div className="w-8 h-8 border-2 border-white/15 border-t-blue-500 rounded-full animate-spin mx-auto" />
-              <p className="text-xs sm:text-sm font-mono text-slate-400">
-                Verifying Discord session &amp; application records...
-              </p>
+            <LiquidGlass variant="panel" className="min-h-[960px] rounded-2xl overflow-hidden flex flex-col justify-between p-5 sm:p-6">
+              <div className="space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-white/[0.08]">
+                  <div className="space-y-2">
+                    <div className="h-4 w-52 rounded-md lg-skeleton" />
+                    <div className="h-3 w-72 max-w-full rounded-md lg-skeleton" />
+                  </div>
+                  <div className="h-9 w-40 rounded-full lg-skeleton" />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
+                  <div className="h-10 w-64 rounded-full lg-skeleton" />
+                  <div className="h-3 w-28 rounded-md lg-skeleton" />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div className="h-11 rounded-2xl lg-skeleton" />
+                  <div className="h-11 rounded-2xl lg-skeleton" />
+                </div>
+                <div className="h-11 rounded-2xl lg-skeleton" />
+                <div className="h-28 rounded-2xl lg-skeleton" />
+                <div className="h-28 rounded-2xl lg-skeleton" />
+                <div className="h-24 rounded-2xl lg-skeleton" />
+                <div className="h-24 rounded-2xl lg-skeleton" />
+              </div>
+
+              <div className="pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 text-xs font-mono text-[var(--text-lo)]">
+                  <div className="w-4 h-4 border-2 border-white/15 border-t-[var(--brand-300)] rounded-full animate-spin" />
+                  <span>Verifying Discord session &amp; application records...</span>
+                </div>
+                <div className="h-11 w-full sm:w-52 rounded-full lg-skeleton" />
+              </div>
             </LiquidGlass>
           ) : existingApp ? (
             /* Existing Application Tracker Card */
@@ -1549,6 +1581,7 @@ export default function ApplyPage() {
               </AnimatePresence>
             </motion.div>
           )}
+          </div>
         </main>
 
         <PublicFooter />

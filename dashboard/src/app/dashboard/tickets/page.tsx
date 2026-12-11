@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef, useTransition } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { SYNCINK_INVITE_URLS } from "@/lib/invites";
 import "./ticket-dashboard.css";
 import {
   Activity,
@@ -1345,7 +1346,7 @@ export default function NativeTicketDashboardPage() {
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: "12px", alignItems: "center" }}>
             <a
-              href="https://discord.com/oauth2/authorize?client_id=1344248888060809228&permissions=8&integration_type=0&scope=bot+applications.commands"
+              href={SYNCINK_INVITE_URLS.ticket}
               target="_blank"
               rel="noreferrer"
               className="action-button tone-primary"
@@ -1356,7 +1357,7 @@ export default function NativeTicketDashboardPage() {
             <button
               type="button"
               onClick={handleLogout}
-              style={{ background: "transparent", border: "none", color: "var(--accent)", cursor: "pointer", fontSize: "13px", fontWeight: 600, padding: "8px" }}
+              style={{ background: "transparent", border: "none", color: "var(--brand-200, #c2c0ff)", cursor: "pointer", fontSize: "13px", fontWeight: 600, padding: "8px" }}
             >
               Log out and switch account
             </button>
@@ -1500,10 +1501,10 @@ export default function NativeTicketDashboardPage() {
 
                 <div style={{ borderTop: "1px solid var(--border)", paddingTop: "8px", marginTop: "8px" }}>
                   <a
-                    href="https://discord.com/oauth2/authorize?client_id=1344248888060809228&permissions=8&integration_type=0&scope=bot+applications.commands"
+                    href={SYNCINK_INVITE_URLS.ticket}
                     target="_blank"
                     rel="noreferrer"
-                    style={{ display: "flex", alignItems: "center", gap: "8px", padding: "8px 10px", fontSize: "12px", color: "var(--accent)", textDecoration: "none", fontWeight: 600 }}
+                    style={{ display: "flex", alignItems: "center", gap: "8px", padding: "8px 10px", fontSize: "12px", color: "var(--brand-200, #c2c0ff)", textDecoration: "none", fontWeight: 600 }}
                   >
                     <Plus size={14} /> Add Bot to Another Server
                   </a>
@@ -1774,7 +1775,7 @@ export default function NativeTicketDashboardPage() {
                     }}
                   >
                     <a
-                      href="https://discord.com/oauth2/authorize?client_id=1344248888060809228&permissions=8&integration_type=0&scope=bot+applications.commands"
+                      href={SYNCINK_INVITE_URLS.ticket}
                       target="_blank"
                       rel="noreferrer"
                       style={{
@@ -1929,7 +1930,7 @@ export default function NativeTicketDashboardPage() {
 
           {/* Legal Category Navigation */}
           <div style={{ borderTop: "1px solid var(--border)", paddingTop: "14px", marginTop: "14px", display: "flex", flexDirection: "column", gap: "4px" }}>
-            <div style={{ padding: "0 12px 6px", fontSize: "11px", fontWeight: 700, color: "var(--accent)", textTransform: "uppercase", letterSpacing: "0.08em", display: "flex", alignItems: "center", gap: "6px" }}>
+            <div style={{ padding: "0 12px 6px", fontSize: "11px", fontWeight: 700, color: "var(--brand-200, #c2c0ff)", textTransform: "uppercase", letterSpacing: "0.08em", display: "flex", alignItems: "center", gap: "6px" }}>
               <Shield size={12} />
               <span>Legal</span>
             </div>
@@ -4337,7 +4338,7 @@ export default function NativeTicketDashboardPage() {
                           marginBottom: "12px"
                         }}
                       >
-                        <strong style={{ color: "var(--accent)" }}>Key Takeaway: </strong>
+                        <strong style={{ color: "var(--brand-200, #c2c0ff)" }}>Key Takeaway: </strong>
                         {section.takeaway}
                       </div>
 
@@ -4466,7 +4467,7 @@ export default function NativeTicketDashboardPage() {
                           marginBottom: "12px"
                         }}
                       >
-                        <strong style={{ color: "var(--accent)" }}>Key Takeaway: </strong>
+                        <strong style={{ color: "var(--brand-200, #c2c0ff)" }}>Key Takeaway: </strong>
                         {section.takeaway}
                       </div>
 

@@ -23,6 +23,22 @@ except Exception:
 
 DEFAULT_AI_CHANNEL_ID = 1544361954574073916
 
+def _load_shared_bot_invites() -> dict:
+    """Loads shared bot invite constants from dashboard/src/lib/bot-invites.json."""
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    shared_path = os.path.join(repo_root, "dashboard", "src", "lib", "bot-invites.json")
+    try:
+        with open(shared_path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+_SHARED_BOT_INVITES = _load_shared_bot_invites()
+RADIO_INVITE_URL = (
+    _SHARED_BOT_INVITES.get("radio", {}).get("url")
+    or "https://discord.com/oauth2/authorize?client_id=1500567606648897819&permissions=277028555776&scope=bot%20applications.commands"
+)
+
 def is_creator_query(prompt: str) -> bool:
     """Checks if the user query is asking about the bot's creator, maker, or origin."""
     clean = prompt.lower().strip().rstrip("?!. ")
@@ -226,7 +242,7 @@ def build_server_guide_context(guild: discord.Guild, settings: Optional[dict] = 
         "",
         "--- SYNCINK RADIO BOT & AUDIA AI KNOWLEDGE BASE ---",
         "• Bot: SyncInk Radio (<@1500567606648897819>) - Official Public 24/7 High-Fidelity Music Streaming Bot",
-        "• Official OAuth2 Invite: https://discord.com/oauth2/authorize?client_id=1500567606648897819&permissions=8&scope=bot%20applications.commands",
+        f"• Official OAuth2 Invite: {RADIO_INVITE_URL}",
         "• Web Dashboard: https://syncink.site/dashboard/radio",
         "• Audia AI Specification: https://syncink.site/audia",
         "• Role & Emoji Distinction (CRITICAL):",
@@ -486,7 +502,7 @@ def resolve_server_faq(prompt: str, guild: Optional[discord.Guild] = None) -> Op
             "<:s_arrow:1558799699102793801> **Apply (Developer & Staff):** [syncink.site/apply](https://syncink.site/apply)\n"
             "<:s_arrow:1558799699102793801> **SyncInk Radio Dashboard:** [syncink.site/dashboard/radio](https://syncink.site/dashboard/radio)\n"
             "<:s_arrow:1558799699102793801> **Audia AI Specification:** [syncink.site/audia](https://syncink.site/audia)\n"
-            "<:s_arrow:1558799699102793801> **Invite SyncInk Radio:** [Discord Bot Invite](https://discord.com/oauth2/authorize?client_id=1500567606648897819&permissions=8&scope=bot%20applications.commands)\n"
+            f"<:s_arrow:1558799699102793801> **Invite SyncInk Radio:** [Discord Bot Invite]({RADIO_INVITE_URL})\n"
             "<:s_arrow:1558799699102793801> **Data Loss Recovery Desk:** [syncink.site/report](https://syncink.site/report)\n"
             "<:s_arrow:1558799699102793801> **Community Rules & FAQ:** [syncink.site/rules](https://syncink.site/rules) • [syncink.site/faq](https://syncink.site/faq)\n"
             "<:s_arrow:1558799699102793801> **Legal (Terms & Privacy):** [syncink.site/terms](https://syncink.site/terms) • [syncink.site/privacy](https://syncink.site/privacy)"
@@ -572,7 +588,7 @@ def resolve_server_faq(prompt: str, guild: Optional[discord.Guild] = None) -> Op
         return (
             "<:syncinkradio:1558804305044045844> **SyncInk Radio (<@1500567606648897819>) & Audia AI Engine**\n\n"
             "SyncInk Radio is our official, public 24/7 high-fidelity music streaming bot powered by the **Audia AI** engine!\n\n"
-            "<:s_arrow:1558799699102793801> **Add to Your Server:** [Invite SyncInk Radio](https://discord.com/oauth2/authorize?client_id=1500567606648897819&permissions=8&scope=bot%20applications.commands)\n"
+            f"<:s_arrow:1558799699102793801> **Add to Your Server:** [Invite SyncInk Radio]({RADIO_INVITE_URL})\n"
             "<:s_arrow:1558799699102793801> **Web Dashboard:** [syncink.site/dashboard/radio](https://syncink.site/dashboard/radio)\n"
             "<:s_arrow:1558799699102793801> **Audia AI Specification:** [syncink.site/audia](https://syncink.site/audia)\n\n"
             "**Key Capabilities & Architecture:**\n"
@@ -592,7 +608,7 @@ def resolve_server_faq(prompt: str, guild: Optional[discord.Guild] = None) -> Op
             "• **Voice Bot** — <@1516578887109181520>\n"
             "• **SyncInk Radio** — <@1500567606648897819> (24/7 High-Fidelity Music Bot powered by Audia AI)\n"
             "  - Dashboard: [syncink.site/dashboard/radio](https://syncink.site/dashboard/radio)\n"
-            "  - Invite: [Add to Server](https://discord.com/oauth2/authorize?client_id=1500567606648897819&permissions=8&scope=bot%20applications.commands)\n\n"
+            f"  - Invite: [Add to Server]({RADIO_INVITE_URL})\n\n"
             "**Private Bot** (<@&1520533971476156469>):\n"
             "• **SyncInk Security Bot** — <@1520522990280769727>\n"
             "> *SyncInk Security protects the community from spam and deletes blacklisted messages.*"
@@ -1209,7 +1225,7 @@ class ChatGPT(commands.Cog):
             "     Flow: Category menu -> Modal form -> Private Thread -> Wait for `📝 Claim` (controls: `🔒 Close`, `🔄 Transfer`, `📝 Claim`).\n"
             "   - **Voice Bot (<@1516578887109181520>):** Join <#1520749464569253998> to spawn a private temporary VC with controls (Name, Limit 0-99, Status, Game, LFM, Bitrate, Region, Text, NSFW, Claim, Lock/Unlock, Permit/Reject, Ghost/Unghost, Transfer).\n"
             "   - **SyncInk Radio (<@1500567606648897819>) & Audia AI (<:Audia_AI:1571879222908031078>):**\n"
-            "     <:s_arrow:1558799699102793801> Invite: [Invite SyncInk Radio](https://discord.com/oauth2/authorize?client_id=1500567606648897819&permissions=8&scope=bot%20applications.commands)\n"
+            f"     <:s_arrow:1558799699102793801> Invite: [Invite SyncInk Radio]({RADIO_INVITE_URL})\n"
             "     <:s_arrow:1558799699102793801> Console & Spec: [syncink.site/dashboard/radio](https://syncink.site/dashboard/radio) • [syncink.site/audia](https://syncink.site/audia)\n"
             "     <:s_arrow:1558799699102793801> Audio: 48kHz Opus stereo at 192kbps, zero-buffer streaming, 1s `/ws` live dashboard sync.\n"
             "     <:s_arrow:1558799699102793801> Audia AI Engine: Per-member taste vectors, 9 genre clusters with strict language lock, Like/Dislike training, upcoming queue preview (`/queue`), clean Song + Main Artist parser.\n"
