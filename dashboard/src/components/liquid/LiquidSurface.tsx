@@ -1,11 +1,21 @@
 "use client";
 
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-import { liquidEngine, type LiquidBodyRuntime } from "@/lib/liquid-physics";
+import { useRouter } from "next/navigation";
+import {
+  AnimatePresence,
+  LayoutGroup,
+  motion,
+  useMotionValue,
+  useSpring,
+  useVelocity,
+  useTransform,
+} from "framer-motion";
 import { useLiquid } from "@/components/liquid/LiquidProvider";
-import { transition } from "@/lib/motion-tokens";
+import { useLiquidGlass } from "@/hooks/useLiquidGlass";
+import { getCircularLensMap, liquidFilterRegistry } from "@/lib/liquid-optics";
+import { navigateWithViewTransition } from "@/lib/view-transitions";
 
 export type LiquidVariant =
   | "surface"
@@ -19,75 +29,118 @@ export type LiquidVariant =
 export type LiquidAccent = "neutral" | "blue" | "cyan" | "purple" | "emerald" | "amber" | "red";
 
 const ACCENT_TINT: Record<LiquidAccent, string> = {
-  neutral: "rgba(255, 255, 255, 0.09)",
-  blue: "rgba(88, 101, 242, 0.22)",
-  cyan: "rgba(6, 182, 212, 0.22)",
-  purple: "rgba(139, 92, 246, 0.24)",
-  emerald: "rgba(16, 185, 129, 0.22)",
-  amber: "rgba(245, 158, 11, 0.22)",
-  red: "rgba(239, 68, 68, 0.22)",
+  neutral: "rgba(18, 22, 42, 0.42)",
+  blue: "rgba(100, 59, 234, 0.22)",
+  cyan: "rgba(6, 182, 212, 0.20)",
+  purple: "rgba(171, 131, 244, 0.22)",
+  emerald: "rgba(16, 185, 129, 0.18)",
+  amber: "rgba(245, 158, 11, 0.18)",
+  red: "rgba(239, 68, 68, 0.20)",
 };
 
 const VARIANT_CLASSES: Record<LiquidVariant, string> = {
-  surface: "liquid-glass liquid-glass-surface rounded-xl",
+  surface: "liquid-glass liquid-glass-surface rounded-2xl",
   elevated: "liquid-glass liquid-glass-elevated rounded-2xl",
   capsule: "liquid-glass liquid-glass-capsule rounded-full",
   panel: "liquid-glass liquid-glass-panel rounded-2xl",
   modal: "liquid-glass liquid-glass-modal rounded-2xl",
   pill: "liquid-glass liquid-glass-pill rounded-full",
-  subtle: "liquid-glass liquid-glass-subtle rounded-lg",
+  subtle: "liquid-glass liquid-glass-subtle rounded-xl",
 };
 
-interface LiquidGlassProps extends React.HTMLAttributes<HTMLDivElement> {
+const SPRING_BASE = {
+  type: "spring" as const,
+  stiffness: 380,
+  damping: 30,
+  mass: 0.9,
+};
+
+const SPRING_RELEASE = {
+  type: "spring" as const,
+  stiffness: 380,
+  damping: 24,
+  mass: 0.9,
+};
+
+export interface LiquidGlassProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: LiquidVariant;
   accent?: LiquidAccent;
-  /** Group ID for neighbor surface-tension and collision interactions */
+  /** Group ID preserved for compatibility with physics clusters */
   physicsGroup?: string;
-  /** Enable spring elastic deformation & collision physics */
+  /** Enable spring press & pointer light optics */
   physics?: boolean;
-  /** Allow dragging this glass card across a showcase stage to merge & collide */
+  /** Enable interactive squish & hover lift */
+  interactive?: boolean;
+  /** Allow legacy drag interactions safely without blurring inner text */
   draggable?: boolean;
-  /** Maximum drag displacement in px when draggable */
+  /** Maximum pull displacement */
   maxShift?: number;
-  /** Rendering layer preference (WebGL2 optical canvas vs CSS glass chrome) */
+  /** Legacy prop kept compatible */
   renderBackend?: "webgl" | "css";
-  /** Cursor/touch magnetic attraction strength (0 = disabled) */
+  /** Magnetic pull on hover in px multiplier (capped <= 8px) */
   magnetic?: number;
-  /** Enable tactile ripple overlay on click/tap */
+  /** Enable tactile ripple highlight on click */
   ripple?: boolean;
-  /** Enable delicate chromatic edge refraction */
+  /** Enable chromatic dispersion */
   chromatic?: boolean;
+  /** Refraction priority inside global 6-filter viewport budget */
+  priority?: 1 | 2 | 3;
+  /** Convex squircle bezel thickness in px (12-28) */
+  bezelWidth?: number;
+  /** Optical glass thickness multiplier */
+  glassThickness?: number;
+  /** Show subtle moving ambient caustic light */
+  caustic?: boolean;
   as?: "div" | "section" | "article" | "aside" | "nav" | "header" | "footer";
 }
 
+/**
+ * Reusable Apple iOS 26 / visionOS Optical Liquid Glass Surface:
+ * Layer stack bottom-to-top:
+ * 1. Refraction (`backdrop-filter: url(#lg-*) blur() saturate() brightness()` in Tier 1 Chromium;
+ *    smooth optical blur + specular fallback in Tier 2 Safari/Firefox; solid surface in Tier 3)
+ * 2. Runtime Canvas Convex Squircle Displacement + Chromatic RGB Dispersion (1 : 1.06 : 1.12)
+ * 3. Directional Specular Rim Map + Pointer-Tracked Light Angle (`--lx`, `--ly`)
+ * 4. Tinted Depth + Top-Left Specular Inset + Multi-Layer Shadow + Mask Border
+ * 5. Subtle 3.5% Grain & Caustic Sheen Overlay
+ * 6. Crisp Undistorted Foreground Content (`lg-crisp-text`)
+ */
 export const LiquidGlass = React.forwardRef<HTMLElement, LiquidGlassProps>(function LiquidGlass(
   {
     variant = "surface",
     accent = "neutral",
     physicsGroup,
     physics = true,
+    interactive = false,
     draggable = false,
     maxShift,
     renderBackend,
-    magnetic = 0.14,
+    magnetic = 0,
     ripple = true,
     chromatic = true,
+    priority,
+    bezelWidth = 18,
+    glassThickness = 14,
+    caustic = false,
     as = "div",
     className = "",
     style,
     children,
     onPointerEnter,
+    onPointerMove,
     onPointerLeave,
     onPointerDown,
     onPointerUp,
+    onClick,
     ...rest
   },
   forwardedRef
 ) {
-  const autoId = useId();
   const localRef = useRef<HTMLElement | null>(null);
   const { reducedMotion } = useLiquid();
-  const effectiveBackend = renderBackend ?? (draggable ? "webgl" : "css");
+
+  const resolvedPriority: 1 | 2 | 3 =
+    priority ?? (variant === "capsule" || variant === "modal" ? 3 : variant === "elevated" || variant === "panel" ? 2 : 1);
 
   const setRefs = (node: HTMLElement | null) => {
     localRef.current = node;
@@ -95,98 +148,124 @@ export const LiquidGlass = React.forwardRef<HTMLElement, LiquidGlassProps>(funct
     else if (forwardedRef) (forwardedRef as React.MutableRefObject<HTMLElement | null>).current = node;
   };
 
-  useEffect(() => {
-    const el = localRef.current;
-    if (!el || !physics || reducedMotion) return;
+  const magneticPx = magnetic > 0 ? Math.min(8, magnetic <= 1 ? magnetic * 8 : magnetic) : 0;
+  const optics = useLiquidGlass(localRef, {
+    bezelWidth,
+    glassThickness,
+    refraction: chromatic && variant !== "subtle",
+    magnetic: magneticPx,
+    priority: resolvedPriority,
+    disabled: !physics && !chromatic,
+  });
 
-    return liquidEngine.registerBody({
-      id: `lg-${autoId}`,
-      element: el,
-      group: physicsGroup,
-      renderBackend: effectiveBackend,
-      draggable,
-      magnetic: magnetic > 0,
-      magneticStrength: magnetic,
-      elastic: draggable,
-      collision: Boolean(physicsGroup && draggable),
-      surfaceTension: physicsGroup && draggable ? 0.36 : 0,
-      maxShift: maxShift ?? (draggable ? 88 : 0),
-    });
-  }, [autoId, physics, physicsGroup, draggable, maxShift, effectiveBackend, magnetic, reducedMotion]);
+  const isClickable = Boolean(onClick) || interactive || draggable;
+  const [rippling, setRippling] = useState(false);
 
   const handleEnter = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (physics && !reducedMotion) {
-      liquidEngine.setBodyState(`lg-${autoId}`, { hovered: true });
-    }
+    optics.bindPointer.onPointerEnter(e);
     onPointerEnter?.(e);
   };
 
+  const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    optics.bindPointer.onPointerMove(e);
+    onPointerMove?.(e);
+  };
+
   const handleLeave = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (physics && !reducedMotion) {
-      liquidEngine.setBodyState(`lg-${autoId}`, { hovered: false, pressed: false });
-    }
+    optics.bindPointer.onPointerLeave(e);
     onPointerLeave?.(e);
   };
 
   const handleDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    optics.bindPointer.onPointerDown(e);
     const el = localRef.current;
-    if (el && ripple && !reducedMotion) {
+    if (el && ripple && !reducedMotion && optics.tier !== 3) {
       const rect = el.getBoundingClientRect();
-      const rx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
-      const ry = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
-      if (physics) {
-        liquidEngine.setBodyState(`lg-${autoId}`, {
-          pressed: true,
-          lastRippleAt: performance.now(),
-          lastRippleX: rx,
-          lastRippleY: ry,
-          rippleStrength: 1,
-        });
-      }
-      liquidEngine.emitImpulse({
-        x: e.clientX,
-        y: e.clientY,
-        strength: 0.75,
-        radius: 140,
-      });
+      el.style.setProperty("--lg-ripple-x", `${((e.clientX - rect.left) / Math.max(1, rect.width)) * 100}%`);
+      el.style.setProperty("--lg-ripple-y", `${((e.clientY - rect.top) / Math.max(1, rect.height)) * 100}%`);
+      setRippling(true);
+      window.setTimeout(() => setRippling(false), 540);
     }
     onPointerDown?.(e);
   };
 
   const handleUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (physics && !reducedMotion) {
-      liquidEngine.setBodyState(`lg-${autoId}`, { pressed: false });
-    }
+    optics.bindPointer.onPointerUp(e);
     onPointerUp?.(e);
   };
 
-  const Comp = as as any;
+  const Comp = as as React.ElementType;
+
+  void physicsGroup;
+  void maxShift;
+  void renderBackend;
+
+  const pressScale =
+    isClickable && !reducedMotion && optics.pressed
+      ? "scale(0.96)"
+      : "scale(1)";
 
   return (
     <Comp
       ref={setRefs}
+      data-lg-surface={`tier-${optics.tier}`}
+      data-lg-refract={optics.hasFilterSlot ? "true" : "false"}
+      data-lg-pressed={optics.pressed ? "true" : "false"}
       onPointerEnter={handleEnter}
+      onPointerMove={handleMove}
       onPointerLeave={handleLeave}
       onPointerDown={handleDown}
       onPointerUp={handleUp}
-      className={`${VARIANT_CLASSES[variant]} ${physics && draggable && !reducedMotion ? "lg-physics-active touch-pan-y" : ""} ${
-        chromatic ? "lg-chromatic" : ""
-      } ${className}`}
+      onClick={onClick}
+      className={`${VARIANT_CLASSES[variant]} ${chromatic && optics.tier !== 3 ? "lg-chromatic" : ""} ${
+        optics.tier === 3 ? "lg-tier-3" : optics.tier === 1 ? "lg-tier-1" : "lg-tier-2"
+      } ${rippling ? "lg-rippling" : ""} ${className}`}
       style={
         {
           "--lg-accent": ACCENT_TINT[accent],
+          ...optics.backdropStyle,
+          transform:
+            magneticPx > 0 && !reducedMotion
+              ? `translate3d(var(--lg-mx, 0px), var(--lg-my, 0px), 0) ${pressScale}`
+              : pressScale !== "scale(1)"
+              ? pressScale
+              : undefined,
+          transition: isClickable && !reducedMotion ? "transform 280ms cubic-bezier(0.32, 0.72, 0, 1)" : undefined,
           ...style,
         } as React.CSSProperties
       }
       {...rest}
     >
+      {/* Layer 4: Runtime Canvas Specular Rim Map Overlay */}
+      {optics.rimUrl && optics.tier !== 3 && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-[inherit] z-[2]"
+          style={{
+            backgroundImage: `url(${optics.rimUrl})`,
+            backgroundSize: "100% 100%",
+            opacity: optics.pressed ? 0.95 : optics.hovered ? 0.8 : 0.56,
+            mixBlendMode: "screen",
+            transition: "opacity 220ms ease",
+          }}
+        />
+      )}
+
+      {/* Subtle Caustic Light Sweep (elevated glass cards) */}
+      {(caustic || variant === "elevated" || variant === "panel") && optics.tier !== 3 && !reducedMotion && (
+        <span aria-hidden="true" className="lg-caustic-layer" />
+      )}
+
+      {/* Layer 6: Fine 3.5% Grain Overlay */}
+      {optics.tier !== 3 && <span aria-hidden="true" className="lg-glass-grain" />}
+
       {children}
     </Comp>
   );
 });
 
 /* ═══════════════════════════════════════════════════════════════════════
-   LIQUID BUTTON — Physical Spring Action Pill / Control
+   LIQUID BUTTON — Magnetic <= 8px + Spring Squish 0.96 + View Transitions
    ═══════════════════════════════════════════════════════════════════════ */
 
 export type LiquidButtonTone =
@@ -200,14 +279,14 @@ export type LiquidButtonTone =
   | "ghost";
 
 const BUTTON_TONE_CLASSES: Record<LiquidButtonTone, string> = {
-  primary: "liquid-glass-btn liquid-btn-primary text-white",
-  glass: "liquid-glass-btn liquid-btn-glass text-slate-100",
-  cyan: "liquid-glass-btn liquid-btn-cyan text-white",
-  purple: "liquid-glass-btn liquid-btn-purple text-white",
-  emerald: "liquid-glass-btn liquid-btn-emerald text-emerald-100",
-  amber: "liquid-glass-btn liquid-btn-amber text-amber-100",
-  danger: "liquid-glass-btn liquid-btn-danger text-red-100",
-  ghost: "liquid-glass-btn liquid-btn-ghost text-slate-300 hover:text-white",
+  primary: "liquid-glass-btn liquid-btn-primary text-[#f4f6ff]",
+  glass: "liquid-glass-btn liquid-btn-glass text-[#f4f6ff]",
+  cyan: "liquid-glass-btn liquid-btn-cyan text-cyan-50",
+  purple: "liquid-glass-btn liquid-btn-purple text-[#eeefff]",
+  emerald: "liquid-glass-btn liquid-btn-emerald text-emerald-50",
+  amber: "liquid-glass-btn liquid-btn-amber text-amber-50",
+  danger: "liquid-glass-btn liquid-btn-danger text-red-50",
+  ghost: "liquid-glass-btn liquid-btn-ghost text-[#c4cbe4] hover:text-[#f4f6ff]",
 };
 
 interface LiquidButtonBaseProps {
@@ -235,201 +314,156 @@ export type LiquidButtonProps = LiquidButtonAsButton | LiquidButtonAsLink;
 export function LiquidButton({
   tone = "glass",
   physicsGroup,
-  magnetic = 0.18,
+  magnetic = 0.35,
   className = "",
   children,
   ...props
 }: LiquidButtonProps) {
-  const autoId = useId();
+  const router = useRouter();
   const elRef = useRef<HTMLElement | null>(null);
   const { reducedMotion } = useLiquid();
 
-  useEffect(() => {
-    const el = elRef.current;
-    if (!el || reducedMotion) return;
+  // Primary CTAs allow up to 8px magnetic pull; secondary pills keep subtler attraction
+  const maxMagnetic = tone === "primary" || tone === "purple" ? Math.min(8, Math.max(4, magnetic * 20)) : Math.min(5, magnetic * 14);
 
-    return liquidEngine.registerBody({
-      id: `lbtn-${autoId}`,
-      element: el,
-      group: physicsGroup,
-      renderBackend: "css",
-      draggable: false,
-      collision: false,
-      elastic: false,
-      magnetic: false,
-      maxShift: 0,
-    });
-  }, [autoId, physicsGroup, magnetic, reducedMotion]);
+  const optics = useLiquidGlass(elRef, {
+    bezelWidth: 14,
+    glassThickness: 12,
+    refraction: tone === "primary" || tone === "purple",
+    magnetic: maxMagnetic,
+    priority: tone === "primary" ? 2 : 1,
+  });
 
-  const commonHandlers = {
-    onPointerEnter: () => {
-      if (!reducedMotion) liquidEngine.setBodyState(`lbtn-${autoId}`, { hovered: true });
-    },
-    onPointerLeave: () => {
-      if (!reducedMotion) liquidEngine.setBodyState(`lbtn-${autoId}`, { hovered: false, pressed: false });
-    },
-    onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
-      if (reducedMotion || !elRef.current) return;
-      const rect = elRef.current.getBoundingClientRect();
-      const rx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
-      const ry = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
-      elRef.current.style.setProperty("--lg-ripple-x", `${rx.toFixed(1)}%`);
-      elRef.current.style.setProperty("--lg-ripple-y", `${ry.toFixed(1)}%`);
-      elRef.current.classList.remove("lg-rippling");
-      requestAnimationFrame(() => elRef.current?.classList.add("lg-rippling"));
-      liquidEngine.setBodyState(`lbtn-${autoId}`, {
-        pressed: true,
-        lastRippleAt: performance.now(),
-        lastRippleX: rx,
-        lastRippleY: ry,
-        rippleStrength: 1.0,
-      });
-      liquidEngine.emitImpulse({
-        x: e.clientX,
-        y: e.clientY,
-        strength: 0.78,
-        radius: 120,
-      });
-    },
-    onPointerUp: () => {
-      if (!reducedMotion) liquidEngine.setBodyState(`lbtn-${autoId}`, { pressed: false });
-    },
+  const sharedClasses = `${BUTTON_TONE_CLASSES[tone]} min-h-[44px] ${className}`;
+  const isInternalLink =
+    "href" in props &&
+    typeof props.href === "string" &&
+    !props.external &&
+    !props.href.startsWith("http");
+
+  const sharedMotionStyle = {
+    ...optics.backdropStyle,
+    transform:
+      !reducedMotion && optics.tier !== 3
+        ? `translate3d(var(--lg-mx, 0px), var(--lg-my, 0px), 0) scale(${optics.pressed ? 0.96 : optics.hovered ? 1.02 : 1})`
+        : undefined,
+    transition: reducedMotion
+      ? undefined
+      : optics.pressed
+      ? "transform 110ms cubic-bezier(0.32, 0.72, 0, 1), border-color 180ms ease, box-shadow 180ms ease"
+      : "transform 340ms cubic-bezier(0.22, 1.35, 0.36, 1), border-color 220ms ease, box-shadow 240ms ease",
+  } as React.CSSProperties;
+
+  void physicsGroup;
+
+  const setRef = (node: HTMLElement | null) => {
+    elRef.current = node;
   };
 
-  const composedClass = `${BUTTON_TONE_CLASSES[tone]} touch-manipulation ${className}`;
+  if ("href" in props && typeof props.href === "string" && props.href.length > 0) {
+    const { href, external, onClick, target, rel, ...restAnchor } = props as LiquidButtonAsLink;
 
-  if ("href" in props && props.href) {
-    const {
-      href,
-      external,
-      onPointerEnter,
-      onPointerLeave,
-      onPointerDown,
-      onPointerUp,
-      ...anchorRest
-    } = props as LiquidButtonAsLink;
-
-    const anchorEvents = {
-      onPointerEnter: (e: React.PointerEvent<HTMLAnchorElement>) => {
-        commonHandlers.onPointerEnter();
-        onPointerEnter?.(e);
-      },
-      onPointerLeave: (e: React.PointerEvent<HTMLAnchorElement>) => {
-        commonHandlers.onPointerLeave();
-        onPointerLeave?.(e);
-      },
-      onPointerDown: (e: React.PointerEvent<HTMLAnchorElement>) => {
-        commonHandlers.onPointerDown(e);
-        onPointerDown?.(e);
-      },
-      onPointerUp: (e: React.PointerEvent<HTMLAnchorElement>) => {
-        commonHandlers.onPointerUp();
-        onPointerUp?.(e);
-      },
-    };
-
-    const isApiHref = href.startsWith("/api/");
-    const shouldDisablePrefetch = isApiHref || href.startsWith("/dashboard");
-
-    if (external || isApiHref) {
+    if (isInternalLink) {
       return (
-        <a
-          ref={elRef as React.RefObject<HTMLAnchorElement>}
+        <Link
+          ref={setRef as React.Ref<HTMLAnchorElement>}
           href={href}
-          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-          className={composedClass}
-          {...anchorRest}
-          {...anchorEvents}
+          prefetch={href.startsWith("/dashboard") || href.startsWith("/api/") ? false : undefined}
+          data-lg-surface={`tier-${optics.tier}`}
+          onPointerEnter={optics.bindPointer.onPointerEnter}
+          onPointerMove={optics.bindPointer.onPointerMove}
+          onPointerLeave={optics.bindPointer.onPointerLeave}
+          onPointerDown={optics.bindPointer.onPointerDown}
+          onPointerUp={optics.bindPointer.onPointerUp}
+          onClick={(e) => {
+            onClick?.(e);
+            if (!e.defaultPrevented && !href.includes("#")) {
+              e.preventDefault();
+              navigateWithViewTransition(router, href);
+            }
+          }}
+          style={sharedMotionStyle}
+          className={sharedClasses}
+          {...restAnchor}
         >
-          <span className="relative z-10 inline-flex items-center justify-center gap-2">{children}</span>
-        </a>
+          <span className="relative z-10 inline-flex items-center justify-center gap-2 lg-crisp-text">
+            {children}
+          </span>
+        </Link>
       );
     }
+
     return (
-      <Link
-        ref={elRef as React.RefObject<HTMLAnchorElement>}
+      <a
+        ref={setRef as React.Ref<HTMLAnchorElement>}
         href={href}
-        prefetch={shouldDisablePrefetch ? false : undefined}
-        className={composedClass}
-        {...anchorRest}
-        {...anchorEvents}
+        target={external ? target || "_blank" : target}
+        rel={external ? rel || "noopener noreferrer" : rel}
+        data-lg-surface={`tier-${optics.tier}`}
+        onPointerEnter={optics.bindPointer.onPointerEnter}
+        onPointerMove={optics.bindPointer.onPointerMove}
+        onPointerLeave={optics.bindPointer.onPointerLeave}
+        onPointerDown={optics.bindPointer.onPointerDown}
+        onPointerUp={optics.bindPointer.onPointerUp}
+        onClick={onClick}
+        style={sharedMotionStyle}
+        className={sharedClasses}
+        {...restAnchor}
       >
-        <span className="relative z-10 inline-flex items-center justify-center gap-2">{children}</span>
-      </Link>
+        <span className="relative z-10 inline-flex items-center justify-center gap-2 lg-crisp-text">
+          {children}
+        </span>
+      </a>
     );
   }
 
-  const {
-    type,
-    onPointerEnter,
-    onPointerLeave,
-    onPointerDown,
-    onPointerUp,
-    ...buttonRest
-  } = props as LiquidButtonAsButton;
+  const { type = "button", onClick, ...restBtn } = props as LiquidButtonAsButton;
   return (
     <button
-      ref={elRef as React.RefObject<HTMLButtonElement>}
-      type={type || "button"}
-      className={composedClass}
-      {...buttonRest}
-      onPointerEnter={(e) => {
-        commonHandlers.onPointerEnter();
-        onPointerEnter?.(e);
-      }}
-      onPointerLeave={(e) => {
-        commonHandlers.onPointerLeave();
-        onPointerLeave?.(e);
-      }}
-      onPointerDown={(e) => {
-        commonHandlers.onPointerDown(e);
-        onPointerDown?.(e);
-      }}
-      onPointerUp={(e) => {
-        commonHandlers.onPointerUp();
-        onPointerUp?.(e);
-      }}
+      ref={setRef as React.Ref<HTMLButtonElement>}
+      type={type}
+      data-lg-surface={`tier-${optics.tier}`}
+      onPointerEnter={optics.bindPointer.onPointerEnter}
+      onPointerMove={optics.bindPointer.onPointerMove}
+      onPointerLeave={optics.bindPointer.onPointerLeave}
+      onPointerDown={optics.bindPointer.onPointerDown}
+      onPointerUp={optics.bindPointer.onPointerUp}
+      onClick={onClick}
+      style={sharedMotionStyle}
+      className={sharedClasses}
+      {...restBtn}
     >
-      <span className="relative z-10 inline-flex items-center justify-center gap-2">{children}</span>
+      <span className="relative z-10 inline-flex items-center justify-center gap-2 lg-crisp-text">
+        {children}
+      </span>
     </button>
   );
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   LIQUID CLUSTER — True SVG Metaball Surface-Tension & Collision Pill Group
-   ═══════════════════════════════════════════════════════════════════════
-   Renders a physical SVG-filtered fluid membrane layer underneath sharp labels.
-   When a user moves their pointer/finger or switches active tabs, the active
-   liquid capsule oozes out, grows a surface-tension meniscus neck with nearby
-   capsules, displaces neighbors slightly, ripples on contact, and settles
-   into its new resting shape seamlessly at 60fps.
+   LIQUID CLUSTER — Shared layoutId Morph + Gooey SVG Metaball Filter
    ═══════════════════════════════════════════════════════════════════════ */
 
-const CLUSTER_PERSIST_CACHE = new Map<
-  string,
-  { x: number; y: number; w: number; h: number; cw: number }
->();
-
-export interface LiquidClusterItemDef {
+export interface LiquidClusterItem {
   id: string;
   label: React.ReactNode;
   href?: string;
-  accent?: "blue" | "purple" | "cyan" | "emerald" | "amber" | "neutral";
   onClick?: () => void;
   ariaLabel?: string;
 }
 
 interface LiquidClusterProps {
-  items: LiquidClusterItemDef[];
+  items: LiquidClusterItem[];
   activeId: string;
   onSelect?: (id: string) => void;
   className?: string;
   itemClassName?: string;
   pillTint?: string;
   roundedClass?: string;
+  persistKey?: string;
   scrollable?: boolean;
   verticalOnDesktop?: boolean;
-  persistKey?: string;
+  gooey?: boolean;
 }
 
 export function LiquidCluster({
@@ -438,466 +472,322 @@ export function LiquidCluster({
   onSelect,
   className = "",
   itemClassName = "",
-  pillTint = "rgba(255, 255, 255, 0.16)",
+  pillTint = "rgba(171, 131, 244, 0.22)",
   roundedClass = "rounded-full",
+  persistKey,
   scrollable = false,
   verticalOnDesktop = false,
-  persistKey,
+  gooey = true,
 }: LiquidClusterProps) {
-  const rimGradId = useId();
-  const fillGradId = useId();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const itemRefs = useRef<Record<string, HTMLElement | null>>({});
-  const fillPathRef = useRef<SVGPathElement>(null);
-  const rimPathRef = useRef<SVGPathElement>(null);
-  const satPathRef = useRef<SVGPathElement>(null);
-  const bridgePathRef = useRef<SVGPathElement>(null);
-  const itemsRef = useRef(items);
-  itemsRef.current = items;
-  const itemsKey = items.map((i) => i.id).join("|");
-  const { reducedMotion } = useLiquid();
-
-  // Cached local layout coordinates relative to trackRef (zero per-frame getBoundingClientRect!)
-  const boxCacheRef = useRef<Map<string, { x: number; y: number; w: number; h: number }>>(new Map());
-
-  // Damped two-body liquid droplet spring state (lead bead + trailing meniscus neck)
-  const springState = useRef({
-    x: 0,
-    y: 0,
-    w: 0,
-    h: 0,
-    vx: 0,
-    vy: 0,
-    vw: 0,
-    vh: 0,
-    tailX: 0,
-    tailY: 0,
-    tailW: 0,
-    tailH: 0,
-    trailOp: 0,
-    initialized: false,
-    raf: 0 as number,
-    lastTs: 0,
-    wake: null as null | (() => void),
-  });
-
-  const activeIdRef = useRef(activeId);
-  activeIdRef.current = activeId;
-
-  useEffect(() => {
-    const st = springState.current;
-    const container = containerRef.current;
-    if (scrollable && activeId && container && container.scrollWidth > container.clientWidth) {
-      const box = boxCacheRef.current.get(activeId);
-      if (box) {
-        const targetScrollLeft = Math.max(
-          0,
-          Math.min(
-            container.scrollWidth - container.clientWidth,
-            box.x - container.clientWidth * 0.5 + box.w * 0.5
-          )
-        );
-        container.scrollTo?.({
-          left: targetScrollLeft,
-          behavior: reducedMotion ? "auto" : "smooth",
-        });
-      }
-    }
-    st.wake?.();
-  }, [activeId, scrollable, reducedMotion]);
-
-  useEffect(() => {
-    const st = springState.current;
-    const container = containerRef.current;
-    const track = trackRef.current;
-    if (!container || !track) return;
-
-    const measureAll = () => {
-      const nextMap = new Map<string, { x: number; y: number; w: number; h: number }>();
-      for (const item of itemsRef.current) {
-        const node = itemRefs.current[item.id];
-        if (!node) continue;
-        // Compute offset coordinates relative directly to trackRef
-        let ox = node.offsetLeft;
-        let oy = node.offsetTop;
-        let op = node.offsetParent as HTMLElement | null;
-        while (op && op !== track && track.contains(op)) {
-          ox += op.offsetLeft;
-          oy += op.offsetTop;
-          op = op.offsetParent as HTMLElement | null;
-        }
-        nextMap.set(item.id, {
-          x: ox,
-          y: oy,
-          w: node.offsetWidth,
-          h: node.offsetHeight,
-        });
-      }
-      boxCacheRef.current = nextMap;
-    };
-
-    measureAll();
-    const settleTimer = window.setTimeout(() => {
-      measureAll();
-      st.wake?.();
-    }, 60);
-
-    const capsulePath = (x: number, y: number, w: number, h: number, sX = 1, sY = 1) => {
-      if (w < 4 || h < 4) return "";
-      const dw = w * (sX - 1);
-      const dh = h * (sY - 1);
-      const px = x - dw * 0.5;
-      const py = y - dh * 0.5;
-      const pw = Math.max(4, w + dw);
-      const ph = Math.max(4, h + dh);
-      const r = roundedClass.includes("full")
-        ? Math.min(pw * 0.5, ph * 0.5)
-        : Math.min(12, pw * 0.5, ph * 0.5);
-      return `M ${(px + r).toFixed(2)} ${py.toFixed(2)} L ${(px + pw - r).toFixed(2)} ${py.toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${(px + pw).toFixed(2)} ${(py + r).toFixed(2)} L ${(px + pw).toFixed(2)} ${(py + ph - r).toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${(px + pw - r).toFixed(2)} ${(py + ph).toFixed(2)} L ${(px + r).toFixed(2)} ${(py + ph).toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${px.toFixed(2)} ${(py + ph - r).toFixed(2)} L ${px.toFixed(2)} ${(py + r).toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${(px + r).toFixed(2)} ${py.toFixed(2)} Z`;
-    };
-
-    const meniscusBridgePath = (
-      ax: number,
-      ay: number,
-      aw: number,
-      ah: number,
-      bx: number,
-      by: number,
-      bw: number,
-      bh: number,
-      weight: number
-    ) => {
-      if (weight <= 0.04) return "";
-      if (Math.abs(ay + ah * 0.5 - (by + bh * 0.5)) > Math.max(ah, bh) * 0.72) return "";
-      const aLeft = ax;
-      const aRight = ax + aw;
-      const bLeft = bx;
-      const bRight = bx + bw;
-
-      let x1 = aRight;
-      let y1 = ay;
-      let h1 = ah;
-      let x2 = bLeft;
-      let y2 = by;
-      let h2 = bh;
-
-      if (bLeft < aLeft) {
-        x1 = bRight;
-        y1 = by;
-        h1 = bh;
-        x2 = aLeft;
-        y2 = ay;
-        h2 = ah;
-      }
-
-      const gap = x2 - x1;
-      if (gap < -10 || gap > 140) return "";
-
-      const startX = x1 - 6;
-      const endX = x2 + 6;
-      const midX = (startX + endX) * 0.5;
-      const waistPinch = Math.min(0.4, Math.max(0.08, (gap / 140) * 0.36)) * Math.min(h1, h2);
-      const top1 = y1 + 2;
-      const top2 = y2 + 2;
-      const bot1 = y1 + h1 - 2;
-      const bot2 = y2 + h2 - 2;
-      const topMid = (top1 + top2) * 0.5 + waistPinch * (1.25 - weight * 0.45);
-      const botMid = (bot1 + bot2) * 0.5 - waistPinch * (1.25 - weight * 0.45);
-
-      return `M ${startX.toFixed(1)} ${top1.toFixed(1)} C ${midX.toFixed(1)} ${topMid.toFixed(1)}, ${midX.toFixed(1)} ${topMid.toFixed(1)}, ${endX.toFixed(1)} ${top2.toFixed(1)} L ${endX.toFixed(1)} ${bot2.toFixed(1)} C ${midX.toFixed(1)} ${botMid.toFixed(1)}, ${midX.toFixed(1)} ${botMid.toFixed(1)}, ${startX.toFixed(1)} ${bot1.toFixed(1)} Z`;
-    };
-
-    const tick = (now: number) => {
-      const dt = Math.min(0.032, Math.max(0.004, (now - (st.lastTs || now)) * 0.001));
-      st.lastTs = now;
-
-      const curActiveId = activeIdRef.current;
-      const cache = boxCacheRef.current;
-      const target = cache.get(curActiveId) || null;
-      if (!target) {
-        if (fillPathRef.current) fillPathRef.current.style.opacity = "0";
-        if (rimPathRef.current) rimPathRef.current.style.opacity = "0";
-        if (satPathRef.current) satPathRef.current.style.opacity = "0";
-        if (bridgePathRef.current) bridgePathRef.current.style.opacity = "0";
-        st.raf = 0;
-        return;
-      }
-
-      if (!st.initialized || reducedMotion) {
-        const persisted = persistKey && !reducedMotion ? CLUSTER_PERSIST_CACHE.get(persistKey) : undefined;
-        const canHydrate =
-          persisted &&
-          persisted.w > 4 &&
-          Math.abs(persisted.cw - track.clientWidth) < 60 &&
-          Math.abs(persisted.h - target.h) < 16;
-        if (canHydrate && persisted) {
-          st.x = persisted.x;
-          st.y = persisted.y;
-          st.w = persisted.w;
-          st.h = persisted.h;
-          st.tailX = persisted.x;
-          st.tailY = persisted.y;
-          st.tailW = persisted.w;
-          st.tailH = persisted.h;
-        } else {
-          st.x = target.x;
-          st.y = target.y;
-          st.w = target.w;
-          st.h = target.h;
-          st.tailX = target.x;
-          st.tailY = target.y;
-          st.tailW = target.w;
-          st.tailH = target.h;
-        }
-        st.vx = 0;
-        st.vy = 0;
-        st.vw = 0;
-        st.vh = 0;
-        st.trailOp = 0;
-        st.initialized = true;
-      } else {
-        // Snappy viscous spring: liquid droplet stretches mid-flight and settles crisply on arrival
-        const k = 330;
-        const d = 31.5;
-
-        const ax = (target.x - st.x) * k - st.vx * d;
-        const ay = (target.y - st.y) * k - st.vy * d;
-        const aw = (target.w - st.w) * (k * 1.15) - st.vw * (d * 1.04);
-        const ah = (target.h - st.h) * (k * 1.15) - st.vh * (d * 1.04);
-
-        st.vx += ax * dt;
-        st.vy += ay * dt;
-        st.vw += aw * dt;
-        st.vh += ah * dt;
-
-        st.x += st.vx * dt;
-        st.y += st.vy * dt;
-        st.w = Math.max(12, st.w + st.vw * dt);
-        st.h = Math.max(12, st.h + st.vh * dt);
-
-        // Smooth tail recovery so settled capsules stay razor-sharp
-        const tailFollow = 1 - Math.exp(-16 * dt);
-        st.tailX += (st.x - st.tailX) * tailFollow;
-        st.tailY += (st.y - st.tailY) * tailFollow;
-        st.tailW += (st.w - st.tailW) * tailFollow;
-        st.tailH += (st.h - st.tailH) * tailFollow;
-
-        const sepDist = Math.hypot(st.x - st.tailX, st.y - st.tailY);
-        const targetTrailOp = sepDist > 4 ? Math.min(1, sepDist / 28) : 0;
-        st.trailOp += (targetTrailOp - st.trailOp) * (1 - Math.exp(-20 * dt));
-      }
-
-      if (persistKey) {
-        CLUSTER_PERSIST_CACHE.set(persistKey, {
-          x: target.x,
-          y: target.y,
-          w: target.w,
-          h: target.h,
-          cw: track.clientWidth,
-        });
-      }
-
-      const speed = Math.hypot(st.vx, st.vy);
-      const vxRatio = speed > 1 ? Math.abs(st.vx) / speed : 1;
-      const vyRatio = 1 - vxRatio;
-      const stretchX = reducedMotion
-        ? 1
-        : 1 + Math.min(0.22, (Math.abs(st.vx) / 2100) * (0.4 + 0.6 * vxRatio)) - Math.min(0.08, (Math.abs(st.vy) / 2400) * vyRatio);
-      const squashY = reducedMotion
-        ? 1
-        : 1 + Math.min(0.16, (Math.abs(st.vy) / 2100) * vyRatio) - Math.min(0.12, (speed / 2800) * vxRatio);
-
-      const dMain = capsulePath(st.x, st.y, st.w, st.h, stretchX, squashY);
-      if (fillPathRef.current) {
-        fillPathRef.current.setAttribute("d", dMain);
-        fillPathRef.current.style.opacity = "1";
-      }
-      if (rimPathRef.current) {
-        rimPathRef.current.setAttribute("d", dMain);
-        rimPathRef.current.style.opacity = "1";
-      }
-
-      if (satPathRef.current && bridgePathRef.current) {
-        if (!reducedMotion && st.trailOp > 0.05) {
-          const dTail = capsulePath(st.tailX, st.tailY, st.tailW, st.tailH, 0.94, 0.92);
-          const dBridge = meniscusBridgePath(
-            st.x,
-            st.y,
-            st.w,
-            st.h,
-            st.tailX,
-            st.tailY,
-            st.tailW,
-            st.tailH,
-            st.trailOp
-          );
-          satPathRef.current.setAttribute("d", dTail);
-          satPathRef.current.style.opacity = (st.trailOp * 0.34).toFixed(3);
-          bridgePathRef.current.setAttribute("d", dBridge);
-          bridgePathRef.current.style.opacity = (st.trailOp * 0.48).toFixed(3);
-        } else {
-          satPathRef.current.style.opacity = "0";
-          bridgePathRef.current.style.opacity = "0";
-        }
-      }
-
-      const delta =
-        Math.abs(target.x - st.x) +
-        Math.abs(target.y - st.y) +
-        Math.abs(target.w - st.w) +
-        Math.abs(target.h - st.h) +
-        Math.abs(st.vx) +
-        Math.abs(st.vy) +
-        st.trailOp * 6;
-
-      if (!reducedMotion && (delta > 0.35 || st.trailOp > 0.05)) {
-        st.raf = requestAnimationFrame(tick);
-      } else {
-        st.raf = 0;
-      }
-    };
-
-    const wake = () => {
-      if (!st.raf) {
-        st.lastTs = performance.now();
-        st.raf = requestAnimationFrame(tick);
-      }
-    };
-    st.wake = wake;
-
-    wake();
-
-    let ro: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(() => {
-        measureAll();
-        wake();
-      });
-      ro.observe(container);
-      ro.observe(track);
-      Object.values(itemRefs.current).forEach((el) => {
-        if (el) ro?.observe(el);
-      });
-    }
-
-    const onResize = () => {
-      measureAll();
-      wake();
-    };
-
-    window.addEventListener("resize", onResize, { passive: true });
-    return () => {
-      st.wake = null;
-      window.clearTimeout(settleTimer);
-      if (st.raf) cancelAnimationFrame(st.raf);
-      st.raf = 0;
-      ro?.disconnect();
-      window.removeEventListener("resize", onResize);
-    };
-  }, [itemsKey, reducedMotion, roundedClass, persistKey, scrollable]);
+  const autoGroupId = useId();
+  const layoutId = `cluster-pill-${persistKey || autoGroupId}`;
+  const { tier, reducedMotion } = useLiquid();
+  const router = useRouter();
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   return (
-    <div
-      ref={containerRef}
-      className={`relative ${scrollable ? "overflow-x-auto sm:overflow-visible no-scrollbar" : ""} ${className}`}
-    >
-      {/* Unified Coordinate Track: SVG + Items Scroll Together 1:1 */}
+    <LayoutGroup id={`lg-group-${persistKey || autoGroupId}`}>
       <div
-        ref={trackRef}
-        className={`relative flex items-center gap-1 ${
-          verticalOnDesktop
-            ? "w-max min-w-full lg:w-full lg:flex-col lg:items-stretch lg:gap-1.5"
-            : scrollable
-            ? "w-max sm:w-auto sm:flex-wrap min-w-full"
-            : "min-w-full"
-        }`}
+        className={`relative ${scrollable ? "overflow-x-auto sm:overflow-visible no-scrollbar" : ""} ${className}`}
       >
-        <svg
+        <div
+          style={
+            gooey && tier !== 3 && !reducedMotion
+              ? { filter: "url(#lg-gooey-merge)" }
+              : undefined
+          }
+          className="pointer-events-none absolute inset-0"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 w-full h-full z-0 overflow-visible"
+        />
+
+        <div
+          className={`relative flex items-center gap-1 ${
+            verticalOnDesktop
+              ? "w-max min-w-full lg:w-full lg:flex-col lg:items-stretch lg:gap-1.5"
+              : scrollable
+              ? "w-max sm:w-auto sm:flex-wrap min-w-full"
+              : "min-w-full"
+          }`}
         >
-          <defs>
-            <linearGradient id={fillGradId} x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="rgba(255,255,255,0.20)" />
-              <stop offset="22%" stopColor={pillTint} />
-              <stop offset="100%" stopColor={pillTint} stopOpacity="0.82" />
-            </linearGradient>
-            <linearGradient id={rimGradId} x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="rgba(255,255,255,0.48)" />
-              <stop offset="48%" stopColor="rgba(186,216,255,0.12)" />
-              <stop offset="100%" stopColor="rgba(255,255,255,0.08)" />
-            </linearGradient>
-          </defs>
-          <path ref={bridgePathRef} fill={`url(#${fillGradId})`} style={{ opacity: 0 }} />
-          <path ref={satPathRef} fill={pillTint} style={{ opacity: 0 }} />
-          <path ref={fillPathRef} fill={`url(#${fillGradId})`} style={{ opacity: 0 }} />
-          <path
-            ref={rimPathRef}
-            fill="none"
-            stroke={`url(#${rimGradId})`}
-            strokeWidth="1"
-            style={{ opacity: 0 }}
-          />
-        </svg>
+          {items.map((item) => {
+            const isActive = item.id === activeId;
+            const isHovered = item.id === hoveredId;
 
-        {items.map((item) => {
-          const isActive = item.id === activeId;
-          const handlePress = (e: React.PointerEvent<HTMLElement>) => {
-            liquidEngine.emitImpulse({
-              x: e.clientX,
-              y: e.clientY,
-              strength: 0.72,
-              radius: 110,
-            });
-          };
-
-          const baseClass = `relative z-10 shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 ${roundedClass} text-xs font-medium transition-[color,background-color,transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] select-none touch-manipulation active:scale-[0.96] ${
-            isActive ? "text-white font-semibold" : "text-slate-300 hover:text-white"
-          } ${itemClassName}`;
-
-          if (item.href) {
-            return (
-              <Link
-                key={item.id}
-                ref={(el) => {
-                  itemRefs.current[item.id] = el;
+            const indicator = isActive ? (
+              <motion.span
+                layoutId={layoutId}
+                transition={reducedMotion ? { duration: 0 } : SPRING_BASE}
+                aria-hidden="true"
+                className={`absolute inset-0 ${roundedClass} border border-white/25 pointer-events-none`}
+                style={{
+                  background: `linear-gradient(155deg, rgba(255,255,255,0.20) 0%, ${pillTint} 55%, rgba(100,59,234,0.22) 100%)`,
+                  boxShadow:
+                    "inset 0 1px 0 rgba(255,255,255,0.34), inset 0 -1px 0 rgba(0,0,0,0.25), 0 6px 18px -6px rgba(100,59,234,0.45)",
                 }}
-                href={item.href}
-                prefetch={item.href.startsWith("/dashboard") || item.href.startsWith("/api/") ? false : undefined}
+              />
+            ) : isHovered && !reducedMotion ? (
+              <motion.span
+                layoutId={`${layoutId}-hover`}
+                transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                aria-hidden="true"
+                className={`absolute inset-0 ${roundedClass} bg-white/[0.07] border border-white/10 pointer-events-none`}
+              />
+            ) : null;
+
+            const baseClass = `relative z-10 shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 ${roundedClass} text-xs font-medium transition-colors duration-200 select-none touch-manipulation active:scale-[0.96] ${
+              isActive ? "text-[#f4f6ff] font-semibold" : "text-[#c4cbe4] hover:text-[#f4f6ff]"
+            } ${itemClassName}`;
+
+            if (item.href) {
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  prefetch={item.href.startsWith("/dashboard") || item.href.startsWith("/api/") ? false : undefined}
+                  aria-label={item.ariaLabel}
+                  onMouseEnter={() => setHoveredId(item.id)}
+                  onMouseLeave={() => setHoveredId(null)}
+                  onClick={(e) => {
+                    item.onClick?.();
+                    onSelect?.(item.id);
+                    if (!item.href!.includes("#") && !item.href!.startsWith("http")) {
+                      e.preventDefault();
+                      navigateWithViewTransition(router, item.href!);
+                    }
+                  }}
+                  className={baseClass}
+                >
+                  {indicator}
+                  <span className="relative z-10 inline-flex items-center gap-1.5 lg-crisp-text">
+                    {item.label}
+                  </span>
+                </Link>
+              );
+            }
+
+            return (
+              <button
+                key={item.id}
+                type="button"
                 aria-label={item.ariaLabel}
-                onPointerDown={handlePress}
+                onMouseEnter={() => setHoveredId(item.id)}
+                onMouseLeave={() => setHoveredId(null)}
                 onClick={() => {
                   item.onClick?.();
                   onSelect?.(item.id);
                 }}
                 className={baseClass}
               >
-                {item.label}
-              </Link>
+                {indicator}
+                <span className="relative z-10 inline-flex items-center gap-1.5 lg-crisp-text">
+                  {item.label}
+                </span>
+              </button>
             );
-          }
-
-          return (
-            <button
-              key={item.id}
-              type="button"
-              ref={(el) => {
-                itemRefs.current[item.id] = el;
-              }}
-              aria-label={item.ariaLabel}
-              onPointerDown={handlePress}
-              onClick={() => {
-                item.onClick?.();
-                onSelect?.(item.id);
-              }}
-              className={baseClass}
-            >
-              {item.label}
-            </button>
-          );
-        })}
+          })}
+        </div>
       </div>
+    </LayoutGroup>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   HERO CURSOR-FOLLOWING OPTICAL GLASS LENS (120px Desktop-Only)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+export function LiquidHeroLens({
+  containerRef,
+}: {
+  containerRef: React.RefObject<HTMLElement | null>;
+}) {
+  const { tier, reducedMotion } = useLiquid();
+  const [visible, setVisible] = useState(false);
+  const lensRef = useRef<HTMLDivElement | null>(null);
+  const lensFilterId = "lg-hero-cursor-lens";
+
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const smoothX = useSpring(rawX, { stiffness: 320, damping: 28, mass: 0.7 });
+  const smoothY = useSpring(rawY, { stiffness: 320, damping: 28, mass: 0.7 });
+  const vx = useVelocity(smoothX);
+  const scaleX = useTransform(vx, [-800, 0, 800], [1.06, 1, 1.06]);
+
+  const lensMap = useMemo(() => {
+    if (tier === 3 || typeof window === "undefined") return "";
+    return getCircularLensMap(120);
+  }, [tier]);
+
+  // Register high-priority slot so Hero Lens gets Tier 1 circular spherical dispersion
+  useEffect(() => {
+    if (tier !== 1 || !visible || !lensMap) {
+      liquidFilterRegistry.remove(lensFilterId);
+      return;
+    }
+    liquidFilterRegistry.upsert({
+      id: lensFilterId,
+      displacementUrl: lensMap,
+      width: 120,
+      height: 120,
+      baseScale: 24,
+      pressed: false,
+      priority: 3,
+      inView: true,
+    });
+    return () => {
+      liquidFilterRegistry.remove(lensFilterId);
+    };
+  }, [tier, visible, lensMap]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || tier === 3 || reducedMotion) return;
+    if (!window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches) return;
+
+    const onEnter = () => setVisible(true);
+    const onLeave = () => setVisible(false);
+    const onMove = (e: PointerEvent) => {
+      const rect = container.getBoundingClientRect();
+      rawX.set(e.clientX - rect.left - 60);
+      rawY.set(e.clientY - rect.top - 60);
+      if (!visible) setVisible(true);
+    };
+
+    container.addEventListener("pointerenter", onEnter, { passive: true });
+    container.addEventListener("pointerleave", onLeave, { passive: true });
+    container.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      container.removeEventListener("pointerenter", onEnter);
+      container.removeEventListener("pointerleave", onLeave);
+      container.removeEventListener("pointermove", onMove);
+    };
+  }, [containerRef, rawX, rawY, tier, reducedMotion, visible]);
+
+  if (tier === 3 || reducedMotion) return null;
+
+  return (
+    <motion.div
+      ref={lensRef}
+      aria-hidden="true"
+      data-lg-surface={`tier-${tier}`}
+      initial={false}
+      animate={{
+        opacity: visible ? 1 : 0,
+        scale: visible ? 1 : 0.72,
+      }}
+      transition={SPRING_RELEASE}
+      style={{
+        x: smoothX,
+        y: smoothY,
+        scaleX,
+        backdropFilter:
+          tier === 1
+            ? `url(#${lensFilterId}) brightness(1.1) contrast(1.06) saturate(1.4)`
+            : "blur(2px) brightness(1.12) saturate(1.6)",
+        WebkitBackdropFilter:
+          tier === 1
+            ? `url(#${lensFilterId}) brightness(1.1) contrast(1.06) saturate(1.4)`
+            : "blur(2px) brightness(1.12) saturate(1.6)",
+      }}
+      className="hidden lg:block pointer-events-none absolute top-0 left-0 w-[120px] h-[120px] rounded-full z-20 will-change-transform border border-[#dccaf9]/45 shadow-[inset_0_2px_10px_rgba(255,255,255,0.45),inset_0_-4px_12px_rgba(100,59,234,0.35),0_12px_28px_-10px_rgba(100,59,234,0.5)]"
+    >
+      {/* Curved specular glare inside the optical lens */}
+      <div
+        className="w-full h-full rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle at 30% 26%, rgba(255,255,255,0.42) 0%, rgba(220,202,249,0.08) 38%, rgba(6,8,18,0.05) 75%, rgba(171,131,244,0.22) 100%)",
+        }}
+      />
+    </motion.div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   GLASS-LENS TOGGLE SWITCH & REFRACTIVE SLIDER CONTROLS
+   ═══════════════════════════════════════════════════════════════════════ */
+
+export function LiquidSwitch({
+  checked,
+  onChange,
+  label,
+  className = "",
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  label?: string;
+  className?: string;
+}) {
+  const { reducedMotion } = useLiquid();
+
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={`group relative inline-flex items-center min-h-[44px] px-1 touch-manipulation ${className}`}
+    >
+      <span
+        className={`relative inline-flex w-14 h-8 rounded-full p-1 transition-colors duration-200 border ${
+          checked
+            ? "bg-[#643bea]/50 border-[#dccaf9]/45 shadow-[inset_0_2px_6px_rgba(6,8,18,0.45),0_0_16px_rgba(100,59,234,0.35)]"
+            : "bg-[#0e1222]/70 border-white/15 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]"
+        }`}
+      >
+        <motion.span
+          layout
+          transition={reducedMotion ? { duration: 0 } : SPRING_BASE}
+          className={`w-6 h-6 rounded-full border border-white/55 backdrop-blur-md shadow-[inset_0_1px_2px_rgba(255,255,255,0.7),0_3px_10px_rgba(0,0,0,0.45)] ${
+            checked ? "ml-6 bg-white/35" : "ml-0 bg-white/20"
+          }`}
+        />
+      </span>
+    </button>
+  );
+}
+
+export function LiquidSlider({
+  value,
+  min = 0,
+  max = 100,
+  step = 1,
+  onChange,
+  label,
+  className = "",
+}: {
+  value: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  onChange: (val: number) => void;
+  label: string;
+  className?: string;
+}) {
+  const pct = Math.max(0, Math.min(100, ((value - min) / Math.max(1e-5, max - min)) * 100));
+  return (
+    <div className={`relative flex items-center min-h-[44px] ${className}`}>
+      <div className="relative w-full h-3 rounded-full bg-[#0b0f1e]/85 border border-white/15 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] overflow-hidden">
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-[#643bea] to-[#ab83f4]"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute w-6 h-6 -ml-3 rounded-full border border-[#dccaf9]/70 bg-white/25 backdrop-blur-md shadow-[inset_0_1px_2px_rgba(255,255,255,0.75),0_4px_12px_rgba(6,8,18,0.65)]"
+        style={{ left: `${pct}%` }}
+      />
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        aria-label={label}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+      />
     </div>
   );
 }
@@ -937,24 +827,26 @@ export function LiquidModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={transition.enter}
+          transition={{ duration: 0.22 }}
           onClick={onClose}
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#03050d]/72 backdrop-blur-md"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#060812]/74 backdrop-blur-md"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 16 }}
+            initial={{ opacity: 0, scale: 0.94, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
-            transition={{ type: "spring", stiffness: 320, damping: 28 }}
+            transition={SPRING_BASE}
             onClick={(e) => e.stopPropagation()}
-            className={`w-full ${maxWidthClass} liquid-glass liquid-glass-modal rounded-2xl p-5 sm:p-6 text-slate-100 relative overflow-hidden`}
+            role="dialog"
+            aria-modal="true"
+            className={`w-full ${maxWidthClass} liquid-glass liquid-glass-modal rounded-2xl p-5 sm:p-6 text-[#f4f6ff] relative overflow-hidden`}
           >
             {title && (
-              <div className="mb-4 pb-3 border-b border-white/[0.08] font-semibold text-white text-base">
+              <div className="mb-4 pb-3 border-b border-white/[0.08] font-semibold text-white text-base lg-crisp-text">
                 {title}
               </div>
             )}
-            <div className="relative z-10">{children}</div>
+            <div className="relative z-10 lg-crisp-text">{children}</div>
           </motion.div>
         </motion.div>
       )}

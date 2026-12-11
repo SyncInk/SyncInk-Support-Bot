@@ -35,10 +35,12 @@ export const ease = {
 export const spring = {
   /** Snappy, no overshoot — buttons, interactive controls */
   snappy: { type: "spring" as const, stiffness: 400, damping: 30 },
-  /** Damped fluid rebound — floating capsules, docks, tabs (no exaggerated bounce) */
-  liquid: { type: "spring" as const, stiffness: 280, damping: 30, mass: 0.95 },
+  /** Apple Liquid Glass primary spring (stiffness 380, damping 30, mass 0.9) */
+  liquid: { type: "spring" as const, stiffness: 380, damping: 30, mass: 0.9 },
+  /** Release overshoot rebound */
+  overshoot: { type: "spring" as const, stiffness: 380, damping: 24, mass: 0.9 },
   /** Fluid collision settle — cards, morphing containers */
-  fluid: { type: "spring" as const, stiffness: 230, damping: 29, mass: 1.05 },
+  fluid: { type: "spring" as const, stiffness: 280, damping: 28, mass: 0.95 },
   /** Gentle settle — dropdowns, panels */
   gentle: { type: "spring" as const, stiffness: 300, damping: 26 },
   /** Soft — modals, page transitions */
