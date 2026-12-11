@@ -859,7 +859,7 @@ export function UpdatesFeedClient({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen text-text-hi flex flex-col font-sans overflow-x-hidden pb-20">
+      <div className="min-h-screen text-text-hi flex flex-col font-sans overflow-x-clip pb-20">
         <PublicNavbar />
 
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12 min-w-0">

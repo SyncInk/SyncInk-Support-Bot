@@ -17,6 +17,8 @@ export interface UseLiquidGlassOptions {
   magnetic?: number;
   priority?: 1 | 2 | 3;
   disabled?: boolean;
+  blurPx?: number;
+  saturate?: number;
 }
 
 export interface UseLiquidGlassReturn {
@@ -28,6 +30,16 @@ export interface UseLiquidGlassReturn {
   pressed: boolean;
   rimUrl: string;
   displacementUrl: string;
+  debugInfo: {
+    filterId: string;
+    tier: LiquidTier;
+    active: boolean;
+    width: number;
+    height: number;
+    radius: number;
+    bezelWidth: number;
+    scale: number;
+  };
   backdropStyle: React.CSSProperties;
   bindPointer: {
     onPointerEnter: (e: React.PointerEvent<HTMLElement>) => void;
@@ -40,11 +52,11 @@ export interface UseLiquidGlassReturn {
 }
 
 /**
- * Core hook powering Apple-style optical Liquid Glass surfaces:
+ * Core hook powering optical Liquid Glass controls:
  * - Viewport gating via IntersectionObserver
- * - Runtime canvas convex squircle displacement + rim map via ResizeObserver (debounced 64ms)
+ * - Runtime canvas convex squircle displacement + rim map via ResizeObserver (debounced 48ms)
+ * - Low-blur Tier 1 compositor rule (`url(#id) blur(0.8px) saturate(1.45) brightness(1.06)`)
  * - Smooth rAF lerp pointer light angle (--lx, --ly, --lg-angle) & magnetic offset <= 8px
- * - Press glass-thickening (scale multiplier) & specular brightening
  */
 export function useLiquidGlass(
   ref: React.RefObject<HTMLElement | null>,
@@ -56,21 +68,25 @@ export function useLiquidGlass(
     [rawId]
   );
 
-  const { tier, reducedMotion } = useLiquid();
+  const { tier, reducedMotion, disableSvgFilter } = useLiquid();
   const [inView, setInView] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [hasFilterSlot, setHasFilterSlot] = useState(false);
   const [dims, setDims] = useState<{ w: number; h: number; r: number }>({
-    w: 240,
-    h: 96,
-    r: opts.borderRadius ?? 18,
+    w: 200,
+    h: 48,
+    r: opts.borderRadius ?? 20,
   });
+
+  const bezelWidth = opts.bezelWidth ?? 20;
+  const glassThickness = opts.glassThickness ?? 52;
+  const blurPx = opts.blurPx ?? 0.6;
+  const saturate = opts.saturate ?? 1.45;
 
   const refractionEnabled =
     opts.refraction !== false && tier === 1 && !reducedMotion && !opts.disabled;
 
-  // Debounced ResizeObserver for exact convex squircle geometry
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof window === "undefined" || tier === 3) return;
@@ -79,18 +95,18 @@ export function useLiquidGlass(
     const measure = () => {
       const rect = el.getBoundingClientRect();
       if (rect.width < 4 || rect.height < 4) return;
-      const computedRadius = parseFloat(window.getComputedStyle(el).borderTopLeftRadius || "18");
+      const computedRadius = parseFloat(window.getComputedStyle(el).borderTopLeftRadius || "20");
       const nextR = Number.isFinite(opts.borderRadius)
         ? Number(opts.borderRadius)
         : Number.isFinite(computedRadius)
-        ? computedRadius
-        : 18;
+        ? Math.min(Math.min(rect.width, rect.height) * 0.5, computedRadius)
+        : 20;
+      const w = Math.round(rect.width);
+      const h = Math.round(rect.height);
       setDims((prev) =>
-        Math.abs(prev.w - rect.width) < 6 &&
-        Math.abs(prev.h - rect.height) < 6 &&
-        Math.abs(prev.r - nextR) < 2
+        Math.abs(prev.w - w) < 2 && Math.abs(prev.h - h) < 2 && Math.abs(prev.r - nextR) < 2
           ? prev
-          : { w: rect.width, h: rect.height, r: nextR }
+          : { w, h, r: nextR }
       );
     };
 
@@ -99,7 +115,7 @@ export function useLiquidGlass(
     if (typeof ResizeObserver !== "undefined") {
       ro = new ResizeObserver(() => {
         window.clearTimeout(timer);
-        timer = window.setTimeout(measure, 64);
+        timer = window.setTimeout(measure, 48);
       });
       ro.observe(el);
     }
@@ -110,7 +126,6 @@ export function useLiquidGlass(
     };
   }, [ref, tier, opts.borderRadius]);
 
-  // Viewport IntersectionObserver so only visible glass surfaces hold optical maps / filters
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") {
@@ -124,32 +139,30 @@ export function useLiquidGlass(
           setInView(entry.isIntersecting);
         }
       },
-      { rootMargin: "80px 0px" }
+      { rootMargin: "0px" }
     );
     io.observe(el);
     return () => io.disconnect();
   }, [ref]);
 
-  // Build memoized canvas displacement & specular rim maps when visible
   const maps = useMemo(() => {
     if (tier === 3 || !inView) {
       return {
         displacementUrl: "",
         rimUrl: "",
-        maxScale: 16,
+        maxScale: glassThickness,
       };
     }
     return getSquircleOpticalMaps({
       width: dims.w,
       height: dims.h,
       radius: dims.r,
-      bezelWidth: opts.bezelWidth ?? 18,
-      glassThickness: opts.glassThickness ?? 14,
+      bezelWidth,
+      glassThickness,
       ior: opts.ior ?? 1.5,
     });
-  }, [tier, inView, dims.w, dims.h, dims.r, opts.bezelWidth, opts.glassThickness, opts.ior]);
+  }, [tier, inView, dims.w, dims.h, dims.r, bezelWidth, glassThickness, opts.ior]);
 
-  // Register with global <= 6 refraction slot cap
   useEffect(() => {
     if (!refractionEnabled || !inView || !maps.displacementUrl) {
       liquidFilterRegistry.remove(filterId);
@@ -169,7 +182,7 @@ export function useLiquidGlass(
       height: dims.h,
       baseScale: maps.maxScale,
       pressed,
-      priority: opts.priority ?? 1,
+      priority: opts.priority ?? 2,
       inView,
     });
     syncSlot();
@@ -190,7 +203,6 @@ export function useLiquidGlass(
     opts.priority,
   ]);
 
-  // Smooth rAF lerp for pointer lighting (--lx, --ly, --lg-angle) & magnetic translation <= 8px
   const targetRef = useRef({ lx: 28, ly: 22, mx: 0, my: 0, active: false });
   const currentRef = useRef({ lx: 28, ly: 22, mx: 0, my: 0 });
   const rafRef = useRef(0);
@@ -213,8 +225,7 @@ export function useLiquidGlass(
       cur.mx += (tgt.mx - cur.mx) * k;
       cur.my += (tgt.my - cur.my) * k;
 
-      const angleDeg =
-        (Math.atan2(cur.ly - 50, cur.lx - 50) * 180) / Math.PI + 90;
+      const angleDeg = (Math.atan2(cur.ly - 50, cur.lx - 50) * 180) / Math.PI + 90;
 
       el.style.setProperty("--lx", `${cur.lx.toFixed(2)}%`);
       el.style.setProperty("--ly", `${cur.ly.toFixed(2)}%`);
@@ -299,23 +310,40 @@ export function useLiquidGlass(
   };
 
   const backdropStyle: React.CSSProperties = useMemo(() => {
-    if (tier === 3) {
+    if (opts.disabled || opts.refraction === false) {
       return {};
     }
-    if (tier === 1 && hasFilterSlot) {
-      const filterStr = `url(#${filterId}) blur(3.5px) saturate(1.65) brightness(1.06)`;
+    if (tier === 3) {
+      return {
+        backdropFilter: "none",
+        WebkitBackdropFilter: "none",
+      };
+    }
+    if (tier === 1 && refractionEnabled && hasFilterSlot) {
+      const base = `blur(${blurPx}px) saturate(${saturate}) brightness(1.06)`;
+      const filterStr = disableSvgFilter ? base : `url(#${filterId}) ${base}`;
       return {
         backdropFilter: filterStr,
         WebkitBackdropFilter: filterStr,
       };
     }
-    // Tier 2 (Safari / Firefox) or beyond 6-filter viewport budget
-    const blurSat = "blur(10px) saturate(1.6) brightness(1.05)";
+    // Tier 2 (Safari / Firefox optical blur + saturate fallback)
+    const blurSat = "blur(10px) saturate(1.55) brightness(1.05)";
     return {
       backdropFilter: blurSat,
       WebkitBackdropFilter: blurSat,
     };
-  }, [tier, hasFilterSlot, filterId]);
+  }, [
+    opts.disabled,
+    opts.refraction,
+    tier,
+    refractionEnabled,
+    hasFilterSlot,
+    blurPx,
+    saturate,
+    disableSvgFilter,
+    filterId,
+  ]);
 
   return {
     filterId,
@@ -326,6 +354,16 @@ export function useLiquidGlass(
     pressed,
     rimUrl: maps.rimUrl,
     displacementUrl: maps.displacementUrl,
+    debugInfo: {
+      filterId,
+      tier,
+      active: tier === 1 && hasFilterSlot && !disableSvgFilter && refractionEnabled,
+      width: dims.w,
+      height: dims.h,
+      radius: Math.round(dims.r),
+      bezelWidth,
+      scale: pressed ? Math.round(maps.maxScale * 1.32) : maps.maxScale,
+    },
     backdropStyle,
     bindPointer,
   };

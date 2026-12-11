@@ -45,12 +45,12 @@ export const MAX_REFRACTIVE_FILTERS = 6;
 const opticalCache = new Map<string, OpticalMaps>();
 
 function quantizeDim(v: number): number {
-  return Math.max(32, Math.round(v / 8) * 8);
+  return Math.max(24, Math.round(v / 4) * 4);
 }
 
 /**
- * Signed distance and approximate outward normal for a rounded rectangle (squircle-smoothed)
- * centered at (w/2, h/2). Negative d = inside, 0 = perimeter.
+ * Signed distance and outward unit normal for a rounded rectangle
+ * centered at (0, 0). Negative sd = interior, 0 = perimeter.
  */
 function roundedRectField(
   px: number,
@@ -67,7 +67,6 @@ function roundedRectField(
   const inDist = Math.min(Math.max(qx, qy), 0);
   const sd = outDist + inDist - r;
 
-  // Compute smooth outward unit normal (pointing from interior toward perimeter)
   let gx = 0;
   let gy = 0;
   if (qx > 0 && qy > 0) {
@@ -87,36 +86,39 @@ function roundedRectField(
 
 /**
  * Generates convex squircle bezel displacement + specular rim PNG data URIs.
- * Center stays flat (RGB 128, 128) so underlying copy bends only along curved optics near the bezel.
+ * - Center stays flat (RGB 128, 128) so labels remain razor-sharp.
+ * - Curved outer bezel (16-24px) bends light rays inward across the Snell profile
+ *   so grid lines, stripes, and scrolling headings visibly curve inside the rim
+ *   while sampling strictly from valid interior backdrop pixels (zero blank edge clipping).
  */
 export function getSquircleOpticalMaps(opts: SquircleMapOptions): OpticalMaps {
   const width = quantizeDim(opts.width);
   const height = quantizeDim(opts.height);
   const maxR = Math.min(width, height) * 0.5;
-  const radius = Math.min(maxR, Math.max(6, Math.round((opts.radius || 18) / 4) * 4));
+  const radius = Math.min(maxR, Math.max(6, Math.round((opts.radius || 18) / 2) * 2));
   const bezelWidth = Math.min(
-    Math.min(width, height) * 0.44,
-    Math.max(12, Math.min(28, opts.bezelWidth ?? 18))
+    Math.min(width, height) * 0.48,
+    Math.max(10, Math.min(26, opts.bezelWidth ?? 20))
   );
-  const glassThickness = opts.glassThickness ?? 14;
+  const glassThickness = opts.glassThickness ?? 52;
   const ior = opts.ior ?? 1.5;
 
-  const key = `${width}x${height}:r${radius}:b${Math.round(bezelWidth)}`;
+  const key = `${width}x${height}:r${radius}:b${Math.round(bezelWidth)}:t${Math.round(glassThickness)}`;
   const cached = opticalCache.get(key);
   if (cached) {
-    // Refresh LRU order
     opticalCache.delete(key);
     opticalCache.set(key, cached);
     return cached;
   }
 
   if (typeof document === "undefined") {
-    return { key, displacementUrl: "", rimUrl: "", maxScale: 18, width, height };
+    return { key, displacementUrl: "", rimUrl: "", maxScale: glassThickness, width, height };
   }
 
-  // Downsample canvas 0.5x cleanly (up to 420px max) for super crisp fast runtime map generation
-  const cw = Math.min(360, Math.max(64, Math.round(width * 0.5)));
-  const ch = Math.min(360, Math.max(64, Math.round(height * 0.5)));
+  // Crisp resolution map (up to 480px) for clean squircle edges
+  const scaleRatio = Math.min(1, 480 / Math.max(width, height));
+  const cw = Math.max(48, Math.round(width * scaleRatio));
+  const ch = Math.max(24, Math.round(height * scaleRatio));
   const sx = cw / width;
   const sy = ch / height;
 
@@ -131,7 +133,7 @@ export function getSquircleOpticalMaps(opts: SquircleMapOptions): OpticalMaps {
   const rCtx = rimCanvas.getContext("2d");
 
   if (!dCtx || !rCtx) {
-    return { key, displacementUrl: "", rimUrl: "", maxScale: 18, width, height };
+    return { key, displacementUrl: "", rimUrl: "", maxScale: glassThickness, width, height };
   }
 
   const dImg = dCtx.createImageData(cw, ch);
@@ -151,7 +153,6 @@ export function getSquircleOpticalMaps(opts: SquircleMapOptions): OpticalMaps {
       const idx = (py * cw + px) * 4;
 
       if (sd > 0) {
-        // Outside boundary: neutral no displacement, zero rim alpha
         dData[idx] = 128;
         dData[idx + 1] = 128;
         dData[idx + 2] = 128;
@@ -165,7 +166,6 @@ export function getSquircleOpticalMaps(opts: SquircleMapOptions): OpticalMaps {
 
       const depthInward = -sd;
       if (depthInward >= bezelWidth) {
-        // Flat interior center: minimal optical shift so background passes straight through
         dData[idx] = 128;
         dData[idx + 1] = 128;
         dData[idx + 2] = 128;
@@ -177,28 +177,28 @@ export function getSquircleOpticalMaps(opts: SquircleMapOptions): OpticalMaps {
         continue;
       }
 
-      // Normalized distance across curved squircle bezel [0 at outer rim -> 1 at flat shoulder]
+      // Normalized distance from outer rim [0 -> 1]
       const u = depthInward / bezelWidth;
-      // Convex dome derivative profile: steep curvature near rim, tangent smoothing into flat interior
-      const surfaceSlope = Math.pow(1 - u, 1.55) * 1.18;
+      // Convex dome profile: steep refractive curvature at perimeter curving smoothly into flat center
+      const surfaceSlope = Math.pow(1 - u, 1.32) * 1.48;
       const thetaI = Math.atan(surfaceSlope);
       const thetaT = Math.asin(Math.min(0.99, Math.sin(thetaI) * invN));
       const deviation = Math.sin(thetaI - thetaT);
 
-      // Map tangential outward bend into [0..255] R/G channels around 128
-      const mag = Math.min(1, deviation * 2.35);
-      const rVal = Math.round(128 + nx * mag * 127);
-      const gVal = Math.round(128 + ny * mag * 127);
+      // Pull along inward normal (-nx, -ny) so bent pixels are sampled from valid interior backdrop
+      const mag = Math.min(1, deviation * 2.55);
+      const rVal = Math.round(128 - nx * mag * 126);
+      const gVal = Math.round(128 - ny * mag * 126);
 
       dData[idx] = Math.min(255, Math.max(0, rVal));
       dData[idx + 1] = Math.min(255, Math.max(0, gVal));
       dData[idx + 2] = 180;
       dData[idx + 3] = 255;
 
-      // Crisp specular Fresnel rim intensity concentrated on outer 3px band
-      const rimBand = Math.exp(-depthInward * 0.42);
+      // Specular Fresnel highlight concentrated along outer 3px rim
+      const rimBand = Math.exp(-depthInward * 0.48);
       const topLeftDot = Math.max(0, (-nx - ny) * 0.707);
-      const specAlpha = Math.round(Math.min(255, (rimBand * 0.45 + rimBand * topLeftDot * 0.55) * 230));
+      const specAlpha = Math.round(Math.min(255, (rimBand * 0.42 + rimBand * topLeftDot * 0.58) * 240));
       rData[idx] = 244;
       rData[idx + 1] = 236;
       rData[idx + 2] = 255;
@@ -213,7 +213,7 @@ export function getSquircleOpticalMaps(opts: SquircleMapOptions): OpticalMaps {
     key,
     displacementUrl: dispCanvas.toDataURL("image/png"),
     rimUrl: rimCanvas.toDataURL("image/png"),
-    maxScale: Math.max(12, Math.round(glassThickness * 1.35)),
+    maxScale: Math.max(36, Math.round(glassThickness)),
     width,
     height,
   };
@@ -230,7 +230,7 @@ export function getSquircleOpticalMaps(opts: SquircleMapOptions): OpticalMaps {
  * Generates a circular 120px spherical convex lens displacement map for the desktop hero lens.
  */
 export function getCircularLensMap(diameter = 120): string {
-  const cacheKey = `lens:${diameter}`;
+  const cacheKey = `lens:${diameter}:v2`;
   const cached = opticalCache.get(cacheKey);
   if (cached) return cached.displacementUrl;
   if (typeof document === "undefined") return "";
@@ -260,8 +260,8 @@ export function getCircularLensMap(diameter = 120): string {
         continue;
       }
 
-      // Spherical dome refraction + gentle central magnification curve
-      const magPull = r * (0.28 + 0.72 * Math.pow(r, 2.2));
+      // Strong convex spherical lens magnification + curved perimeter wrap
+      const magPull = Math.pow(r, 1.45) * 0.96;
       const nx = r > 1e-4 ? dx / r : 0;
       const ny = r > 1e-4 ? dy / r : 0;
       data[idx] = Math.round(128 - nx * magPull * 124);
@@ -277,7 +277,7 @@ export function getCircularLensMap(diameter = 120): string {
     key: cacheKey,
     displacementUrl: url,
     rimUrl: "",
-    maxScale: 26,
+    maxScale: 54,
     width: diameter,
     height: diameter,
   });
@@ -307,13 +307,12 @@ export function detectLiquidTier(): LiquidTier {
     if (navAny.connection?.saveData) return 3;
     if (typeof navAny.deviceMemory === "number" && navAny.deviceMemory <= 4) return 3;
 
-    // Live SVG backdrop-filter capability probe (property parsing + element feature test)
     const testEl = document.createElement("div");
     testEl.style.position = "fixed";
     testEl.style.left = "-9999px";
     testEl.style.width = "4px";
     testEl.style.height = "4px";
-    testEl.style.backdropFilter = "url(#lg-feature-probe) blur(2px) saturate(1.5)";
+    testEl.style.backdropFilter = "url(#lg-feature-probe) blur(1px) saturate(1.4)";
     document.body.appendChild(testEl);
 
     const computed = window.getComputedStyle(testEl).backdropFilter || "";
@@ -327,14 +326,13 @@ export function detectLiquidTier(): LiquidTier {
 
     if (!hasUrlBackdrop) return 2;
 
-    // Cross-browser compositor guard: Gecko/WebKit ignore inline SVG filter primitives inside CSS backdrop-filter
-    // even when CSS syntax parses `url(#id)`. Probe Chromium's Blink layout/canvas compositing signature
-    // alongside property test: Blink exposes `ElementInternals` + `CSS.paintWorklet` or `window.chrome` without Gecko `MozAppearance`.
     const rootStyle = document.documentElement.style as CSSStyleDeclaration & {
       MozAppearance?: string;
     };
     const isGecko = typeof rootStyle.MozAppearance !== "undefined" || "InstallTrigger" in window;
-    const isBlinkPaintCapable = "paintWorklet" in (window.CSS || {}) || Boolean((window as Window & { chrome?: unknown }).chrome);
+    const isBlinkPaintCapable =
+      "paintWorklet" in (window.CSS || {}) ||
+      Boolean((window as Window & { chrome?: unknown }).chrome);
 
     return !isGecko && isBlinkPaintCapable ? 1 : 2;
   } catch {

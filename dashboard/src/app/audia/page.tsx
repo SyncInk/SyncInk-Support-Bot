@@ -395,7 +395,7 @@ export default function AudiaSpecPage() {
   };
 
   return (
-    <div className="min-h-screen text-[#F8F8FC] flex flex-col font-sans selection:bg-purple-600 selection:text-white relative overflow-x-hidden pb-16">
+    <div className="min-h-screen text-[#F8F8FC] flex flex-col font-sans selection:bg-purple-600 selection:text-white relative overflow-x-clip pb-16">
       <PublicNavbar />
 
       {/* ─── STICKY READING PROGRESS BAR ─────────────────────────────── */}

@@ -270,7 +270,7 @@ export default function AboutPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen text-slate-100 flex flex-col font-sans selection:bg-brand-blue selection:text-white overflow-x-hidden pb-16">
+      <div className="min-h-screen text-slate-100 flex flex-col font-sans selection:bg-brand-blue selection:text-white overflow-x-clip pb-16">
         <PublicNavbar />
 
         <main className="flex-1 w-full">

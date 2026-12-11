@@ -69,7 +69,7 @@ export function TicketMarketingFrame({
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen text-slate-100 flex flex-col font-sans overflow-x-hidden selection:bg-[#8b4cff]/30 selection:text-white">
+    <div className="min-h-screen text-slate-100 flex flex-col font-sans overflow-x-clip selection:bg-[#8b4cff]/30 selection:text-white">
       {/* Sticky Floating Liquid Glass Navigation Capsule */}
       <header className="sticky top-3 z-50 w-full px-3 sm:px-6 lg:px-8 pointer-events-none">
         <div className="max-w-7xl mx-auto pointer-events-auto">

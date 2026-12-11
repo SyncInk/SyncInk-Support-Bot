@@ -30,8 +30,8 @@ const SERVICE_CARDS = [
     sub: "High-fidelity 48kHz Opus & AutoPlay",
     href: "/dashboard/radio",
     icon: Radio,
-    iconTint: "text-slate-200",
-    badgeTint: "bg-white/[0.06] border-white/[0.14]",
+    iconTint: "text-brand-300",
+    badgeTint: "bg-brand-500/10 border-brand-400/20",
   },
   {
     id: "security",
@@ -45,11 +45,7 @@ const SERVICE_CARDS = [
 ];
 
 /**
- * Hero Interactive Optical Service Grid:
- * Replaces isolated floating bubbles with genuine rounded-rectangular UI service
- * cards powered by the unified StarKnightt WebGL2 Rounded-Rect Liquid Glass layer.
- * Cards rest completely still, shift bevel reflections on hover, ripple on click,
- * and stretch / merge / collide smoothly when dragged against neighbors.
+ * Hero Service Grid — Quiet dark matte architectural cards with 1px hairlines.
  */
 export function LiquidPhysicsStage() {
   const router = useRouter();
@@ -62,12 +58,7 @@ export function LiquidPhysicsStage() {
           return (
             <LiquidGlass
               key={card.id}
-              variant="surface"
-              physics
-              draggable
-              maxShift={96}
-              physicsGroup="hero-services"
-              magnetic={0.18}
+              variant="matte"
               onClick={() => router.push(card.href)}
               role="button"
               tabIndex={0}
@@ -78,7 +69,7 @@ export function LiquidPhysicsStage() {
                 }
               }}
               aria-label={`Open ${card.label} console`}
-              className="group p-4 sm:p-5 rounded-2xl cursor-grab active:cursor-grabbing select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 transition-[border-color,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="group p-4 sm:p-5 rounded-2xl cursor-pointer select-none hover:border-white/[0.16] hover:bg-[#0e111f]/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-[border-color,background-color] duration-200"
             >
               <div className="relative z-10 flex items-start justify-between gap-2 mb-3">
                 <div
@@ -86,12 +77,12 @@ export function LiquidPhysicsStage() {
                 >
                   <Icon className={`w-4 h-4 ${card.iconTint}`} />
                 </div>
-                <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-white group-hover:translate-x-0.5 transition-[color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0 mt-0.5" />
+                <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-white group-hover:translate-x-0.5 transition-[color,transform] duration-200 shrink-0 mt-0.5" />
               </div>
-              <div className="relative z-10 font-semibold text-sm text-white tracking-tight">
+              <div className="relative z-10 font-semibold text-sm text-[var(--text-hi)] tracking-tight">
                 {card.label}
               </div>
-              <div className="relative z-10 text-[11px] sm:text-xs text-slate-400 mt-1 leading-snug">
+              <div className="relative z-10 text-[11px] sm:text-xs text-[var(--text-lo)] mt-1 leading-snug">
                 {card.sub}
               </div>
             </LiquidGlass>

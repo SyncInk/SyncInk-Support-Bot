@@ -9,8 +9,6 @@ import {
   motion,
   useMotionValue,
   useSpring,
-  useVelocity,
-  useTransform,
 } from "framer-motion";
 import { useLiquid } from "@/components/liquid/LiquidProvider";
 import { useLiquidGlass } from "@/hooks/useLiquidGlass";
@@ -18,35 +16,41 @@ import { getCircularLensMap, liquidFilterRegistry } from "@/lib/liquid-optics";
 import { navigateWithViewTransition } from "@/lib/view-transitions";
 
 export type LiquidVariant =
+  | "capsule"
+  | "pill"
+  | "dropdown"
   | "surface"
   | "elevated"
-  | "capsule"
   | "panel"
   | "modal"
-  | "pill"
-  | "subtle";
+  | "subtle"
+  | "matte";
 
 export type LiquidAccent = "neutral" | "blue" | "cyan" | "purple" | "emerald" | "amber" | "red";
 
 const ACCENT_TINT: Record<LiquidAccent, string> = {
-  neutral: "rgba(18, 22, 42, 0.42)",
-  blue: "rgba(100, 59, 234, 0.22)",
-  cyan: "rgba(6, 182, 212, 0.20)",
-  purple: "rgba(171, 131, 244, 0.22)",
-  emerald: "rgba(16, 185, 129, 0.18)",
-  amber: "rgba(245, 158, 11, 0.18)",
-  red: "rgba(239, 68, 68, 0.20)",
+  neutral: "rgba(10, 14, 28, 0.24)",
+  blue: "rgba(56, 189, 248, 0.10)",
+  cyan: "rgba(6, 182, 212, 0.12)",
+  purple: "rgba(100, 59, 234, 0.14)",
+  emerald: "rgba(16, 185, 129, 0.11)",
+  amber: "rgba(245, 158, 11, 0.11)",
+  red: "rgba(239, 68, 68, 0.13)",
 };
 
 const VARIANT_CLASSES: Record<LiquidVariant, string> = {
-  surface: "liquid-glass liquid-glass-surface rounded-2xl",
-  elevated: "liquid-glass liquid-glass-elevated rounded-2xl",
-  capsule: "liquid-glass liquid-glass-capsule rounded-full",
-  panel: "liquid-glass liquid-glass-panel rounded-2xl",
-  modal: "liquid-glass liquid-glass-modal rounded-2xl",
-  pill: "liquid-glass liquid-glass-pill rounded-full",
-  subtle: "liquid-glass liquid-glass-subtle rounded-xl",
+  capsule: "liquid-glass-refract liquid-glass-capsule rounded-full",
+  pill: "liquid-glass-refract liquid-glass-pill rounded-full",
+  dropdown: "liquid-glass-refract liquid-glass-dropdown rounded-2xl",
+  modal: "liquid-glass-refract liquid-glass-modal rounded-2xl",
+  matte: "liquid-matte rounded-2xl",
+  surface: "liquid-matte rounded-2xl",
+  elevated: "liquid-matte liquid-matte-elevated rounded-2xl",
+  panel: "liquid-matte rounded-2xl",
+  subtle: "liquid-matte liquid-matte-subtle rounded-xl",
 };
+
+const REFRACTIVE_VARIANTS = new Set<LiquidVariant>(["capsule", "pill", "dropdown", "modal"]);
 
 const SPRING_BASE = {
   type: "spring" as const,
@@ -62,53 +66,56 @@ const SPRING_RELEASE = {
   mass: 0.9,
 };
 
+export interface LiquidDebugSnapshot {
+  id: string;
+  displacementUrl: string;
+  rimUrl: string;
+  width: number;
+  height: number;
+  radius: number;
+  bezelWidth: number;
+  scale: number;
+  tier: number;
+  active: boolean;
+}
+
 export interface LiquidGlassProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: LiquidVariant;
   accent?: LiquidAccent;
-  /** Group ID preserved for compatibility with physics clusters */
+  /** Override whether SVG refraction applies (defaults to small controls only: capsule, pill, dropdown, modal) */
+  refraction?: boolean;
   physicsGroup?: string;
-  /** Enable spring press & pointer light optics */
   physics?: boolean;
-  /** Enable interactive squish & hover lift */
   interactive?: boolean;
-  /** Allow legacy drag interactions safely without blurring inner text */
   draggable?: boolean;
-  /** Maximum pull displacement */
   maxShift?: number;
-  /** Legacy prop kept compatible */
   renderBackend?: "webgl" | "css";
-  /** Magnetic pull on hover in px multiplier (capped <= 8px) */
   magnetic?: number;
-  /** Enable tactile ripple highlight on click */
   ripple?: boolean;
-  /** Enable chromatic dispersion */
   chromatic?: boolean;
-  /** Refraction priority inside global 6-filter viewport budget */
   priority?: 1 | 2 | 3;
-  /** Convex squircle bezel thickness in px (12-28) */
   bezelWidth?: number;
-  /** Optical glass thickness multiplier */
   glassThickness?: number;
-  /** Show subtle moving ambient caustic light */
+  blurPx?: number;
+  saturate?: number;
   caustic?: boolean;
+  onDebugSnapshot?: (snap: LiquidDebugSnapshot) => void;
   as?: "div" | "section" | "article" | "aside" | "nav" | "header" | "footer";
 }
 
 /**
- * Reusable Apple iOS 26 / visionOS Optical Liquid Glass Surface:
- * Layer stack bottom-to-top:
- * 1. Refraction (`backdrop-filter: url(#lg-*) blur() saturate() brightness()` in Tier 1 Chromium;
- *    smooth optical blur + specular fallback in Tier 2 Safari/Firefox; solid surface in Tier 3)
- * 2. Runtime Canvas Convex Squircle Displacement + Chromatic RGB Dispersion (1 : 1.06 : 1.12)
- * 3. Directional Specular Rim Map + Pointer-Tracked Light Angle (`--lx`, `--ly`)
- * 4. Tinted Depth + Top-Left Specular Inset + Multi-Layer Shadow + Mask Border
- * 5. Subtle 3.5% Grain & Caustic Sheen Overlay
- * 6. Crisp Undistorted Foreground Content (`lg-crisp-text`)
+ * Unified UI Surface Component:
+ * - Small controls (`capsule`, `pill`, `dropdown`, `modal`, or explicit `refraction`):
+ *   true Chromium SVG convex-bezel optical refraction (`blur(0.8px)`) with crisp RGB chromatic rim,
+ *   Tier 2 blur+rim fallback (Safari/Firefox), Tier 3 solid fallback.
+ * - Large panels (`surface`, `panel`, `matte`, `elevated`, `subtle`):
+ *   restrained pro dark matte styling (`#0a0c16/82`, `1px` hairline, soft shadow, zero refraction/wash).
  */
 export const LiquidGlass = React.forwardRef<HTMLElement, LiquidGlassProps>(function LiquidGlass(
   {
     variant = "surface",
     accent = "neutral",
+    refraction,
     physicsGroup,
     physics = true,
     interactive = false,
@@ -119,9 +126,12 @@ export const LiquidGlass = React.forwardRef<HTMLElement, LiquidGlassProps>(funct
     ripple = true,
     chromatic = true,
     priority,
-    bezelWidth = 18,
-    glassThickness = 14,
+    bezelWidth = 20,
+    glassThickness = 56,
+    blurPx = 0.8,
+    saturate = 1.45,
     caustic = false,
+    onDebugSnapshot,
     as = "div",
     className = "",
     style,
@@ -139,8 +149,9 @@ export const LiquidGlass = React.forwardRef<HTMLElement, LiquidGlassProps>(funct
   const localRef = useRef<HTMLElement | null>(null);
   const { reducedMotion } = useLiquid();
 
+  const shouldRefract = refraction ?? REFRACTIVE_VARIANTS.has(variant);
   const resolvedPriority: 1 | 2 | 3 =
-    priority ?? (variant === "capsule" || variant === "modal" ? 3 : variant === "elevated" || variant === "panel" ? 2 : 1);
+    priority ?? (variant === "capsule" || variant === "dropdown" || variant === "modal" ? 3 : 2);
 
   const setRefs = (node: HTMLElement | null) => {
     localRef.current = node;
@@ -152,11 +163,41 @@ export const LiquidGlass = React.forwardRef<HTMLElement, LiquidGlassProps>(funct
   const optics = useLiquidGlass(localRef, {
     bezelWidth,
     glassThickness,
-    refraction: chromatic && variant !== "subtle",
+    refraction: shouldRefract && chromatic,
     magnetic: magneticPx,
     priority: resolvedPriority,
-    disabled: !physics && !chromatic,
+    disabled: !shouldRefract,
+    blurPx,
+    saturate,
   });
+
+  useEffect(() => {
+    if (!onDebugSnapshot || !optics.displacementUrl) return;
+    onDebugSnapshot({
+      id: optics.debugInfo.filterId,
+      displacementUrl: optics.displacementUrl,
+      rimUrl: optics.rimUrl,
+      width: optics.debugInfo.width,
+      height: optics.debugInfo.height,
+      radius: optics.debugInfo.radius,
+      bezelWidth: optics.debugInfo.bezelWidth,
+      scale: optics.debugInfo.scale,
+      tier: optics.debugInfo.tier,
+      active: optics.debugInfo.active,
+    });
+  }, [
+    onDebugSnapshot,
+    optics.displacementUrl,
+    optics.rimUrl,
+    optics.debugInfo.filterId,
+    optics.debugInfo.width,
+    optics.debugInfo.height,
+    optics.debugInfo.radius,
+    optics.debugInfo.bezelWidth,
+    optics.debugInfo.scale,
+    optics.debugInfo.tier,
+    optics.debugInfo.active,
+  ]);
 
   const isClickable = Boolean(onClick) || interactive || draggable;
   const [rippling, setRippling] = useState(false);
@@ -179,12 +220,12 @@ export const LiquidGlass = React.forwardRef<HTMLElement, LiquidGlassProps>(funct
   const handleDown = (e: React.PointerEvent<HTMLDivElement>) => {
     optics.bindPointer.onPointerDown(e);
     const el = localRef.current;
-    if (el && ripple && !reducedMotion && optics.tier !== 3) {
+    if (el && ripple && shouldRefract && !reducedMotion && optics.tier !== 3) {
       const rect = el.getBoundingClientRect();
       el.style.setProperty("--lg-ripple-x", `${((e.clientX - rect.left) / Math.max(1, rect.width)) * 100}%`);
       el.style.setProperty("--lg-ripple-y", `${((e.clientY - rect.top) / Math.max(1, rect.height)) * 100}%`);
       setRippling(true);
-      window.setTimeout(() => setRippling(false), 540);
+      window.setTimeout(() => setRippling(false), 480);
     }
     onPointerDown?.(e);
   };
@@ -199,17 +240,29 @@ export const LiquidGlass = React.forwardRef<HTMLElement, LiquidGlassProps>(funct
   void physicsGroup;
   void maxShift;
   void renderBackend;
+  void physics;
+  void caustic;
 
   const pressScale =
     isClickable && !reducedMotion && optics.pressed
       ? "scale(0.96)"
       : "scale(1)";
 
+  const tierClass =
+    !shouldRefract
+      ? ""
+      : optics.tier === 3
+      ? "lg-tier-3"
+      : optics.tier === 1
+      ? "lg-tier-1"
+      : "lg-tier-2";
+
   return (
     <Comp
       ref={setRefs}
-      data-lg-surface={`tier-${optics.tier}`}
-      data-lg-refract={optics.hasFilterSlot ? "true" : "false"}
+      data-lg-surface={shouldRefract ? `tier-${optics.tier}` : "matte"}
+      data-lg-refract={optics.debugInfo.active ? "true" : "false"}
+      data-lg-filter-id={shouldRefract ? optics.filterId : undefined}
       data-lg-pressed={optics.pressed ? "true" : "false"}
       onPointerEnter={handleEnter}
       onPointerMove={handleMove}
@@ -217,9 +270,7 @@ export const LiquidGlass = React.forwardRef<HTMLElement, LiquidGlassProps>(funct
       onPointerDown={handleDown}
       onPointerUp={handleUp}
       onClick={onClick}
-      className={`${VARIANT_CLASSES[variant]} ${chromatic && optics.tier !== 3 ? "lg-chromatic" : ""} ${
-        optics.tier === 3 ? "lg-tier-3" : optics.tier === 1 ? "lg-tier-1" : "lg-tier-2"
-      } ${rippling ? "lg-rippling" : ""} ${className}`}
+      className={`${VARIANT_CLASSES[variant]} ${tierClass} ${rippling ? "lg-rippling" : ""} ${className}`}
       style={
         {
           "--lg-accent": ACCENT_TINT[accent],
@@ -236,28 +287,19 @@ export const LiquidGlass = React.forwardRef<HTMLElement, LiquidGlassProps>(funct
       }
       {...rest}
     >
-      {/* Layer 4: Runtime Canvas Specular Rim Map Overlay */}
-      {optics.rimUrl && optics.tier !== 3 && (
+      {/* Layer 4: Runtime Canvas Specular Rim Overlay (refractive small controls only) */}
+      {shouldRefract && optics.rimUrl && optics.tier !== 3 && (
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 rounded-[inherit] z-[2]"
           style={{
             backgroundImage: `url(${optics.rimUrl})`,
             backgroundSize: "100% 100%",
-            opacity: optics.pressed ? 0.95 : optics.hovered ? 0.8 : 0.56,
-            mixBlendMode: "screen",
-            transition: "opacity 220ms ease",
+            opacity: optics.pressed ? 1 : optics.hovered ? 0.88 : 0.65,
+            transition: "opacity 200ms ease",
           }}
         />
       )}
-
-      {/* Subtle Caustic Light Sweep (elevated glass cards) */}
-      {(caustic || variant === "elevated" || variant === "panel") && optics.tier !== 3 && !reducedMotion && (
-        <span aria-hidden="true" className="lg-caustic-layer" />
-      )}
-
-      {/* Layer 6: Fine 3.5% Grain Overlay */}
-      {optics.tier !== 3 && <span aria-hidden="true" className="lg-glass-grain" />}
 
       {children}
     </Comp>
@@ -265,7 +307,7 @@ export const LiquidGlass = React.forwardRef<HTMLElement, LiquidGlassProps>(funct
 });
 
 /* ═══════════════════════════════════════════════════════════════════════
-   LIQUID BUTTON — Magnetic <= 8px + Spring Squish 0.96 + View Transitions
+   LIQUID BUTTON — Crystal Refraction + Magnetic <= 8px + Spring Squish
    ═══════════════════════════════════════════════════════════════════════ */
 
 export type LiquidButtonTone =
@@ -293,6 +335,10 @@ interface LiquidButtonBaseProps {
   tone?: LiquidButtonTone;
   physicsGroup?: string;
   magnetic?: number;
+  bezelWidth?: number;
+  glassThickness?: number;
+  priority?: 1 | 2 | 3;
+  onDebugSnapshot?: (snap: LiquidDebugSnapshot) => void;
   className?: string;
   children: React.ReactNode;
 }
@@ -314,7 +360,11 @@ export type LiquidButtonProps = LiquidButtonAsButton | LiquidButtonAsLink;
 export function LiquidButton({
   tone = "glass",
   physicsGroup,
-  magnetic = 0.35,
+  magnetic = 0.25,
+  bezelWidth = 16,
+  glassThickness = 56,
+  priority,
+  onDebugSnapshot,
   className = "",
   children,
   ...props
@@ -323,18 +373,59 @@ export function LiquidButton({
   const elRef = useRef<HTMLElement | null>(null);
   const { reducedMotion } = useLiquid();
 
-  // Primary CTAs allow up to 8px magnetic pull; secondary pills keep subtler attraction
-  const maxMagnetic = tone === "primary" || tone === "purple" ? Math.min(8, Math.max(4, magnetic * 20)) : Math.min(5, magnetic * 14);
+  const maxMagnetic =
+    tone === "primary" || tone === "purple"
+      ? Math.min(8, Math.max(3, magnetic * 18))
+      : Math.min(5, magnetic * 12);
 
   const optics = useLiquidGlass(elRef, {
-    bezelWidth: 14,
-    glassThickness: 12,
-    refraction: tone === "primary" || tone === "purple",
+    bezelWidth,
+    glassThickness,
+    refraction: tone !== "ghost",
     magnetic: maxMagnetic,
-    priority: tone === "primary" ? 2 : 1,
+    priority: priority ?? (tone === "primary" ? 3 : 2),
+    blurPx: 0.7,
+    saturate: 1.45,
   });
 
-  const sharedClasses = `${BUTTON_TONE_CLASSES[tone]} min-h-[44px] ${className}`;
+  useEffect(() => {
+    if (!onDebugSnapshot || !optics.displacementUrl) return;
+    onDebugSnapshot({
+      id: optics.debugInfo.filterId,
+      displacementUrl: optics.displacementUrl,
+      rimUrl: optics.rimUrl,
+      width: optics.debugInfo.width,
+      height: optics.debugInfo.height,
+      radius: optics.debugInfo.radius,
+      bezelWidth: optics.debugInfo.bezelWidth,
+      scale: optics.debugInfo.scale,
+      tier: optics.debugInfo.tier,
+      active: optics.debugInfo.active,
+    });
+  }, [
+    onDebugSnapshot,
+    optics.displacementUrl,
+    optics.rimUrl,
+    optics.debugInfo.filterId,
+    optics.debugInfo.width,
+    optics.debugInfo.height,
+    optics.debugInfo.radius,
+    optics.debugInfo.bezelWidth,
+    optics.debugInfo.scale,
+    optics.debugInfo.tier,
+    optics.debugInfo.active,
+  ]);
+
+  const tierClass =
+    tone === "ghost"
+      ? ""
+      : optics.tier === 3
+      ? "lg-tier-3"
+      : optics.tier === 1
+      ? "lg-tier-1"
+      : "lg-tier-2";
+
+  const sharedClasses = `${BUTTON_TONE_CLASSES[tone]} ${tierClass} min-h-[44px] ${className}`;
   const isInternalLink =
     "href" in props &&
     typeof props.href === "string" &&
@@ -360,6 +451,19 @@ export function LiquidButton({
     elRef.current = node;
   };
 
+  const rimOverlay =
+    tone !== "ghost" && optics.rimUrl && optics.tier !== 3 ? (
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-[inherit] z-[2]"
+        style={{
+          backgroundImage: `url(${optics.rimUrl})`,
+          backgroundSize: "100% 100%",
+          opacity: optics.pressed ? 0.96 : optics.hovered ? 0.85 : 0.62,
+        }}
+      />
+    ) : null;
+
   if ("href" in props && typeof props.href === "string" && props.href.length > 0) {
     const { href, external, onClick, target, rel, ...restAnchor } = props as LiquidButtonAsLink;
 
@@ -369,7 +473,9 @@ export function LiquidButton({
           ref={setRef as React.Ref<HTMLAnchorElement>}
           href={href}
           prefetch={href.startsWith("/dashboard") || href.startsWith("/api/") ? false : undefined}
-          data-lg-surface={`tier-${optics.tier}`}
+          data-lg-surface={tone === "ghost" ? "matte" : `tier-${optics.tier}`}
+          data-lg-refract={optics.debugInfo.active ? "true" : "false"}
+          data-lg-filter-id={optics.filterId}
           onPointerEnter={optics.bindPointer.onPointerEnter}
           onPointerMove={optics.bindPointer.onPointerMove}
           onPointerLeave={optics.bindPointer.onPointerLeave}
@@ -386,6 +492,7 @@ export function LiquidButton({
           className={sharedClasses}
           {...restAnchor}
         >
+          {rimOverlay}
           <span className="relative z-10 inline-flex items-center justify-center gap-2 lg-crisp-text">
             {children}
           </span>
@@ -399,7 +506,9 @@ export function LiquidButton({
         href={href}
         target={external ? target || "_blank" : target}
         rel={external ? rel || "noopener noreferrer" : rel}
-        data-lg-surface={`tier-${optics.tier}`}
+        data-lg-surface={tone === "ghost" ? "matte" : `tier-${optics.tier}`}
+        data-lg-refract={optics.debugInfo.active ? "true" : "false"}
+        data-lg-filter-id={optics.filterId}
         onPointerEnter={optics.bindPointer.onPointerEnter}
         onPointerMove={optics.bindPointer.onPointerMove}
         onPointerLeave={optics.bindPointer.onPointerLeave}
@@ -410,6 +519,7 @@ export function LiquidButton({
         className={sharedClasses}
         {...restAnchor}
       >
+        {rimOverlay}
         <span className="relative z-10 inline-flex items-center justify-center gap-2 lg-crisp-text">
           {children}
         </span>
@@ -422,7 +532,9 @@ export function LiquidButton({
     <button
       ref={setRef as React.Ref<HTMLButtonElement>}
       type={type}
-      data-lg-surface={`tier-${optics.tier}`}
+      data-lg-surface={tone === "ghost" ? "matte" : `tier-${optics.tier}`}
+      data-lg-refract={optics.debugInfo.active ? "true" : "false"}
+      data-lg-filter-id={optics.filterId}
       onPointerEnter={optics.bindPointer.onPointerEnter}
       onPointerMove={optics.bindPointer.onPointerMove}
       onPointerLeave={optics.bindPointer.onPointerLeave}
@@ -433,6 +545,7 @@ export function LiquidButton({
       className={sharedClasses}
       {...restBtn}
     >
+      {rimOverlay}
       <span className="relative z-10 inline-flex items-center justify-center gap-2 lg-crisp-text">
         {children}
       </span>
@@ -441,8 +554,78 @@ export function LiquidButton({
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   LIQUID CLUSTER — Shared layoutId Morph + Gooey SVG Metaball Filter
+   LIQUID CLUSTER — Shared layoutId Sliding Refractive Active Pill
    ═══════════════════════════════════════════════════════════════════════ */
+
+function RefractActivePill({
+  layoutId,
+  roundedClass,
+  pillTint,
+  reducedMotion,
+  onDebugSnapshot,
+}: {
+  layoutId: string;
+  roundedClass: string;
+  pillTint: string;
+  reducedMotion: boolean;
+  onDebugSnapshot?: (snap: LiquidDebugSnapshot) => void;
+}) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const optics = useLiquidGlass(ref, {
+    bezelWidth: 14,
+    glassThickness: 48,
+    refraction: true,
+    priority: 2,
+    blurPx: 0.6,
+    saturate: 1.5,
+  });
+
+  useEffect(() => {
+    if (!onDebugSnapshot || !optics.displacementUrl) return;
+    onDebugSnapshot({
+      id: optics.debugInfo.filterId,
+      displacementUrl: optics.displacementUrl,
+      rimUrl: optics.rimUrl,
+      width: optics.debugInfo.width,
+      height: optics.debugInfo.height,
+      radius: optics.debugInfo.radius,
+      bezelWidth: optics.debugInfo.bezelWidth,
+      scale: optics.debugInfo.scale,
+      tier: optics.debugInfo.tier,
+      active: optics.debugInfo.active,
+    });
+  }, [
+    onDebugSnapshot,
+    optics.displacementUrl,
+    optics.rimUrl,
+    optics.debugInfo.filterId,
+    optics.debugInfo.width,
+    optics.debugInfo.height,
+    optics.debugInfo.radius,
+    optics.debugInfo.bezelWidth,
+    optics.debugInfo.scale,
+    optics.debugInfo.tier,
+    optics.debugInfo.active,
+  ]);
+
+  return (
+    <motion.span
+      ref={ref}
+      layoutId={layoutId}
+      transition={reducedMotion ? { duration: 0 } : SPRING_BASE}
+      aria-hidden="true"
+      data-lg-surface={`tier-${optics.tier}`}
+      data-lg-refract={optics.debugInfo.active ? "true" : "false"}
+      className={`absolute inset-0 ${roundedClass} border border-white/30 pointer-events-none`}
+      style={{
+        ...optics.backdropStyle,
+        background: `linear-gradient(155deg, rgba(255,255,255,0.16) 0%, ${pillTint} 55%, rgba(100,59,234,0.18) 100%)`,
+        boxShadow:
+          "inset 0 1px 0 rgba(255,255,255,0.42), inset 0 -1px 0 rgba(6,8,18,0.35), 0 6px 18px -6px rgba(100,59,234,0.38)",
+      }}
+    />
+  );
+}
 
 export interface LiquidClusterItem {
   id: string;
@@ -464,6 +647,7 @@ interface LiquidClusterProps {
   scrollable?: boolean;
   verticalOnDesktop?: boolean;
   gooey?: boolean;
+  onActiveDebugSnapshot?: (snap: LiquidDebugSnapshot) => void;
 }
 
 export function LiquidCluster({
@@ -472,34 +656,24 @@ export function LiquidCluster({
   onSelect,
   className = "",
   itemClassName = "",
-  pillTint = "rgba(171, 131, 244, 0.22)",
+  pillTint = "rgba(171, 131, 244, 0.16)",
   roundedClass = "rounded-full",
   persistKey,
   scrollable = false,
   verticalOnDesktop = false,
   gooey = true,
+  onActiveDebugSnapshot,
 }: LiquidClusterProps) {
   const autoGroupId = useId();
   const layoutId = `cluster-pill-${persistKey || autoGroupId}`;
-  const { tier, reducedMotion } = useLiquid();
+  const { reducedMotion } = useLiquid();
   const router = useRouter();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  void gooey;
 
   return (
     <LayoutGroup id={`lg-group-${persistKey || autoGroupId}`}>
-      <div
-        className={`relative ${scrollable ? "overflow-x-auto sm:overflow-visible no-scrollbar" : ""} ${className}`}
-      >
-        <div
-          style={
-            gooey && tier !== 3 && !reducedMotion
-              ? { filter: "url(#lg-gooey-merge)" }
-              : undefined
-          }
-          className="pointer-events-none absolute inset-0"
-          aria-hidden="true"
-        />
-
+      <div className={`relative ${scrollable ? "overflow-x-auto sm:overflow-visible no-scrollbar" : ""} ${className}`}>
         <div
           className={`relative flex items-center gap-1 ${
             verticalOnDesktop
@@ -514,23 +688,19 @@ export function LiquidCluster({
             const isHovered = item.id === hoveredId;
 
             const indicator = isActive ? (
-              <motion.span
+              <RefractActivePill
                 layoutId={layoutId}
-                transition={reducedMotion ? { duration: 0 } : SPRING_BASE}
-                aria-hidden="true"
-                className={`absolute inset-0 ${roundedClass} border border-white/25 pointer-events-none`}
-                style={{
-                  background: `linear-gradient(155deg, rgba(255,255,255,0.20) 0%, ${pillTint} 55%, rgba(100,59,234,0.22) 100%)`,
-                  boxShadow:
-                    "inset 0 1px 0 rgba(255,255,255,0.34), inset 0 -1px 0 rgba(0,0,0,0.25), 0 6px 18px -6px rgba(100,59,234,0.45)",
-                }}
+                roundedClass={roundedClass}
+                pillTint={pillTint}
+                reducedMotion={reducedMotion}
+                onDebugSnapshot={onActiveDebugSnapshot}
               />
             ) : isHovered && !reducedMotion ? (
               <motion.span
                 layoutId={`${layoutId}-hover`}
                 transition={{ type: "spring", stiffness: 420, damping: 32 }}
                 aria-hidden="true"
-                className={`absolute inset-0 ${roundedClass} bg-white/[0.07] border border-white/10 pointer-events-none`}
+                className={`absolute inset-0 ${roundedClass} bg-white/[0.06] border border-white/10 pointer-events-none`}
               />
             ) : null;
 
@@ -592,34 +762,73 @@ export function LiquidCluster({
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   HERO CURSOR-FOLLOWING OPTICAL GLASS LENS (120px Desktop-Only)
+   HERO CURSOR-FOLLOWING OPTICAL GLASS LENS (120px Spherical Droplet)
    ═══════════════════════════════════════════════════════════════════════ */
 
 export function LiquidHeroLens({
   containerRef,
+  pinnedCenter,
+  className = "",
+  onDebugSnapshot,
 }: {
   containerRef: React.RefObject<HTMLElement | null>;
+  /** Optional static anchor (used cleanly by /lab/glass for ON/OFF A/B diff) */
+  pinnedCenter?: { x: number; y: number } | null;
+  className?: string;
+  onDebugSnapshot?: (snap: LiquidDebugSnapshot) => void;
 }) {
-  const { tier, reducedMotion } = useLiquid();
-  const [visible, setVisible] = useState(false);
+  const { tier, reducedMotion, disableSvgFilter } = useLiquid();
+  const [visible, setVisible] = useState(Boolean(pinnedCenter));
+  const [inView, setInView] = useState(!pinnedCenter);
   const lensRef = useRef<HTMLDivElement | null>(null);
-  const lensFilterId = "lg-hero-cursor-lens";
-
-  const rawX = useMotionValue(0);
-  const rawY = useMotionValue(0);
+  const rawX = useMotionValue(pinnedCenter ? pinnedCenter.x - 60 : 180);
+  const rawY = useMotionValue(pinnedCenter ? pinnedCenter.y - 60 : 40);
   const smoothX = useSpring(rawX, { stiffness: 320, damping: 28, mass: 0.7 });
   const smoothY = useSpring(rawY, { stiffness: 320, damping: 28, mass: 0.7 });
-  const vx = useVelocity(smoothX);
-  const scaleX = useTransform(vx, [-800, 0, 800], [1.06, 1, 1.06]);
+
+  const autoId = useId();
+  const lensFilterId = useMemo(
+    () => `lg-hero-lens-${autoId.replace(/[^a-zA-Z0-9_-]/g, "")}`,
+    [autoId]
+  );
 
   const lensMap = useMemo(() => {
     if (tier === 3 || typeof window === "undefined") return "";
     return getCircularLensMap(120);
   }, [tier]);
 
-  // Register high-priority slot so Hero Lens gets Tier 1 circular spherical dispersion
   useEffect(() => {
-    if (tier !== 1 || !visible || !lensMap) {
+    if (!pinnedCenter) {
+      setInView(true);
+      return;
+    }
+    const el = lensRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          setInView(entry.isIntersecting);
+        }
+      },
+      { threshold: 0.01 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [pinnedCenter]);
+
+  useEffect(() => {
+    if (pinnedCenter) {
+      rawX.set(pinnedCenter.x - 60);
+      rawY.set(pinnedCenter.y - 60);
+      setVisible(true);
+    }
+  }, [pinnedCenter, rawX, rawY]);
+
+  useEffect(() => {
+    if (tier !== 1 || (!visible && !pinnedCenter) || !inView || !lensMap) {
       liquidFilterRegistry.remove(lensFilterId);
       return;
     }
@@ -628,17 +837,32 @@ export function LiquidHeroLens({
       displacementUrl: lensMap,
       width: 120,
       height: 120,
-      baseScale: 24,
+      baseScale: 54,
       pressed: false,
       priority: 3,
-      inView: true,
+      inView,
     });
+    if (onDebugSnapshot) {
+      onDebugSnapshot({
+        id: lensFilterId,
+        displacementUrl: lensMap,
+        rimUrl: "",
+        width: 120,
+        height: 120,
+        radius: 60,
+        bezelWidth: 24,
+        scale: 54,
+        tier,
+        active: !disableSvgFilter,
+      });
+    }
     return () => {
       liquidFilterRegistry.remove(lensFilterId);
     };
-  }, [tier, visible, lensMap]);
+  }, [tier, visible, pinnedCenter, inView, lensMap, lensFilterId, onDebugSnapshot, disableSvgFilter]);
 
   useEffect(() => {
+    if (pinnedCenter) return;
     const container = containerRef.current;
     if (!container || tier === 3 || reducedMotion) return;
     if (!window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches) return;
@@ -660,42 +884,47 @@ export function LiquidHeroLens({
       container.removeEventListener("pointerleave", onLeave);
       container.removeEventListener("pointermove", onMove);
     };
-  }, [containerRef, rawX, rawY, tier, reducedMotion, visible]);
+  }, [containerRef, pinnedCenter, rawX, rawY, tier, reducedMotion, visible]);
 
-  if (tier === 3 || reducedMotion) return null;
+  if ((tier === 3 || reducedMotion) && !pinnedCenter) return null;
+
+  const filterStr =
+    tier === 3
+      ? "none"
+      : tier === 1
+      ? disableSvgFilter
+        ? "contrast(1.06) saturate(1.45) brightness(1.08)"
+        : `url(#${lensFilterId}) contrast(1.06) saturate(1.45) brightness(1.08)`
+      : "blur(3px) brightness(1.1) saturate(1.6)";
 
   return (
     <motion.div
       ref={lensRef}
       aria-hidden="true"
       data-lg-surface={`tier-${tier}`}
+      data-lg-refract={tier === 1 && !disableSvgFilter ? "true" : "false"}
+      data-lg-filter-id={lensFilterId}
       initial={false}
       animate={{
-        opacity: visible ? 1 : 0,
-        scale: visible ? 1 : 0.72,
+        opacity: visible || pinnedCenter ? 1 : 0,
+        scale: visible || pinnedCenter ? 1 : 0.78,
       }}
-      transition={SPRING_RELEASE}
+      transition={pinnedCenter ? { duration: 0 } : SPRING_RELEASE}
       style={{
-        x: smoothX,
-        y: smoothY,
-        scaleX,
-        backdropFilter:
-          tier === 1
-            ? `url(#${lensFilterId}) brightness(1.1) contrast(1.06) saturate(1.4)`
-            : "blur(2px) brightness(1.12) saturate(1.6)",
-        WebkitBackdropFilter:
-          tier === 1
-            ? `url(#${lensFilterId}) brightness(1.1) contrast(1.06) saturate(1.4)`
-            : "blur(2px) brightness(1.12) saturate(1.6)",
+        x: pinnedCenter ? pinnedCenter.x - 60 : smoothX,
+        y: pinnedCenter ? pinnedCenter.y - 60 : smoothY,
+        backdropFilter: filterStr,
+        WebkitBackdropFilter: filterStr,
       }}
-      className="hidden lg:block pointer-events-none absolute top-0 left-0 w-[120px] h-[120px] rounded-full z-20 will-change-transform border border-[#dccaf9]/45 shadow-[inset_0_2px_10px_rgba(255,255,255,0.45),inset_0_-4px_12px_rgba(100,59,234,0.35),0_12px_28px_-10px_rgba(100,59,234,0.5)]"
+      className={`${
+        pinnedCenter ? "block" : "hidden lg:block"
+      } pointer-events-none absolute top-0 left-0 w-[120px] h-[120px] rounded-full z-30 border border-white/40 shadow-[inset_0_2px_10px_rgba(255,255,255,0.45),inset_0_-4px_12px_rgba(100,59,234,0.28),0_14px_32px_-12px_rgba(0,0,0,0.68)] ${className}`}
     >
-      {/* Curved specular glare inside the optical lens */}
       <div
         className="w-full h-full rounded-full"
         style={{
           background:
-            "radial-gradient(circle at 30% 26%, rgba(255,255,255,0.42) 0%, rgba(220,202,249,0.08) 38%, rgba(6,8,18,0.05) 75%, rgba(171,131,244,0.22) 100%)",
+            "radial-gradient(circle at 28% 24%, rgba(255,255,255,0.34) 0%, rgba(220,202,249,0.06) 36%, rgba(6,8,18,0.02) 72%, rgba(171,131,244,0.16) 100%)",
         }}
       />
     </motion.div>
@@ -703,7 +932,8 @@ export function LiquidHeroLens({
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   GLASS-LENS TOGGLE SWITCH & REFRACTIVE SLIDER CONTROLS
+   REFRACTIVE GLASS-LENS SWITCH & SLIDER KNOBS
+   (Rendered as siblings over the track so no backdrop root blocks refraction)
    ═══════════════════════════════════════════════════════════════════════ */
 
 export function LiquidSwitch({
@@ -711,13 +941,52 @@ export function LiquidSwitch({
   onChange,
   label,
   className = "",
+  onDebugSnapshot,
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
   label?: string;
   className?: string;
+  onDebugSnapshot?: (snap: LiquidDebugSnapshot) => void;
 }) {
   const { reducedMotion } = useLiquid();
+  const knobRef = useRef<HTMLSpanElement | null>(null);
+  const optics = useLiquidGlass(knobRef, {
+    bezelWidth: 11,
+    glassThickness: 48,
+    refraction: true,
+    priority: 2,
+    blurPx: 0.4,
+    saturate: 1.5,
+  });
+
+  useEffect(() => {
+    if (!onDebugSnapshot || !optics.displacementUrl) return;
+    onDebugSnapshot({
+      id: optics.debugInfo.filterId,
+      displacementUrl: optics.displacementUrl,
+      rimUrl: optics.rimUrl,
+      width: optics.debugInfo.width,
+      height: optics.debugInfo.height,
+      radius: optics.debugInfo.radius,
+      bezelWidth: optics.debugInfo.bezelWidth,
+      scale: optics.debugInfo.scale,
+      tier: optics.debugInfo.tier,
+      active: optics.debugInfo.active,
+    });
+  }, [
+    onDebugSnapshot,
+    optics.displacementUrl,
+    optics.rimUrl,
+    optics.debugInfo.filterId,
+    optics.debugInfo.width,
+    optics.debugInfo.height,
+    optics.debugInfo.radius,
+    optics.debugInfo.bezelWidth,
+    optics.debugInfo.scale,
+    optics.debugInfo.tier,
+    optics.debugInfo.active,
+  ]);
 
   return (
     <button
@@ -726,23 +995,28 @@ export function LiquidSwitch({
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`group relative inline-flex items-center min-h-[44px] px-1 touch-manipulation ${className}`}
+      className={`group relative inline-flex items-center w-16 h-9 min-h-[44px] touch-manipulation ${className}`}
     >
+      {/* Track (sibling beneath lens knob — no transform/filter barrier) */}
       <span
-        className={`relative inline-flex w-14 h-8 rounded-full p-1 transition-colors duration-200 border ${
+        aria-hidden="true"
+        className={`w-16 h-9 rounded-full transition-colors duration-200 border ${
           checked
-            ? "bg-[#643bea]/50 border-[#dccaf9]/45 shadow-[inset_0_2px_6px_rgba(6,8,18,0.45),0_0_16px_rgba(100,59,234,0.35)]"
-            : "bg-[#0e1222]/70 border-white/15 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]"
+            ? "bg-[#643bea]/45 border-[#dccaf9]/45 shadow-[inset_0_2px_6px_rgba(6,8,18,0.45),0_0_14px_rgba(100,59,234,0.3)]"
+            : "bg-[#0a0d18]/65 border-white/15 shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)]"
         }`}
-      >
-        <motion.span
-          layout
-          transition={reducedMotion ? { duration: 0 } : SPRING_BASE}
-          className={`w-6 h-6 rounded-full border border-white/55 backdrop-blur-md shadow-[inset_0_1px_2px_rgba(255,255,255,0.7),0_3px_10px_rgba(0,0,0,0.45)] ${
-            checked ? "ml-6 bg-white/35" : "ml-0 bg-white/20"
-          }`}
-        />
-      </span>
+      />
+      {/* Refractive Lens Knob */}
+      <motion.span
+        ref={knobRef}
+        data-lg-surface={`tier-${optics.tier}`}
+        data-lg-refract={optics.debugInfo.active ? "true" : "false"}
+        data-lg-filter-id={optics.filterId}
+        animate={{ x: checked ? 30 : 4 }}
+        transition={reducedMotion ? { duration: 0 } : SPRING_BASE}
+        style={optics.backdropStyle}
+        className="pointer-events-none absolute top-1/2 -mt-3.5 left-0 w-7 h-7 rounded-full border border-white/60 bg-white/15 shadow-[inset_0_1px_2px_rgba(255,255,255,0.85),0_3px_10px_rgba(0,0,0,0.45)]"
+      />
     </button>
   );
 }
@@ -755,6 +1029,7 @@ export function LiquidSlider({
   onChange,
   label,
   className = "",
+  onDebugSnapshot,
 }: {
   value: number;
   min?: number;
@@ -763,20 +1038,66 @@ export function LiquidSlider({
   onChange: (val: number) => void;
   label: string;
   className?: string;
+  onDebugSnapshot?: (snap: LiquidDebugSnapshot) => void;
 }) {
+  const knobRef = useRef<HTMLDivElement | null>(null);
+  const optics = useLiquidGlass(knobRef, {
+    bezelWidth: 11,
+    glassThickness: 48,
+    refraction: true,
+    priority: 2,
+    blurPx: 0.4,
+    saturate: 1.5,
+  });
+
+  useEffect(() => {
+    if (!onDebugSnapshot || !optics.displacementUrl) return;
+    onDebugSnapshot({
+      id: optics.debugInfo.filterId,
+      displacementUrl: optics.displacementUrl,
+      rimUrl: optics.rimUrl,
+      width: optics.debugInfo.width,
+      height: optics.debugInfo.height,
+      radius: optics.debugInfo.radius,
+      bezelWidth: optics.debugInfo.bezelWidth,
+      scale: optics.debugInfo.scale,
+      tier: optics.debugInfo.tier,
+      active: optics.debugInfo.active,
+    });
+  }, [
+    onDebugSnapshot,
+    optics.displacementUrl,
+    optics.rimUrl,
+    optics.debugInfo.filterId,
+    optics.debugInfo.width,
+    optics.debugInfo.height,
+    optics.debugInfo.radius,
+    optics.debugInfo.bezelWidth,
+    optics.debugInfo.scale,
+    optics.debugInfo.tier,
+    optics.debugInfo.active,
+  ]);
+
   const pct = Math.max(0, Math.min(100, ((value - min) / Math.max(1e-5, max - min)) * 100));
   return (
     <div className={`relative flex items-center min-h-[44px] ${className}`}>
-      <div className="relative w-full h-3 rounded-full bg-[#0b0f1e]/85 border border-white/15 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] overflow-hidden">
+      <div className="relative w-full h-3 rounded-full bg-[#090c17]/75 border border-white/15 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]">
         <div
           className="h-full rounded-full bg-gradient-to-r from-[#643bea] to-[#ab83f4]"
           style={{ width: `${pct}%` }}
         />
       </div>
       <div
+        ref={knobRef}
         aria-hidden="true"
-        className="pointer-events-none absolute w-6 h-6 -ml-3 rounded-full border border-[#dccaf9]/70 bg-white/25 backdrop-blur-md shadow-[inset_0_1px_2px_rgba(255,255,255,0.75),0_4px_12px_rgba(6,8,18,0.65)]"
-        style={{ left: `${pct}%` }}
+        data-lg-surface={`tier-${optics.tier}`}
+        data-lg-refract={optics.debugInfo.active ? "true" : "false"}
+        data-lg-filter-id={optics.filterId}
+        className="pointer-events-none absolute w-7 h-7 -ml-3.5 rounded-full border border-white/60 bg-white/15 shadow-[inset_0_1px_2px_rgba(255,255,255,0.85),0_4px_12px_rgba(6,8,18,0.65)]"
+        style={{
+          left: `${pct}%`,
+          ...optics.backdropStyle,
+        }}
       />
       <input
         type="range"
@@ -793,7 +1114,7 @@ export function LiquidSlider({
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
-   LIQUID MODAL — Spatial Glass Depth & Focus-Safe Overlay
+   LIQUID MODAL — Clean Spatial Modal Overlay
    ═══════════════════════════════════════════════════════════════════════ */
 
 interface LiquidModalProps {
@@ -829,7 +1150,7 @@ export function LiquidModal({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
           onClick={onClose}
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#060812]/74 backdrop-blur-md"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#050609]/76 backdrop-blur-md"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.94, y: 14 }}
@@ -839,7 +1160,7 @@ export function LiquidModal({
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
-            className={`w-full ${maxWidthClass} liquid-glass liquid-glass-modal rounded-2xl p-5 sm:p-6 text-[#f4f6ff] relative overflow-hidden`}
+            className={`w-full ${maxWidthClass} liquid-glass-modal rounded-2xl p-5 sm:p-6 text-[#f4f6ff] relative overflow-hidden`}
           >
             {title && (
               <div className="mb-4 pb-3 border-b border-white/[0.08] font-semibold text-white text-base lg-crisp-text">

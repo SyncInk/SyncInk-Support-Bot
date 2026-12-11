@@ -30,7 +30,7 @@ import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { LivePulseBadge, AnimatedCounter } from "@/components/MotionWrapper";
 import { spring } from "@/lib/motion-tokens";
-import { LiquidGlass, LiquidButton } from "@/components/liquid/LiquidSurface";
+import { LiquidGlass, LiquidButton, LiquidHeroLens } from "@/components/liquid/LiquidSurface";
 import { LiquidPhysicsStage } from "@/components/liquid/LiquidPhysicsStage";
 import { SYNCINK_INVITE_URLS } from "@/lib/invites";
 import { getLocalEmojiUrl } from "@/lib/custom-emojis";
@@ -80,21 +80,16 @@ function FeatureItem({
   const [iconBg, iconColor] = accentClass.split(" ");
   return (
     <LiquidGlass
-      variant="subtle"
-      physics
-      draggable={Boolean(physicsGroup)}
-      maxShift={72}
-      physicsGroup={physicsGroup}
-      magnetic={0.14}
-      className="p-3.5 rounded-xl space-y-1.5 cursor-grab active:cursor-grabbing select-none"
+      variant="matte"
+      className="p-3.5 rounded-xl space-y-1.5 select-none hover:border-white/[0.15] transition-colors"
     >
       <div className="relative z-10 flex items-center gap-2.5">
         <div className={`w-7 h-7 rounded-lg ${iconBg} border border-white/[0.12] flex items-center justify-center shrink-0`}>
           <Icon className={`w-3.5 h-3.5 ${iconColor}`} />
         </div>
-        <span className="font-medium text-sm text-white">{title}</span>
+        <span className="font-medium text-sm text-[var(--text-hi)]">{title}</span>
       </div>
-      <p className="relative z-10 text-xs text-slate-300/85 leading-relaxed pl-[38px]">{description}</p>
+      <p className="relative z-10 text-xs text-[var(--text-mid)] leading-relaxed pl-[38px]">{description}</p>
     </LiquidGlass>
   );
 }
@@ -158,6 +153,7 @@ export default function HomePage() {
   const [hasLoadedSecurity, setHasLoadedSecurity] = useState(false);
   const [telemetryError, setTelemetryError] = useState(false);
   const statusSectionRef = useRef<HTMLDivElement>(null);
+  const heroSectionRef = useRef<HTMLElement>(null);
   const isStatusInView = useInView(statusSectionRef, { once: true, margin: "-40px" });
   const shouldReduceMotion = useReducedMotion();
   const isCountersActive = hasLoadedSecurity && (isStatusInView || shouldReduceMotion);
@@ -209,15 +205,21 @@ export default function HomePage() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen text-slate-100 flex flex-col font-sans selection:bg-brand-blue selection:text-white relative overflow-x-hidden pb-14">
+    <div className="min-h-screen text-slate-100 flex flex-col font-sans selection:bg-brand-blue selection:text-white relative overflow-x-clip pb-14">
       <PublicNavbar />
 
       <main className="flex-1">
         {/* ═════════════════════════════════════════════════════════════
-           HERO — Floating Liquid Glass Hierarchy + Tactile Droplets
+           HERO — Crisp Architectural Base + Optical Glass CTAs + Cursor Lens
            ═════════════════════════════════════════════════════════════ */}
-        <section className="pt-16 sm:pt-24 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-          <div className="text-center">
+        <section
+          ref={heroSectionRef}
+          className="relative pt-16 sm:pt-24 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto"
+        >
+          {/* Desktop Cursor-Following 120px Spherical Glass Lens over Hero Headline */}
+          <LiquidHeroLens containerRef={heroSectionRef} />
+
+          <div className="text-center relative z-10">
             <h1 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-semibold text-white tracking-tight leading-[1.14] max-w-3xl mx-auto mb-4">
               Discord infrastructure engineered for high-velocity communities
             </h1>
@@ -231,19 +233,25 @@ export default function HomePage() {
                 href="#bots"
                 tone="primary"
                 physicsGroup="hero-cta"
+                bezelWidth={18}
+                glassThickness={68}
+                priority={3}
                 magnetic={0.2}
-                className="h-10 px-6 rounded-full font-medium text-sm"
+                className="h-11 px-6 rounded-full font-medium text-sm"
               >
                 <span>Explore bots</span>
-                <ChevronRight className="w-4 h-4 text-blue-100" />
+                <ChevronRight className="w-4 h-4 text-brand-100" />
               </LiquidButton>
 
               <LiquidButton
                 href="/dashboard"
                 tone="glass"
                 physicsGroup="hero-cta"
+                bezelWidth={18}
+                glassThickness={68}
+                priority={3}
                 magnetic={0.2}
-                className="h-10 px-6 rounded-full text-slate-100 font-medium text-sm"
+                className="h-11 px-6 rounded-full text-slate-100 font-medium text-sm"
               >
                 <Layers className="w-4 h-4 text-sky-300" />
                 <span>Console</span>
@@ -255,10 +263,10 @@ export default function HomePage() {
         </section>
 
         {/* ═════════════════════════════════════════════════════════════
-           SYSTEM & SHIELD STATUS (Live real-time polling)
+           SYSTEM & SHIELD STATUS (Quiet Matte Panel)
            ═════════════════════════════════════════════════════════════ */}
-        <section className="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto mb-16">
-          <LiquidGlass ref={statusSectionRef as any} variant="surface" accent="blue" physics className="p-5 sm:p-6 rounded-2xl">
+        <section id="telemetry" className="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto mb-16">
+          <LiquidGlass ref={statusSectionRef as any} variant="matte" className="p-5 sm:p-6 rounded-2xl">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.07] relative z-10">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-400/20 flex items-center justify-center text-slate-200 shrink-0">
@@ -378,7 +386,7 @@ export default function HomePage() {
           </div>
 
           {/* ─── BOT 1: TICKET BOT ─────────────────────────────────── */}
-          <LiquidGlass variant="surface" accent="blue" physics className="rounded-2xl overflow-hidden">
+          <LiquidGlass variant="matte" className="rounded-2xl overflow-hidden">
             <div className="p-6 sm:p-8 relative z-10">
               {/* Header row */}
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
@@ -487,7 +495,7 @@ export default function HomePage() {
           </LiquidGlass>
 
           {/* ─── BOT 2: VOICE BOT ──────────────────────────────────── */}
-          <LiquidGlass variant="surface" accent="cyan" physics className="rounded-2xl overflow-hidden">
+          <LiquidGlass variant="matte" className="rounded-2xl overflow-hidden">
             <div className="p-6 sm:p-8 relative z-10">
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
                 <div className="flex items-start sm:items-center gap-4">
@@ -565,7 +573,7 @@ export default function HomePage() {
           </LiquidGlass>
 
           {/* ─── BOT 3: SYNCINK RADIO (POWERED BY AUDIA AI) ────────────────── */}
-          <LiquidGlass variant="surface" accent="purple" physics className="rounded-2xl overflow-hidden">
+          <LiquidGlass variant="matte" className="rounded-2xl overflow-hidden">
             <div className="p-6 sm:p-8 relative z-10">
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
                 <div className="flex items-start sm:items-center gap-4">
@@ -662,7 +670,7 @@ export default function HomePage() {
               </div>
 
               {/* Audia AI Embedded Engine Rack with Live Studio Telemetry */}
-              <LiquidGlass variant="subtle" physics physicsGroup="bot3-rack" className="my-5 p-4 rounded-xl">
+              <LiquidGlass variant="subtle" className="my-5 p-4 rounded-xl">
                 <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-lg bg-white/[0.04] border border-white/[0.10] p-1.5 flex items-center justify-center shrink-0">
@@ -796,7 +804,7 @@ export default function HomePage() {
           </LiquidGlass>
 
           {/* ─── BOT 4: SUPPORT & SECURITY BOT ─────────────────────── */}
-          <LiquidGlass variant="surface" accent="blue" physics className="rounded-2xl overflow-hidden">
+          <LiquidGlass variant="matte" className="rounded-2xl overflow-hidden">
             <div className="p-6 sm:p-8 relative z-10">
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
                 <div className="flex items-start sm:items-center gap-4">
@@ -871,7 +879,7 @@ export default function HomePage() {
           {/* ═════════════════════════════════════════════════════════
              FAQ ACCORDION
              ═════════════════════════════════════════════════════════ */}
-          <div className="py-4">
+          <div id="faq" className="py-4">
             <div className="text-center max-w-lg mx-auto mb-6">
               <p className="text-xs font-mono text-slate-400 mb-1">Help</p>
               <h3 className="text-xl sm:text-2xl font-semibold text-white">
@@ -879,7 +887,7 @@ export default function HomePage() {
               </h3>
             </div>
 
-            <LiquidGlass variant="surface" className="max-w-2xl mx-auto rounded-2xl overflow-hidden divide-y divide-white/[0.06]">
+            <LiquidGlass variant="matte" className="max-w-2xl mx-auto rounded-2xl overflow-hidden divide-y divide-white/[0.06]">
               {FAQ_ITEMS.map((faq, idx) => {
                 const isOpen = openFaq === idx;
                 return (
@@ -918,7 +926,7 @@ export default function HomePage() {
           {/* ═════════════════════════════════════════════════════════
              RECRUITMENT CTA
              ═════════════════════════════════════════════════════════ */}
-          <LiquidGlass variant="surface" accent="blue" physics className="rounded-2xl p-8 sm:p-12 text-center">
+          <LiquidGlass variant="matte" className="rounded-2xl p-8 sm:p-12 text-center">
             <div className="max-w-lg mx-auto space-y-4 relative z-10">
               <div className="w-11 h-11 rounded-xl bg-blue-500/10 border border-blue-400/20 flex items-center justify-center mx-auto text-blue-300">
                 <Users className="w-5 h-5" />

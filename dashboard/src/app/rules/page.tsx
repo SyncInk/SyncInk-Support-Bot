@@ -253,7 +253,7 @@ export default function RulesPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen text-slate-100 flex flex-col font-sans overflow-x-hidden pb-16">
+      <div className="min-h-screen text-slate-100 flex flex-col font-sans overflow-x-clip pb-16">
         <PublicNavbar />
 
         {/* Hero Section */}

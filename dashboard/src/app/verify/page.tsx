@@ -194,7 +194,7 @@ function VerifyContent() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen text-slate-100 flex flex-col font-sans overflow-x-hidden selection:bg-blue-600/30 selection:text-white pb-16">
+    <div className="min-h-screen text-slate-100 flex flex-col font-sans overflow-x-clip selection:bg-blue-600/30 selection:text-white pb-16">
       <PublicNavbar />
 
       <main className="flex-1 flex items-center justify-center px-4 py-12 sm:py-20">

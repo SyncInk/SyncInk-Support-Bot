@@ -22,6 +22,8 @@ interface LiquidContextValue {
   tier: LiquidTier;
   reducedMotion: boolean;
   webglActive: boolean;
+  disableSvgFilter: boolean;
+  glassDebug: boolean;
   pushToast: (message: string, tone?: LiquidToastItem["tone"]) => void;
 }
 
@@ -29,6 +31,8 @@ const LiquidContext = createContext<LiquidContextValue>({
   tier: 2,
   reducedMotion: false,
   webglActive: false,
+  disableSvgFilter: false,
+  glassDebug: false,
   pushToast: () => {},
 });
 
@@ -37,10 +41,44 @@ export function useLiquid() {
 }
 
 /**
+ * Local scope override used on `/lab/glass` to test Filter ON vs OFF,
+ * Tier 2 (Safari/Firefox fallback), Tier 3 (solid reduced-transparency), and `?glassdebug=1`.
+ */
+export function LiquidScope({
+  tier,
+  disableSvgFilter,
+  glassDebug,
+  children,
+}: {
+  tier?: LiquidTier;
+  disableSvgFilter?: boolean;
+  glassDebug?: boolean;
+  children: React.ReactNode;
+}) {
+  const parent = useContext(LiquidContext);
+  const nextTier = tier ?? parent.tier;
+  return (
+    <LiquidContext.Provider
+      value={{
+        tier: nextTier,
+        reducedMotion: parent.reducedMotion,
+        webglActive: nextTier === 1,
+        disableSvgFilter: disableSvgFilter ?? parent.disableSvgFilter,
+        glassDebug: glassDebug ?? parent.glassDebug,
+        pushToast: parent.pushToast,
+      }}
+    >
+      {children}
+    </LiquidContext.Provider>
+  );
+}
+
+/**
  * Shared SVG Definitions Layer:
  * - Mounts AT MOST 6 active Tier-1 SVG optical refraction filters (`#lg-*`) at any moment
- * - Mounts 3-channel RGB chromatic dispersion (1 : 1.06 : 1.12 ratios via feColorMatrix + feBlend screen)
- * - Mounts global `#lg-gooey-merge` SVG metaball filter for grouped liquid buttons & tabs
+ * - Uses explicit pixel `<feImage width={w} height={h}>` inside `primitiveUnits="userSpaceOnUse"`
+ *   so `<svg>` 0x0 container sizing never collapses displacement maps to 0x0
+ * - 3-channel RGB chromatic dispersion (1 : 1.07 : 1.15 ratios) recombined cleanly with `screen`
  */
 function LiquidSvgFilterDefs({ tier }: { tier: LiquidTier }) {
   const [filters, setFilters] = useState<LiquidFilterDescriptor[]>([]);
@@ -63,44 +101,43 @@ function LiquidSvgFilterDefs({ tier }: { tier: LiquidTier }) {
     <svg
       aria-hidden="true"
       data-lg-filter-defs="true"
-      className="fixed top-0 left-0 w-0 h-0 pointer-events-none overflow-hidden"
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: 0,
+        height: 0,
+        overflow: "hidden",
+        pointerEvents: "none",
+      }}
     >
       <defs>
-        {/* Gooey Metaball Liquid Merge Filter for Grouped Controls */}
-        <filter id="lg-gooey-merge" colorInterpolationFilters="sRGB">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur" />
-          <feColorMatrix
-            in="blur"
-            mode="matrix"
-            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8"
-            result="goo"
-          />
-          <feBlend in="SourceGraphic" in2="goo" />
-        </filter>
-
-        {/* Active Viewport-Capped (<= 6) Optical Refraction + Chromatic Dispersion Filters */}
         {filters.map((f) => {
-          const base = f.pressed ? f.baseScale * 1.42 : f.baseScale;
+          const base = f.pressed ? f.baseScale * 1.28 : f.baseScale;
           const sR = Math.round(base * 1.0);
-          const sG = Math.round(base * 1.06);
-          const sB = Math.round(base * 1.12);
+          const sG = Math.round(base * 1.035);
+          const sB = Math.round(base * 1.07);
+          const pw = Math.max(1, Math.round(f.width));
+          const ph = Math.max(1, Math.round(f.height));
 
           return (
             <filter
               key={f.id}
               id={f.id}
-              x="-4%"
-              y="-4%"
-              width="108%"
-              height="108%"
+              x="0%"
+              y="0%"
+              width="100%"
+              height="100%"
+              filterUnits="objectBoundingBox"
+              primitiveUnits="userSpaceOnUse"
               colorInterpolationFilters="sRGB"
             >
               <feImage
                 href={f.displacementUrl}
-                x="0"
-                y="0"
-                width="100%"
-                height="100%"
+                x={0}
+                y={0}
+                width={pw}
+                height={ph}
                 preserveAspectRatio="none"
                 result="dispMap"
               />
@@ -121,7 +158,7 @@ function LiquidSvgFilterDefs({ tier }: { tier: LiquidTier }) {
                 result="chanR"
               />
 
-              {/* Green Channel (1.06x) */}
+              {/* Green Channel (1.07x) */}
               <feDisplacementMap
                 in="SourceGraphic"
                 in2="dispMap"
@@ -137,7 +174,7 @@ function LiquidSvgFilterDefs({ tier }: { tier: LiquidTier }) {
                 result="chanG"
               />
 
-              {/* Blue Channel (1.12x) */}
+              {/* Blue Channel (1.15x) */}
               <feDisplacementMap
                 in="SourceGraphic"
                 in2="dispMap"
@@ -153,7 +190,6 @@ function LiquidSvgFilterDefs({ tier }: { tier: LiquidTier }) {
                 result="chanB"
               />
 
-              {/* Screen Recombination */}
               <feBlend in="chanR" in2="chanG" mode="screen" result="rgBlend" />
               <feBlend in="rgBlend" in2="chanB" mode="screen" />
             </filter>
@@ -220,20 +256,20 @@ export function LiquidProvider({ children }: { children: React.ReactNode }) {
         tier,
         reducedMotion,
         webglActive: tier === 1,
+        disableSvgFilter: false,
+        glassDebug: false,
         pushToast,
       }}
     >
-      {/* Layer 1: Logo-Hue Ambient Aurora Mesh + Scroll Parallax + Fine Film Grain */}
+      {/* Layer 0: Parallax Architectural Grid + Optical Landmarks + Top Hero Accent (no purple wash) */}
       <AmbientAuroraBackground />
 
-      {/* Viewport-gated SVG Filters (<= 6 active) + Gooey Metaball Filter */}
+      {/* Viewport-gated SVG Filters (<= 6 active) */}
       <LiquidSvgFilterDefs tier={tier} />
 
-      {/* Layer 2 & 3: Liquid Glass Interactive Surfaces + Crisp Readable Text */}
-      <div className="relative z-10 min-h-screen flex flex-col">
-        {children}
-        <LiquidFloatingDock />
-      </div>
+      {/* Sibling Flow Content — zero intermediate stacking/backdrop-root wrapper */}
+      {children}
+      <LiquidFloatingDock />
 
       {/* Liquid Glass Toast Portal */}
       <div
@@ -249,7 +285,7 @@ export function LiquidProvider({ children }: { children: React.ReactNode }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.95 }}
               transition={{ type: "spring", stiffness: 380, damping: 30, mass: 0.9 }}
-              className={`pointer-events-auto liquid-glass liquid-glass-modal px-4 py-2.5 rounded-2xl flex items-center justify-between gap-3 text-xs font-medium shadow-elevated border ${
+              className={`pointer-events-auto liquid-glass-modal px-4 py-2.5 rounded-2xl flex items-center justify-between gap-3 text-xs font-medium shadow-elevated border ${
                 TOAST_TONE_BORDER[toast.tone || "info"]
               }`}
             >

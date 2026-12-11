@@ -29,7 +29,7 @@ import { LiquidGlass } from "@/components/liquid/LiquidSurface";
 export default function UnifiedPrivacyPage() {
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen text-slate-100 flex flex-col font-sans overflow-x-hidden selection:bg-brand-blue selection:text-white pb-16">
+    <div className="min-h-screen text-slate-100 flex flex-col font-sans overflow-x-clip selection:bg-brand-blue selection:text-white pb-16">
       <PublicNavbar />
 
       {/* Header Banner */}

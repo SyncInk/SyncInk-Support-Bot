@@ -30,6 +30,7 @@ import {
 import { ease, spring } from "@/lib/motion-tokens";
 import { SYNCINK_INVITE_URLS } from "@/lib/invites";
 import { LiquidButton, LiquidGlass, type LiquidAccent } from "@/components/liquid/LiquidSurface";
+import { useLiquidGlass } from "@/hooks/useLiquidGlass";
 
 interface AuthenticatedUser {
   id: string;
@@ -352,19 +353,30 @@ export function PublicNavbar() {
     };
 
     if (pathname.startsWith("/audia") || pathname.startsWith("/radio")) {
-      setSectionAccent("cyan");
+      setSectionAccent("neutral");
     } else if (pathname.startsWith("/updates")) {
-      setSectionAccent("purple");
+      setSectionAccent("neutral");
     } else if (pathname.startsWith("/about")) {
-      setSectionAccent("blue");
+      setSectionAccent("neutral");
     } else {
-      setSectionAccent("purple");
+      setSectionAccent("neutral");
     }
 
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [pathname]);
+
+  // Apply subtle optical edge refraction directly to the Mega Menu dropdown panel
+  const megaOptics = useLiquidGlass(megaPanelRef, {
+    bezelWidth: 22,
+    glassThickness: 58,
+    refraction: Boolean(openMega),
+    priority: 3,
+    blurPx: 1.0,
+    saturate: 1.45,
+    disabled: !openMega,
+  });
 
   // 1. Fetch current authentication state
   useEffect(() => {
@@ -634,20 +646,22 @@ export function PublicNavbar() {
     <header className="sticky top-2.5 sm:top-3 z-50 w-full px-3 sm:px-5 lg:px-8 pointer-events-none">
       <div
         ref={headerShellRef}
-        className={`mx-auto pointer-events-auto relative transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`mx-auto relative transition-[max-width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-auto ${
           scrolled ? "max-w-6xl" : "max-w-7xl"
         }`}
         onBlur={handleNavContainerBlur}
       >
         <LiquidGlass
           variant="capsule"
-          accent={sectionAccent}
-          priority={1}
+          accent="neutral"
+          priority={3}
           physics={true}
           interactive={false}
           chromatic={true}
-          bezelWidth={16}
-          className={`rounded-full px-3 sm:px-4 lg:px-5 flex items-center justify-between gap-2 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          bezelWidth={20}
+          glassThickness={62}
+          blurPx={0.8}
+          className={`rounded-full px-3 sm:px-4 lg:px-5 flex items-center justify-between gap-2 transition-[height,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             scrolled ? "h-12 sm:h-[52px]" : "h-14 sm:h-[60px]"
           }`}
         >
@@ -684,10 +698,10 @@ export function PublicNavbar() {
             <nav aria-label="Primary navigation">
               <LayoutGroup id="syncink-navbar-pills">
                 <div
-                  className="inline-flex items-center gap-0.5 lg:gap-1 p-1 rounded-full liquid-glass liquid-glass-subtle border border-white/[0.10] relative"
+                  className="inline-flex items-center gap-0.5 lg:gap-1 p-1 rounded-full relative"
                   onMouseLeave={() => setHoveredNav(null)}
                 >
-                  {/* 0: Bots Mega Menu Trigger */}
+                  {/* 0: Bots Mega Menu Trigger — matches clean nav tabs with subtle chevron */}
                   <button
                     ref={(el) => {
                       botsTriggerRef.current = el;
@@ -722,13 +736,13 @@ export function PublicNavbar() {
                         layoutId="nav-active-pill"
                         transition={prefersReduced ? { duration: 0.1 } : spring.liquid}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-white/[0.14] border border-brand-200/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.36)] pointer-events-none"
+                        className="absolute inset-0 rounded-full bg-white/[0.11] border border-white/[0.20] shadow-[inset_0_1px_0_rgba(255,255,255,0.34)] pointer-events-none"
                       />
                     )}
                     <span className="relative z-10">Bots</span>
                     <ChevronDown
-                      className={`relative z-10 w-3.5 h-3.5 transition-transform duration-200 ${
-                        openMega === "bots" ? "rotate-180 text-brand-200" : "text-[var(--text-lo)]"
+                      className={`relative z-10 w-3 h-3 opacity-65 transition-transform duration-200 ${
+                        openMega === "bots" ? "rotate-180 opacity-100 text-brand-200" : ""
                       }`}
                     />
                   </button>
@@ -872,12 +886,16 @@ export function PublicNavbar() {
             <LiquidButton
               href="/dashboard"
               tone="glass"
+              bezelWidth={18}
+              glassThickness={56}
               magnetic={0.14}
               className="px-2.5 lg:px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0"
             >
               <Layers className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-              <span className="hidden lg:inline">Multi-Bot </span>
-              <span>Console</span>
+              <span>
+                <span className="hidden lg:inline">Multi-Bot </span>
+                <span>Console</span>
+              </span>
             </LiquidButton>
 
             {authLoading ? (
@@ -1057,25 +1075,26 @@ export function PublicNavbar() {
                 ref={megaPanelRef}
                 id="nav-mega-menu"
                 data-testid="mega-menu-panel"
+                data-lg-surface={`tier-${megaOptics.tier}`}
+                data-lg-refract={megaOptics.debugInfo.active ? "true" : "false"}
                 role="region"
                 aria-label={openMega === "bots" ? "Bots menu" : "Resources menu"}
-                layout
-                initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.97 }}
+                layout="size"
+                initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
                 animate={{
                   opacity: 1,
                   y: 0,
-                  scale: 1,
                   width: openMega === "bots" ? 740 : 790,
                 }}
                 exit={
                   prefersReduced
                     ? { opacity: 0, transition: { duration: 0.08 } }
-                    : { opacity: 0, y: 4, scale: 0.98, transition: { duration: 0.14, ease: ease.inOut } }
+                    : { opacity: 0, y: 4, transition: { duration: 0.14, ease: ease.inOut } }
                 }
                 transition={prefersReduced ? { duration: 0.12 } : spring.liquid}
-                style={{ originY: 0, originX: openMega === "bots" ? 0.34 : 0.66 }}
+                style={megaOptics.backdropStyle}
                 onKeyDown={handleMegaPanelKeyDown}
-                className="relative max-w-[calc(100vw-2rem)] rounded-3xl liquid-glass-dropdown lg-chromatic p-4 sm:p-5 overflow-visible"
+                className="relative max-w-[calc(100vw-2rem)] rounded-3xl liquid-glass-dropdown p-4 sm:p-5 overflow-visible"
               >
                 {/* Dynamic Caret pointing smoothly to active trigger */}
                 <motion.div

@@ -33,6 +33,7 @@ const DISALLOW_PATHS = [
   "/verify",
   "/surprise2027",
   "/jinaa2027-02-23",
+  "/lab/",
 ];
 
 export default function robots(): MetadataRoute.Robots {

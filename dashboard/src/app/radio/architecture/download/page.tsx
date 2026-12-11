@@ -70,7 +70,7 @@ export default function RadioArchitectureDownloadPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen text-slate-100 flex flex-col font-sans overflow-x-hidden selection:bg-purple-600 selection:text-white relative">
+      <div className="min-h-screen text-slate-100 flex flex-col font-sans overflow-x-clip selection:bg-purple-600 selection:text-white relative">
         <PublicNavbar />
 
         <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 sm:space-y-10">

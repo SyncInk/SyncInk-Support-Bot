@@ -398,7 +398,7 @@ export default function FAQPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen text-slate-100 flex flex-col overflow-x-hidden font-sans pb-16">
+      <div className="min-h-screen text-slate-100 flex flex-col overflow-x-clip font-sans pb-16">
         <PublicNavbar />
 
         {/* Hero Section */}

@@ -17,7 +17,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#060812",
+  themeColor: "#050609",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -204,7 +204,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: safeJsonLdString(jsonLd) }}
         />
       </head>
-      <body className="min-h-screen bg-[#060812] text-[#f4f6ff] font-sans antialiased overflow-x-hidden selection:bg-[#643bea] selection:text-[#f4f6ff]">
+      <body className="min-h-screen bg-[#050609] text-[#f4f6ff] font-sans antialiased overflow-x-clip selection:bg-[#643bea] selection:text-[#f4f6ff]">
         <LiquidProvider>{children}</LiquidProvider>
       </body>
     </html>
