@@ -1345,7 +1345,7 @@ export default function NativeTicketDashboardPage() {
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: "12px", alignItems: "center" }}>
             <a
-              href="https://discord.com/oauth2/authorize?client_id=1344248888060809228&permissions=361046068240&integration_type=0&scope=bot+applications.commands"
+              href="https://discord.com/oauth2/authorize?client_id=1344248888060809228&permissions=8&integration_type=0&scope=bot+applications.commands"
               target="_blank"
               rel="noreferrer"
               className="action-button tone-primary"
@@ -1500,7 +1500,7 @@ export default function NativeTicketDashboardPage() {
 
                 <div style={{ borderTop: "1px solid var(--border)", paddingTop: "8px", marginTop: "8px" }}>
                   <a
-                    href="https://discord.com/oauth2/authorize?client_id=1344248888060809228&permissions=361046068240&integration_type=0&scope=bot+applications.commands"
+                    href="https://discord.com/oauth2/authorize?client_id=1344248888060809228&permissions=8&integration_type=0&scope=bot+applications.commands"
                     target="_blank"
                     rel="noreferrer"
                     style={{ display: "flex", alignItems: "center", gap: "8px", padding: "8px 10px", fontSize: "12px", color: "var(--accent)", textDecoration: "none", fontWeight: 600 }}
@@ -1774,7 +1774,7 @@ export default function NativeTicketDashboardPage() {
                     }}
                   >
                     <a
-                      href="https://discord.com/oauth2/authorize?client_id=1344248888060809228&permissions=361046068240&integration_type=0&scope=bot+applications.commands"
+                      href="https://discord.com/oauth2/authorize?client_id=1344248888060809228&permissions=8&integration_type=0&scope=bot+applications.commands"
                       target="_blank"
                       rel="noreferrer"
                       style={{

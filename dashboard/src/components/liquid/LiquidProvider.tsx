@@ -9,7 +9,6 @@ import {
   type LiquidFilterDescriptor,
   type LiquidTier,
 } from "@/lib/liquid-optics";
-import { liquidEngine } from "@/lib/liquid-physics";
 import { AmbientAuroraBackground } from "@/components/AmbientAuroraBackground";
 import { LiquidFloatingDock } from "@/components/liquid/LiquidFloatingDock";
 
@@ -24,14 +23,6 @@ interface LiquidContextValue {
   reducedMotion: boolean;
   webglActive: boolean;
   pushToast: (message: string, tone?: LiquidToastItem["tone"]) => void;
-  emitImpulse: (opts: {
-    x: number;
-    y: number;
-    vx?: number;
-    vy?: number;
-    strength?: number;
-    radius?: number;
-  }) => void;
 }
 
 const LiquidContext = createContext<LiquidContextValue>({
@@ -39,7 +30,6 @@ const LiquidContext = createContext<LiquidContextValue>({
   reducedMotion: false,
   webglActive: false,
   pushToast: () => {},
-  emitImpulse: () => {},
 });
 
 export function useLiquid() {
@@ -224,20 +214,6 @@ export function LiquidProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  const emitImpulse = useCallback(
-    (opts: {
-      x: number;
-      y: number;
-      vx?: number;
-      vy?: number;
-      strength?: number;
-      radius?: number;
-    }) => {
-      liquidEngine.emitImpulse(opts);
-    },
-    []
-  );
-
   return (
     <LiquidContext.Provider
       value={{
@@ -245,7 +221,6 @@ export function LiquidProvider({ children }: { children: React.ReactNode }) {
         reducedMotion,
         webglActive: tier === 1,
         pushToast,
-        emitImpulse,
       }}
     >
       {/* Layer 1: Logo-Hue Ambient Aurora Mesh + Scroll Parallax + Fine Film Grain */}

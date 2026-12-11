@@ -51,9 +51,9 @@ export const BRAND_SURFACE_TOKENS = {
   accent: "#ab83f4",
   accentGlow: "rgba(100, 59, 234, 0.38)",
   surface: "#0b0f1e",
-  surfaceGlass: "rgba(18, 22, 42, 0.44)",
+  surfaceGlass: "rgba(12, 16, 34, 0.56)",
   strokeGlass: "rgba(220, 202, 249, 0.18)",
-  textHi: "#f4f6ff", // WCAG AAA 18.52:1 on #060812
-  textMid: "#c4cbe4", // WCAG AAA 12.38:1 on #060812
-  textLo: "#939ec0", // WCAG AA+ 7.51:1 on #060812
+  textHi: "#f4f6ff", // 10.60:1 over brightest aurora glass glare, 18.52:1 on #060812
+  textMid: "#c4cbe4", // 7.08:1 over brightest aurora glass glare, 12.38:1 on #060812
+  textLo: "#acb6d8", // 5.68:1 WCAG AA over brightest aurora glass glare
 } as const;
