@@ -30,7 +30,7 @@ import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { LivePulseBadge, AnimatedCounter } from "@/components/MotionWrapper";
 import { spring } from "@/lib/motion-tokens";
-import { LiquidGlass, LiquidButton, LiquidHeroLens } from "@/components/liquid/LiquidSurface";
+import { LiquidGlass, LiquidButton } from "@/components/liquid/LiquidSurface";
 import { LiquidPhysicsStage } from "@/components/liquid/LiquidPhysicsStage";
 import { SYNCINK_INVITE_URLS } from "@/lib/invites";
 import { getLocalEmojiUrl } from "@/lib/custom-emojis";
@@ -153,7 +153,6 @@ export default function HomePage() {
   const [hasLoadedSecurity, setHasLoadedSecurity] = useState(false);
   const [telemetryError, setTelemetryError] = useState(false);
   const statusSectionRef = useRef<HTMLDivElement>(null);
-  const heroSectionRef = useRef<HTMLElement>(null);
   const isStatusInView = useInView(statusSectionRef, { once: true, margin: "-40px" });
   const shouldReduceMotion = useReducedMotion();
   const isCountersActive = hasLoadedSecurity && (isStatusInView || shouldReduceMotion);
@@ -210,14 +209,9 @@ export default function HomePage() {
 
       <main className="flex-1">
         {/* ═════════════════════════════════════════════════════════════
-           HERO — Crisp Architectural Base + Optical Glass CTAs + Cursor Lens
+           HERO — Crisp Architectural Base + Optical Glass CTAs
            ═════════════════════════════════════════════════════════════ */}
-        <section
-          ref={heroSectionRef}
-          className="relative pt-16 sm:pt-24 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto"
-        >
-          {/* Desktop Cursor-Following 120px Spherical Glass Lens over Hero Headline */}
-          <LiquidHeroLens containerRef={heroSectionRef} />
+        <section className="relative pt-16 sm:pt-24 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
 
           <div className="text-center relative z-10">
             <h1 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-semibold text-white tracking-tight leading-[1.14] max-w-3xl mx-auto mb-4">
@@ -629,40 +623,40 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 w-full lg:w-auto shrink-0">
                   <LiquidButton
                     href={SYNCINK_INVITE_URLS.radio}
                     external
                     tone="primary"
                     physicsGroup="bot3-cta"
-                    className="flex-1 lg:flex-initial h-9 px-4 rounded-full font-medium text-xs"
+                    className="flex-1 lg:flex-initial h-9 px-4 rounded-full font-medium text-xs whitespace-nowrap shrink-0"
                   >
-                    <ExternalLink className="w-3.5 h-3.5 text-slate-100" />
+                    <ExternalLink className="w-3.5 h-3.5 text-slate-100 shrink-0" />
                     <span>Invite bot</span>
                   </LiquidButton>
                   <LiquidButton
                     href="/dashboard/radio"
                     tone="glass"
                     physicsGroup="bot3-cta"
-                    className="flex-1 lg:flex-initial h-9 px-3.5 rounded-full font-medium text-xs"
+                    className="flex-1 lg:flex-initial h-9 px-3.5 rounded-full font-medium text-xs whitespace-nowrap shrink-0"
                   >
-                    <Radio className="w-3.5 h-3.5 text-purple-300" />
+                    <Radio className="w-3.5 h-3.5 text-purple-300 shrink-0" />
                     <span>Dashboard</span>
                   </LiquidButton>
                   <LiquidButton
                     href="/audia"
                     tone="glass"
                     physicsGroup="bot3-cta"
-                    className="flex-1 lg:flex-initial h-9 px-3.5 rounded-full font-medium text-xs text-purple-200"
+                    className="flex-1 lg:flex-initial h-9 px-3.5 rounded-full font-medium text-xs text-purple-200 whitespace-nowrap shrink-0"
                   >
-                    <FileText className="w-3.5 h-3.5 text-purple-300" />
+                    <FileText className="w-3.5 h-3.5 text-purple-300 shrink-0" />
                     <span>Spec</span>
                   </LiquidButton>
                   <LiquidButton
                     href="/updates"
                     tone="ghost"
                     physicsGroup="bot3-cta"
-                    className="flex-1 lg:flex-initial h-9 px-3.5 rounded-full font-medium text-xs"
+                    className="flex-1 lg:flex-initial h-9 px-3.5 rounded-full font-medium text-xs whitespace-nowrap shrink-0"
                   >
                     <span>Changelog</span>
                   </LiquidButton>
@@ -907,12 +901,16 @@ export default function HomePage() {
                     </button>
 
                     <div
-                      className={`grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] relative z-10 ${
+                      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] relative z-10 ${
                         isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 pointer-events-none"
                       }`}
                     >
                       <div className="overflow-hidden">
-                        <div className="px-4 sm:px-5 pb-4 text-xs sm:text-sm text-slate-300/90 leading-relaxed pt-0.5">
+                        <div
+                          className={`px-4 sm:px-5 pb-4 text-xs sm:text-sm text-slate-300/90 leading-relaxed pt-0.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                            isOpen ? "translate-y-0" : "-translate-y-1.5"
+                          }`}
+                        >
                           {faq.a}
                         </div>
                       </div>

@@ -225,13 +225,14 @@ export function PublicNavbar() {
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [sectionAccent, setSectionAccent] = useState<LiquidAccent>("purple");
+  const [headerHidden, setHeaderHidden] = useState(false);
   const [caretOffsetX, setCaretOffsetX] = useState<number>(0);
 
   const [currentUser, setCurrentUser] = useState<AuthenticatedUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [greeting, setGreeting] = useState("");
 
+  const lastScrollYRef = useRef(0);
   const headerShellRef = useRef<HTMLDivElement>(null);
   const megaWrapperRef = useRef<HTMLDivElement>(null);
   const megaPanelRef = useRef<HTMLDivElement>(null);
@@ -329,51 +330,52 @@ export function PublicNavbar() {
     return () => window.removeEventListener("resize", onResize);
   }, [openMega, updateCaretPosition]);
 
-  // Condense navbar on scroll + adapt glass tint subtly per visible section/route
+  // Condense navbar slightly at shallow scroll & smoothly hide after deep downward scroll
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 36);
+    lastScrollYRef.current = typeof window !== "undefined" ? window.scrollY : 0;
+    let rafId = 0;
 
-      if (pathname === "/") {
-        const botsEl = document.getElementById("bots");
-        const telemetryEl = document.getElementById("telemetry");
-        const faqEl = document.getElementById("faq");
-        const viewMid = y + window.innerHeight * 0.25;
-        if (faqEl && viewMid >= faqEl.offsetTop) {
-          setSectionAccent("blue");
-        } else if (botsEl && viewMid >= botsEl.offsetTop) {
-          setSectionAccent("cyan");
-        } else if (telemetryEl && viewMid >= telemetryEl.offsetTop) {
-          setSectionAccent("emerald");
-        } else {
-          setSectionAccent("purple");
-        }
+    const updateOnScroll = () => {
+      rafId = 0;
+      const y = window.scrollY;
+      const delta = y - lastScrollYRef.current;
+      lastScrollYRef.current = y;
+
+      setScrolled(y > 32);
+
+      if (y <= 108 || mobileMenuOpen || openMega || userDropdownOpen) {
+        setHeaderHidden(false);
+        return;
+      }
+
+      if (delta > 6 && y > 132) {
+        setHeaderHidden(true);
+        setHoveredNav(null);
+      } else if (delta < -20) {
+        setHeaderHidden(false);
       }
     };
 
-    if (pathname.startsWith("/audia") || pathname.startsWith("/radio")) {
-      setSectionAccent("neutral");
-    } else if (pathname.startsWith("/updates")) {
-      setSectionAccent("neutral");
-    } else if (pathname.startsWith("/about")) {
-      setSectionAccent("neutral");
-    } else {
-      setSectionAccent("neutral");
-    }
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateOnScroll);
+    };
 
-    onScroll();
+    updateOnScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [pathname]);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [pathname, mobileMenuOpen, openMega, userDropdownOpen]);
 
-  // Apply subtle optical edge refraction directly to the Mega Menu dropdown panel
+  // Apply optical edge refraction + gentle interior diffusion so Mega Menu items stay crisp over hero text
   const megaOptics = useLiquidGlass(megaPanelRef, {
     bezelWidth: 22,
-    glassThickness: 58,
+    glassThickness: 54,
     refraction: Boolean(openMega),
     priority: 3,
-    blurPx: 1.0,
+    blurPx: 5.5,
     saturate: 1.45,
     disabled: !openMega,
   });
@@ -623,32 +625,38 @@ export function PublicNavbar() {
       ? "resources"
       : "bots";
 
-  const visualPillId = hoveredNav || openMega || routeActiveId;
+  const hoverPillId = hoveredNav || openMega;
+  const navActiveSpring = { type: "spring" as const, stiffness: 320, damping: 32, mass: 0.85 };
+  const navHoverSpring = { type: "spring" as const, stiffness: 360, damping: 34, mass: 0.78 };
 
   const columnStagger = {
     hidden: {},
     visible: {
-      transition: { staggerChildren: prefersReduced ? 0 : 0.04 },
+      transition: { staggerChildren: prefersReduced ? 0 : 0.035 },
     },
   };
 
   const columnReveal = {
-    hidden: prefersReduced ? { opacity: 0 } : { opacity: 0, y: 8, filter: "blur(6px)" },
+    hidden: prefersReduced ? { opacity: 0 } : { opacity: 0, y: 6 },
     visible: {
       opacity: 1,
       y: 0,
-      filter: "blur(0px)",
-      transition: prefersReduced ? { duration: 0.12 } : spring.liquid,
+      transition: prefersReduced ? { duration: 0.1 } : { duration: 0.22, ease: ease.out },
     },
   };
 
   return (
-    <header className="sticky top-2.5 sm:top-3 z-50 w-full px-3 sm:px-5 lg:px-8 pointer-events-none">
+    <header
+      aria-hidden={headerHidden || undefined}
+      className={`sticky top-2.5 sm:top-3 z-50 w-full px-3 sm:px-5 lg:px-8 pointer-events-none transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        headerHidden ? "-translate-y-[140%] opacity-0" : "opacity-100"
+      }`}
+    >
       <div
         ref={headerShellRef}
-        className={`mx-auto relative transition-[max-width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-auto ${
-          scrolled ? "max-w-6xl" : "max-w-7xl"
-        }`}
+        className={`mx-auto relative transition-[max-width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          headerHidden ? "pointer-events-none" : "pointer-events-auto"
+        } ${scrolled ? "max-w-6xl" : "max-w-7xl"}`}
         onBlur={handleNavContainerBlur}
       >
         <LiquidGlass
@@ -725,18 +733,26 @@ export function PublicNavbar() {
                       }
                     }}
                     onKeyDown={(e) => handleTopNavKeyDown(0, e, "bots")}
-                    className={`relative z-10 inline-flex items-center gap-1 px-2.5 lg:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
-                      openMega === "bots" || routeActiveId === "bots"
+                    className={`relative z-10 inline-flex items-center gap-1 px-2.5 lg:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
+                      routeActiveId === "bots" || hoverPillId === "bots"
                         ? "text-[var(--text-hi)]"
                         : "text-[var(--text-mid)] hover:text-[var(--text-hi)]"
                     }`}
                   >
-                    {visualPillId === "bots" && (
+                    {routeActiveId === "bots" && (
                       <motion.span
                         layoutId="nav-active-pill"
-                        transition={prefersReduced ? { duration: 0.1 } : spring.liquid}
+                        transition={prefersReduced ? { duration: 0.1 } : navActiveSpring}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-white/[0.11] border border-white/[0.20] shadow-[inset_0_1px_0_rgba(255,255,255,0.34)] pointer-events-none"
+                        className="absolute inset-0 rounded-full bg-white/[0.08] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none"
+                      />
+                    )}
+                    {hoverPillId === "bots" && (
+                      <motion.span
+                        layoutId="nav-hover-pill"
+                        transition={prefersReduced ? { duration: 0.1 } : navHoverSpring}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-gradient-to-b from-white/[0.15] to-white/[0.06] border border-white/[0.22] shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_4px_12px_-4px_rgba(0,0,0,0.42)] pointer-events-none"
                       />
                     )}
                     <span className="relative z-10">Bots</span>
@@ -758,18 +774,26 @@ export function PublicNavbar() {
                       scheduleClose();
                     }}
                     onKeyDown={(e) => handleTopNavKeyDown(1, e)}
-                    className={`relative z-10 inline-flex items-center px-2.5 lg:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
-                      routeActiveId === "about"
+                    className={`relative z-10 inline-flex items-center px-2.5 lg:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
+                      routeActiveId === "about" || hoverPillId === "about"
                         ? "text-[var(--text-hi)]"
                         : "text-[var(--text-mid)] hover:text-[var(--text-hi)]"
                     }`}
                   >
-                    {visualPillId === "about" && (
+                    {routeActiveId === "about" && (
                       <motion.span
                         layoutId="nav-active-pill"
-                        transition={prefersReduced ? { duration: 0.1 } : spring.liquid}
+                        transition={prefersReduced ? { duration: 0.1 } : navActiveSpring}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-white/[0.14] border border-brand-200/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.36)] pointer-events-none"
+                        className="absolute inset-0 rounded-full bg-white/[0.08] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none"
+                      />
+                    )}
+                    {hoverPillId === "about" && (
+                      <motion.span
+                        layoutId="nav-hover-pill"
+                        transition={prefersReduced ? { duration: 0.1 } : navHoverSpring}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-gradient-to-b from-white/[0.15] to-white/[0.06] border border-white/[0.22] shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_4px_12px_-4px_rgba(0,0,0,0.42)] pointer-events-none"
                       />
                     )}
                     <span className="relative z-10">About</span>
@@ -786,18 +810,26 @@ export function PublicNavbar() {
                       scheduleClose();
                     }}
                     onKeyDown={(e) => handleTopNavKeyDown(2, e)}
-                    className={`relative z-10 inline-flex items-center px-2.5 lg:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
-                      routeActiveId === "updates"
+                    className={`relative z-10 inline-flex items-center px-2.5 lg:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
+                      routeActiveId === "updates" || hoverPillId === "updates"
                         ? "text-[var(--text-hi)]"
                         : "text-[var(--text-mid)] hover:text-[var(--text-hi)]"
                     }`}
                   >
-                    {visualPillId === "updates" && (
+                    {routeActiveId === "updates" && (
                       <motion.span
                         layoutId="nav-active-pill"
-                        transition={prefersReduced ? { duration: 0.1 } : spring.liquid}
+                        transition={prefersReduced ? { duration: 0.1 } : navActiveSpring}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-white/[0.14] border border-brand-200/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.36)] pointer-events-none"
+                        className="absolute inset-0 rounded-full bg-white/[0.08] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none"
+                      />
+                    )}
+                    {hoverPillId === "updates" && (
+                      <motion.span
+                        layoutId="nav-hover-pill"
+                        transition={prefersReduced ? { duration: 0.1 } : navHoverSpring}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-gradient-to-b from-white/[0.15] to-white/[0.06] border border-white/[0.22] shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_4px_12px_-4px_rgba(0,0,0,0.42)] pointer-events-none"
                       />
                     )}
                     <span className="relative z-10">Updates</span>
@@ -814,18 +846,26 @@ export function PublicNavbar() {
                       scheduleClose();
                     }}
                     onKeyDown={(e) => handleTopNavKeyDown(3, e)}
-                    className={`relative z-10 inline-flex items-center px-2.5 lg:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
-                      routeActiveId === "apply"
+                    className={`relative z-10 inline-flex items-center px-2.5 lg:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
+                      routeActiveId === "apply" || hoverPillId === "apply"
                         ? "text-[var(--text-hi)]"
                         : "text-[var(--text-mid)] hover:text-[var(--text-hi)]"
                     }`}
                   >
-                    {visualPillId === "apply" && (
+                    {routeActiveId === "apply" && (
                       <motion.span
                         layoutId="nav-active-pill"
-                        transition={prefersReduced ? { duration: 0.1 } : spring.liquid}
+                        transition={prefersReduced ? { duration: 0.1 } : navActiveSpring}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-white/[0.14] border border-brand-200/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.36)] pointer-events-none"
+                        className="absolute inset-0 rounded-full bg-white/[0.08] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none"
+                      />
+                    )}
+                    {hoverPillId === "apply" && (
+                      <motion.span
+                        layoutId="nav-hover-pill"
+                        transition={prefersReduced ? { duration: 0.1 } : navHoverSpring}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-gradient-to-b from-white/[0.15] to-white/[0.06] border border-white/[0.22] shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_4px_12px_-4px_rgba(0,0,0,0.42)] pointer-events-none"
                       />
                     )}
                     <span className="relative z-10">Join team</span>
@@ -855,24 +895,32 @@ export function PublicNavbar() {
                       }
                     }}
                     onKeyDown={(e) => handleTopNavKeyDown(4, e, "resources")}
-                    className={`relative z-10 inline-flex items-center gap-1 px-2.5 lg:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
-                      openMega === "resources" || routeActiveId === "resources"
+                    className={`relative z-10 inline-flex items-center gap-1 px-2.5 lg:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
+                      routeActiveId === "resources" || hoverPillId === "resources"
                         ? "text-[var(--text-hi)]"
                         : "text-[var(--text-mid)] hover:text-[var(--text-hi)]"
                     }`}
                   >
-                    {visualPillId === "resources" && (
+                    {routeActiveId === "resources" && (
                       <motion.span
                         layoutId="nav-active-pill"
-                        transition={prefersReduced ? { duration: 0.1 } : spring.liquid}
+                        transition={prefersReduced ? { duration: 0.1 } : navActiveSpring}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-white/[0.14] border border-brand-200/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.36)] pointer-events-none"
+                        className="absolute inset-0 rounded-full bg-white/[0.08] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none"
+                      />
+                    )}
+                    {hoverPillId === "resources" && (
+                      <motion.span
+                        layoutId="nav-hover-pill"
+                        transition={prefersReduced ? { duration: 0.1 } : navHoverSpring}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-gradient-to-b from-white/[0.15] to-white/[0.06] border border-white/[0.22] shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_4px_12px_-4px_rgba(0,0,0,0.42)] pointer-events-none"
                       />
                     )}
                     <span className="relative z-10">Resources</span>
                     <ChevronDown
-                      className={`relative z-10 w-3.5 h-3.5 transition-transform duration-200 ${
-                        openMega === "resources" ? "rotate-180 text-brand-200" : "text-[var(--text-lo)]"
+                      className={`relative z-10 w-3.5 h-3.5 opacity-70 transition-transform duration-200 ${
+                        openMega === "resources" ? "rotate-180 opacity-100 text-brand-200" : "text-[var(--text-lo)]"
                       }`}
                     />
                   </button>

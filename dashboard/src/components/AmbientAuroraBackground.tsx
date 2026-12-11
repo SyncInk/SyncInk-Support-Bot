@@ -60,25 +60,7 @@ export function AmbientAuroraBackground() {
         }}
       />
 
-      {/* Slow-drifting sharp geometric calibration accents behind top navbar rail */}
-      <div
-        className={`hidden md:block absolute top-2.5 left-[29%] w-[72px] h-[28px] rounded-full border border-[#dccaf9]/28 ${
-          reducedMotion ? "" : "aurora-blob-a"
-        }`}
-        style={{
-          background:
-            "linear-gradient(125deg, rgba(100, 59, 234, 0.42) 0%, rgba(171, 131, 244, 0.16) 65%, rgba(226, 232, 255, 0.20) 100%)",
-        }}
-      />
-      <div
-        className={`hidden md:block absolute top-2.5 right-[27%] w-[64px] h-[28px] rounded-full border border-sky-300/25 ${
-          reducedMotion ? "" : "aurora-blob-b"
-        }`}
-        style={{
-          background:
-            "linear-gradient(135deg, rgba(56, 189, 248, 0.34) 0%, rgba(100, 59, 234, 0.26) 100%)",
-        }}
-      />
+      {/* Top Tick-Mark Alignment Ruler */}
 
       {/* 3. HERO-LOCALISED BACKDROP (scrolls cleanly out of view below hero — NEVER behind body cards) */}
       <motion.div
@@ -125,29 +107,9 @@ export function AmbientAuroraBackground() {
             strokeLinecap="round"
           />
         </svg>
-
-        {/* Sharp-Edged Small Geometric Targets Behind Hero CTA Buttons */}
-        <div
-          className={`hidden sm:block absolute top-[270px] left-[calc(50%-148px)] w-[74px] h-[74px] rounded-full border border-white/25 ${
-            reducedMotion ? "" : "aurora-blob-c"
-          }`}
-          style={{
-            background:
-              "linear-gradient(140deg, rgba(171, 131, 244, 0.56) 0%, rgba(100, 59, 234, 0.42) 55%, rgba(6, 8, 18, 0.6) 100%)",
-          }}
-        />
-        <div
-          className={`hidden sm:block absolute top-[276px] left-[calc(50%+64px)] w-[66px] h-[66px] rounded-full border border-cyan-200/30 ${
-            reducedMotion ? "" : "aurora-blob-d"
-          }`}
-          style={{
-            background:
-              "linear-gradient(145deg, rgba(56, 189, 248, 0.44) 0%, rgba(100, 59, 234, 0.36) 75%)",
-          }}
-        />
       </motion.div>
 
-      {/* 4. Bottom-Right Quick-Nav Dock Tick-Mark Ruler & Sharp Anchor Ring */}
+      {/* 4. Bottom-Right Quick-Nav Dock Subtle Tick-Mark Ruler */}
       <div
         className="hidden md:block absolute bottom-2 right-4 w-[420px] h-[72px] opacity-85"
         style={{
@@ -158,13 +120,6 @@ export function AmbientAuroraBackground() {
           backgroundRepeat: "no-repeat",
           maskImage: "linear-gradient(90deg, transparent 0%, #000 30%, #000 100%)",
           WebkitMaskImage: "linear-gradient(90deg, transparent 0%, #000 30%, #000 100%)",
-        }}
-      />
-      <div
-        className="hidden md:block absolute bottom-4 right-10 w-[56px] h-[56px] rounded-full border border-[#dccaf9]/28"
-        style={{
-          background:
-            "linear-gradient(135deg, rgba(100, 59, 234, 0.46) 0%, rgba(56, 189, 248, 0.28) 100%)",
         }}
       />
 

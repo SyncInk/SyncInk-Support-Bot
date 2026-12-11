@@ -5,6 +5,7 @@ const nextConfig = {
   // Ensure source maps are NOT exposed in production client bundles (Checklist Item 17)
   productionBrowserSourceMaps: false,
   images: {
+    unoptimized: true,
     remotePatterns: [
       { protocol: 'https', hostname: 'cdn.discordapp.com' },
       { protocol: 'https', hostname: 'files.catbox.moe' },

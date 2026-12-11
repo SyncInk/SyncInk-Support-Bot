@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Home, GitCommit, Sparkles, Layers, UserPlus, ChevronDown, ChevronUp } from "lucide-react";
-import { LayoutGroup, motion } from "framer-motion";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { useLiquid } from "@/components/liquid/LiquidProvider";
 import { LiquidButton, LiquidGlass } from "@/components/liquid/LiquidSurface";
 import { navigateWithViewTransition } from "@/lib/view-transitions";
@@ -19,15 +19,15 @@ const DOCK_ITEMS = [
 
 const APPLE_SPRING = {
   type: "spring" as const,
-  stiffness: 380,
-  damping: 30,
-  mass: 0.9,
+  stiffness: 340,
+  damping: 32,
+  mass: 0.85,
 };
 
 /**
  * Floating Quick-Navigation Capsule:
  * Rendered WITHOUT any parent `transform`, `opacity<1`, `filter`, or `will-change` wrapper
- * so Chromium `backdrop-filter: url(#lg-*)` reads both the parallax backdrop ticks/ring
+ * at rest so Chromium `backdrop-filter: url(#lg-*)` reads both the parallax backdrop ticks
  * and scrolling page headings directly beneath the dock.
  */
 export function LiquidFloatingDock() {
@@ -42,87 +42,115 @@ export function LiquidFloatingDock() {
     pathname.startsWith("/lab/") ||
     pathname === "/login";
   const [collapsed, setCollapsed] = useState(true);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   if (hideOnRoute) return null;
 
-  if (collapsed) {
-    return (
-      <div className="fixed bottom-4 right-4 z-40 hidden md:block">
-        <LiquidButton
-          tone="glass"
-          priority={2}
-          bezelWidth={18}
-          glassThickness={56}
-          onClick={() => setCollapsed(false)}
-          aria-label="Open quick navigation bar"
-          aria-expanded={false}
-          className="h-11 px-4 rounded-full text-xs font-medium text-text-hi hover:text-white touch-manipulation"
-        >
-          <ChevronUp className="w-3.5 h-3.5 text-brand-200" />
-          <span>Quick nav</span>
-        </LiquidButton>
-      </div>
-    );
-  }
-
   return (
-    <nav
-      aria-label="Quick navigation bar"
-      className="fixed bottom-4 right-4 z-40 hidden md:block max-w-[calc(100vw-32px)]"
-    >
-      <LiquidGlass
-        variant="capsule"
-        accent="neutral"
-        priority={3}
-        bezelWidth={20}
-        glassThickness={64}
-        className="px-2.5 py-1.5 rounded-full flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full"
-      >
-        <LayoutGroup id="floating-quick-nav">
-          {DOCK_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isActive =
-              item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.id}
-                href={item.href}
-                prefetch={item.href.startsWith("/dashboard") ? false : undefined}
-                onClick={(e) => {
-                  if (!item.href.includes("#")) {
-                    e.preventDefault();
-                    navigateWithViewTransition(router, item.href);
-                  }
-                }}
-                className={`relative z-10 min-h-[40px] px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 shrink-0 transition-colors ${
-                  isActive ? "text-text-hi font-semibold" : "text-text-mid hover:text-white"
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="quick-nav-lens"
-                    transition={reducedMotion ? { duration: 0 } : APPLE_SPRING}
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-full bg-brand-500/28 border border-brand-200/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
-                  />
-                )}
-                <Icon className={`relative z-10 w-3.5 h-3.5 ${item.accent}`} />
-                <span className="relative z-10 lg-crisp-text">{item.label}</span>
-              </Link>
-            );
-          })}
-        </LayoutGroup>
+    <div className="fixed bottom-4 right-4 z-40 hidden md:block max-w-[calc(100vw-32px)]">
+      <AnimatePresence mode="wait" initial={false}>
+        {collapsed ? (
+          <motion.div
+            key="dock-collapsed"
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            transition={reducedMotion ? { duration: 0.1 } : { duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <LiquidButton
+              tone="glass"
+              priority={2}
+              bezelWidth={18}
+              glassThickness={56}
+              onClick={() => setCollapsed(false)}
+              aria-label="Open quick navigation bar"
+              aria-expanded={false}
+              className="h-11 px-4 rounded-full text-xs font-medium text-text-hi hover:text-white touch-manipulation"
+            >
+              <ChevronUp className="w-3.5 h-3.5 text-brand-200" />
+              <span>Quick nav</span>
+            </LiquidButton>
+          </motion.div>
+        ) : (
+          <motion.nav
+            key="dock-expanded"
+            aria-label="Quick navigation bar"
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            transition={reducedMotion ? { duration: 0.1 } : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <LiquidGlass
+              variant="capsule"
+              accent="neutral"
+              priority={3}
+              bezelWidth={20}
+              glassThickness={64}
+              className="px-2.5 py-1.5 rounded-full flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full"
+            >
+              <LayoutGroup id="floating-quick-nav">
+                <div
+                  className="flex items-center gap-1"
+                  onMouseLeave={() => setHoveredId(null)}
+                >
+                  {DOCK_ITEMS.map((item) => {
+                    const Icon = item.icon;
+                    const isActive =
+                      item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+                    const isHovered = hoveredId === item.id;
+                    return (
+                      <Link
+                        key={item.id}
+                        href={item.href}
+                        prefetch={item.href.startsWith("/dashboard") ? false : undefined}
+                        onMouseEnter={() => setHoveredId(item.id)}
+                        onClick={(e) => {
+                          if (!item.href.includes("#")) {
+                            e.preventDefault();
+                            navigateWithViewTransition(router, item.href);
+                          }
+                        }}
+                        className={`relative z-10 min-h-[40px] px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 shrink-0 transition-[color,transform] duration-200 active:scale-[0.97] ${
+                          isActive ? "text-text-hi font-semibold" : "text-text-mid hover:text-white"
+                        }`}
+                      >
+                        {isActive && (
+                          <motion.span
+                            layoutId="quick-nav-lens"
+                            transition={reducedMotion ? { duration: 0 } : APPLE_SPRING}
+                            aria-hidden="true"
+                            className="absolute inset-0 rounded-full bg-brand-500/24 border border-brand-200/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
+                          />
+                        )}
+                        {isHovered && !isActive && !reducedMotion && (
+                          <motion.span
+                            layoutId="quick-nav-hover"
+                            transition={APPLE_SPRING}
+                            aria-hidden="true"
+                            className="absolute inset-0 rounded-full bg-white/[0.08] border border-white/[0.14] pointer-events-none"
+                          />
+                        )}
+                        <Icon className={`relative z-10 w-3.5 h-3.5 ${item.accent}`} />
+                        <span className="relative z-10 lg-crisp-text">{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </LayoutGroup>
 
-        <button
-          type="button"
-          onClick={() => setCollapsed(true)}
-          aria-label="Collapse quick navigation bar"
-          aria-expanded={true}
-          className="relative z-10 min-h-[40px] min-w-[40px] rounded-full flex items-center justify-center text-text-mid hover:text-white hover:bg-white/[0.08] transition-colors shrink-0"
-        >
-          <ChevronDown className="w-4 h-4" />
-        </button>
-      </LiquidGlass>
-    </nav>
+              <button
+                type="button"
+                onClick={() => setCollapsed(true)}
+                aria-label="Collapse quick navigation bar"
+                aria-expanded={true}
+                className="relative z-10 min-h-[40px] min-w-[40px] rounded-full flex items-center justify-center text-text-mid hover:text-white hover:bg-white/[0.08] active:scale-[0.95] transition-all duration-200 shrink-0"
+              >
+                <ChevronDown className="w-4 h-4" />
+              </button>
+            </LiquidGlass>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
