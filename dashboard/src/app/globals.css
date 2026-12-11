@@ -3,12 +3,35 @@
 @tailwind utilities;
 
 :root {
-  --background: #050609;
-  --surface: rgba(12, 14, 20, 0.24);
-  --surface-card: rgba(14, 17, 24, 0.26);
-  --surface-hover: rgba(22, 26, 36, 0.34);
-  --border: rgba(255, 255, 255, 0.11);
-  --brand-blue: #5865F2;
+  --background: #060812;
+  --brand-50: #eeefff;
+  --brand-100: #dcdcff;
+  --brand-200: #c2c0ff;
+  --brand-300: #a79eff;
+  --brand-400: #907aff;
+  --brand-500: #643bea;
+  --brand-600: #5628d1;
+  --brand-700: #4213a8;
+  --brand-800: #2b0974;
+  --brand-900: #150641;
+  --brand-950: #080420;
+
+  --accent: #ab83f4;
+  --accent-highlight: #dccaf9;
+  --accent-glow: rgba(100, 59, 234, 0.38);
+
+  --surface: #0b0f1e;
+  --surface-glass: rgba(18, 22, 42, 0.44);
+  --stroke-glass: rgba(220, 202, 249, 0.18);
+
+  --text-hi: #f4f6ff;
+  --text-mid: #c4cbe4;
+  --text-lo: #939ec0;
+
+  --surface-card: rgba(14, 18, 34, 0.46);
+  --surface-hover: rgba(26, 30, 56, 0.54);
+  --border: rgba(220, 202, 249, 0.16);
+  --brand-blue: #643bea;
   --brand-cyan: #06b6d4;
   --brand-emerald: #10b981;
 }
@@ -16,29 +39,64 @@
 html {
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
-  background-color: #050609;
+  background-color: #060812;
+  color-scheme: dark;
 }
 
 body {
-  background-color: #050609;
-  color: #f1f5f9;
+  background-color: #060812;
+  color: var(--text-hi);
   font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   overflow-x: hidden;
 }
 
-/* ─── Strictly Static Near-Black Square Grid Background ─────────────── */
-.lg-static-grid-bg {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-color: #050609;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.036) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.036) 1px, transparent 1px);
-  background-size: 64px 64px;
-  background-position: 0 0;
+:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px #060812,
+    0 0 0 4px rgba(171, 131, 244, 0.78);
+}
+
+/* ─── Aurora Ambient Background Motion & Film Grain ─────────────────── */
+@keyframes syncink-aurora-drift-a {
+  0%, 100% { transform: translate3d(0%, 0%, 0) scale(1); }
+  50% { transform: translate3d(5%, 6%, 0) scale(1.07); }
+}
+
+@keyframes syncink-aurora-drift-b {
+  0%, 100% { transform: translate3d(0%, 0%, 0) scale(1); }
+  50% { transform: translate3d(-6%, 5%, 0) scale(0.94); }
+}
+
+@keyframes syncink-aurora-drift-c {
+  0%, 100% { transform: translate3d(0%, 0%, 0) scale(1); }
+  50% { transform: translate3d(-4%, -5%, 0) scale(1.06); }
+}
+
+@keyframes syncink-aurora-drift-d {
+  0%, 100% { transform: translate3d(0%, 0%, 0) scale(1); }
+  50% { transform: translate3d(6%, -4%, 0) scale(1.05); }
+}
+
+.aurora-blob-a {
+  animation: syncink-aurora-drift-a 26s ease-in-out infinite;
+}
+.aurora-blob-b {
+  animation: syncink-aurora-drift-b 32s ease-in-out infinite;
+}
+.aurora-blob-c {
+  animation: syncink-aurora-drift-c 28s ease-in-out infinite;
+}
+.aurora-blob-d {
+  animation: syncink-aurora-drift-d 36s ease-in-out infinite;
+}
+
+.aurora-grain-overlay {
+  opacity: 0.036;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
 }
 
 code,
@@ -48,20 +106,21 @@ pre,
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* ─── Scrollbar ─────────────────────────────────────────────────────── */
+/* ─── Liquid Glass Scrollbar ────────────────────────────────────────── */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #050609;
+  background: rgba(6, 8, 18, 0.85);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.22);
+  background: linear-gradient(180deg, rgba(171, 131, 244, 0.36), rgba(100, 59, 234, 0.28));
   border-radius: 9999px;
+  border: 2px solid #060812;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(203, 213, 225, 0.45);
+  background: linear-gradient(180deg, rgba(220, 202, 249, 0.56), rgba(171, 131, 244, 0.45));
 }
 
 .no-scrollbar::-webkit-scrollbar {

@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { liquidEngine, type LiquidBodyRuntime } from "@/lib/liquid-physics";
 import { LiquidFloatingDock } from "@/components/liquid/LiquidFloatingDock";
+import { AmbientAuroraBackground } from "@/components/AmbientAuroraBackground";
 
 interface LiquidContextValue {
   reducedMotion: boolean;
@@ -812,8 +813,8 @@ export function LiquidProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <LiquidContext.Provider value={{ reducedMotion, webglActive, emitImpulse }}>
-      {/* Layer 1: Completely Static Near-Black Square Grid Background */}
-      <div aria-hidden="true" className="lg-static-grid-bg" />
+      {/* Layer 1: Logo-Hue Ambient Aurora Mesh Background + Scroll Parallax */}
+      <AmbientAuroraBackground />
 
       {/* Layer 2: Fixed Viewport WebGL2 StarKnightt Multi-Box Optical Glass Renderer */}
       <LiquidOpticalCanvas reducedMotion={reducedMotion} onStatus={setWebglActive} />
