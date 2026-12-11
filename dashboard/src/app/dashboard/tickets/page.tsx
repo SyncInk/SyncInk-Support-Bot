@@ -463,8 +463,10 @@ function renderDiscordTokens(text: string, keyPrefix: string) {
         <img
           key={key}
           className="discord-custom-emoji"
-          src={`https://cdn.discordapp.com/emojis/${token.id}.png`}
-          alt={`:${token.name}:`}
+          src={`/emojis/${token.id}.png`}
+          alt={token.name ? `${token.name} emoji` : "Ticket emoji"}
+          width={18}
+          height={18}
           style={{ width: "1.25em", height: "1.25em", verticalAlign: "middle", display: "inline-block" }}
         />
       );
@@ -493,8 +495,10 @@ function renderCategoryEmoji(emojiStr?: string, emojiTag?: string) {
   if (emojiStr && /^\d+$/.test(emojiStr.trim())) {
     return (
       <img
-        src={`https://cdn.discordapp.com/emojis/${emojiStr.trim()}.png`}
-        alt="emoji"
+        src={`/emojis/${emojiStr.trim()}.png`}
+        alt="Ticket category emoji"
+        width={18}
+        height={18}
         style={{ width: "1.25em", height: "1.25em", verticalAlign: "middle", display: "inline-block" }}
       />
     );
@@ -1341,7 +1345,7 @@ export default function NativeTicketDashboardPage() {
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: "12px", alignItems: "center" }}>
             <a
-              href="https://discord.com/oauth2/authorize?client_id=1344248888060809228&permissions=8&integration_type=0&scope=bot+applications.commands"
+              href="https://discord.com/oauth2/authorize?client_id=1344248888060809228&permissions=361046068240&integration_type=0&scope=bot+applications.commands"
               target="_blank"
               rel="noreferrer"
               className="action-button tone-primary"
@@ -1496,7 +1500,7 @@ export default function NativeTicketDashboardPage() {
 
                 <div style={{ borderTop: "1px solid var(--border)", paddingTop: "8px", marginTop: "8px" }}>
                   <a
-                    href="https://discord.com/oauth2/authorize?client_id=1344248888060809228&permissions=8&integration_type=0&scope=bot+applications.commands"
+                    href="https://discord.com/oauth2/authorize?client_id=1344248888060809228&permissions=361046068240&integration_type=0&scope=bot+applications.commands"
                     target="_blank"
                     rel="noreferrer"
                     style={{ display: "flex", alignItems: "center", gap: "8px", padding: "8px 10px", fontSize: "12px", color: "var(--accent)", textDecoration: "none", fontWeight: 600 }}
@@ -1770,7 +1774,7 @@ export default function NativeTicketDashboardPage() {
                     }}
                   >
                     <a
-                      href="https://discord.com/oauth2/authorize?client_id=1344248888060809228&permissions=8&integration_type=0&scope=bot+applications.commands"
+                      href="https://discord.com/oauth2/authorize?client_id=1344248888060809228&permissions=361046068240&integration_type=0&scope=bot+applications.commands"
                       target="_blank"
                       rel="noreferrer"
                       style={{
@@ -3550,8 +3554,10 @@ export default function NativeTicketDashboardPage() {
                         }}
                       >
                         <img
-                          src={`https://cdn.discordapp.com/emojis/${tier.emojiId}.png`}
-                          alt={tier.label}
+                          src={`/emojis/${tier.emojiId}.png`}
+                          alt={`${tier.label} tier badge`}
+                          width={18}
+                          height={18}
                           style={{ width: 18, height: 18, display: "inline-block" }}
                         />
                         {tier.label}

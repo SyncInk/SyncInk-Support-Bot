@@ -27,7 +27,7 @@ const SERVICE_CARDS = [
   {
     id: "radio",
     label: "Radio · Audia AI",
-    sub: "Lossless 48kHz audio & AutoPlay",
+    sub: "High-fidelity 48kHz Opus & AutoPlay",
     href: "/dashboard/radio",
     icon: Radio,
     iconTint: "text-slate-200",

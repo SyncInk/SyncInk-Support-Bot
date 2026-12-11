@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import Image from "next/image";
+import { getLocalEmojiUrl } from "@/lib/custom-emojis";
 import {
   FileText,
   Download,
@@ -112,12 +114,13 @@ function renderFormattedContent(text: string) {
           const tKey = `${index}-${tIdx}`;
           if (token.type === "emoji") {
             return (
-              <img
+              <Image
                 key={tKey}
-                src={`https://cdn.discordapp.com/emojis/${token.id}.png?size=48&quality=lossless`}
-                alt={`:${token.name}:`}
+                src={getLocalEmojiUrl(token.id)}
+                alt={token.name ? `${token.name} emoji` : "Discord custom emoji"}
+                width={20}
+                height={20}
                 className="inline-block w-5 h-5 align-middle mx-0.5 object-contain"
-                loading="lazy"
               />
             );
           }

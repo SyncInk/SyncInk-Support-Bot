@@ -73,10 +73,10 @@ export const metadata: Metadata = {
     siteName: "SyncInk",
     images: [
       {
-        url: "https://syncink.site/favicon.png",
-        width: 256,
-        height: 256,
-        alt: "SyncInk Logo",
+        url: "https://syncink.site/og/default.png",
+        width: 1200,
+        height: 630,
+        alt: "SyncInk — Discord Bots & Community Tools",
         type: "image/png",
       },
     ],
@@ -84,11 +84,11 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "SyncInk — Discord Bots, Automation & Community Tools",
     description:
       "SyncInk builds professional Discord bots, automation tools, dashboards and community solutions for modern online communities.",
-    images: ["https://syncink.site/favicon.png"],
+    images: ["https://syncink.site/og/default.png"],
     creator: "@SyncInk",
   },
   robots: {

@@ -1,22 +1,13 @@
-import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: "Updates & Changelog",
   description:
     "Latest updates, changelogs, and release notes across the entire SyncInk ecosystem — Audia AI, SyncInk Radio, Ticket Bot, Voice Bot, and Support & Security Bot.",
-  openGraph: {
-    title: "SyncInk — Updates & Changelog",
-    description:
-      "Track every improvement, bug fix, and new feature shipped across SyncInk Radio, Audia AI, and all SyncInk bots.",
-    url: "https://syncink.site/updates",
-  },
-  twitter: {
-    card: "summary",
-    title: "SyncInk — Updates & Changelog",
-    description:
-      "Track every improvement, bug fix, and new feature shipped across SyncInk Radio, Audia AI, and all SyncInk bots.",
-  },
-};
+  path: "/updates",
+  ogKey: "updates",
+  ogAlt: "SyncInk Ecosystem Updates & Changelog",
+});
 
 export default function UpdatesLayout({
   children,

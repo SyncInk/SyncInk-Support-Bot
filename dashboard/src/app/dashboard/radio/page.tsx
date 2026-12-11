@@ -47,10 +47,10 @@ import { MotionConfig } from "framer-motion";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { LiquidGlass, LiquidButton, LiquidCluster } from "@/components/liquid/LiquidSurface";
+import { SYNCINK_INVITE_URLS } from "@/lib/invites";
 
-// Official Invite URL for SyncInk Radio
-const RADIO_INVITE_URL =
-  "https://discord.com/oauth2/authorize?client_id=1500567606648897819&permissions=8&scope=bot%20applications.commands";
+// Official Invite URL for SyncInk Radio (least-privilege permissions)
+const RADIO_INVITE_URL = SYNCINK_INVITE_URLS.radio;
 
 // Sample Stations Directory
 interface RadioStation {
@@ -431,7 +431,7 @@ export default function RadioDashboardPage() {
             </div>
             <div className="min-w-0">
               <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Audio Pipeline</div>
-              <div className="text-sm sm:text-base font-black text-white mt-0.5 truncate">48kHz Lossless Opus</div>
+              <div className="text-sm sm:text-base font-black text-white mt-0.5 truncate">High-Fidelity 48kHz Opus</div>
               <div className="text-[10px] text-purple-300 truncate mt-0.5">192 kbps Direct Format 251</div>
             </div>
           </LiquidGlass>
@@ -1021,7 +1021,7 @@ export default function RadioDashboardPage() {
               <p className="text-xs sm:text-sm text-slate-300/90 max-w-2xl leading-relaxed">
                 1. Invite the bot with official permissions. 2. Join any voice channel in your Discord server. 3. Type{" "}
                 <code className="text-purple-300 bg-white/5 px-1.5 py-0.5 rounded">/play &lt;song&gt;</code> or{" "}
-                <code className="text-purple-300 bg-white/5 px-1.5 py-0.5 rounded">/lofi</code> to experience lossless 48kHz audio.
+                <code className="text-purple-300 bg-white/5 px-1.5 py-0.5 rounded">/lofi</code> to experience high-fidelity 48kHz Opus audio.
               </p>
             </div>
 

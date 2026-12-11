@@ -1,25 +1,14 @@
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Privacy Policy",
   description:
     "Official privacy policy for the SyncInk Discord Bot Ecosystem. Learn how we handle Discord user data, encrypted transcripts, and privacy rights.",
-  alternates: {
-    canonical: "https://syncink.site/privacy",
-  },
-  openGraph: {
-    title: "Privacy Policy | SyncInk",
-    description:
-      "Official privacy policy for the SyncInk Discord Bot Ecosystem. Learn how we handle Discord user data, encrypted transcripts, and privacy rights.",
-    url: "https://syncink.site/privacy",
-  },
-  twitter: {
-    card: "summary",
-    title: "Privacy Policy | SyncInk",
-    description:
-      "Official privacy policy for the SyncInk Discord Bot Ecosystem. Learn how we handle Discord user data, encrypted transcripts, and privacy rights.",
-  },
-};
+  path: "/privacy",
+  ogKey: "default",
+  ogAlt: "SyncInk Privacy Policy",
+});
 
 export default function PrivacyLayout({
   children,

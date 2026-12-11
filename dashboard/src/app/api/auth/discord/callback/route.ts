@@ -185,7 +185,7 @@ export async function GET(request: Request) {
       isStaff = true;
       roleType = "owner";
       roleLabel = "Server Owner";
-      roleIcon = "https://cdn.discordapp.com/emojis/1517253606686986323.png";
+      roleIcon = "/emojis/1517253606686986323.png";
     }
     // 2. Support Manager / Administrator (💼)
     else if (
@@ -197,7 +197,7 @@ export async function GET(request: Request) {
       isStaff = true;
       roleType = "admin";
       roleLabel = "Support Manager";
-      roleIcon = "https://cdn.discordapp.com/emojis/1513805305492799508.png";
+      roleIcon = "/emojis/1513805305492799508.png";
     }
     // 3. Staff (🛡️)
     else if (
@@ -207,20 +207,20 @@ export async function GET(request: Request) {
       isStaff = true;
       roleType = "staff";
       roleLabel = "Staff";
-      roleIcon = "https://cdn.discordapp.com/emojis/1562591917295009802.png";
+      roleIcon = "/emojis/1562591917295009802.png";
     }
     // 4. Developer (💻) - Treated like normal members as requested
     else if (memberRoles.includes("1531882215795855511")) {
       roleType = "developer";
       roleLabel = "Developer";
-      roleIcon = "https://cdn.discordapp.com/emojis/1562591562754424872.png";
+      roleIcon = "/emojis/1562591562754424872.png";
       // isStaff and isAdmin remain false
     }
     // 5. Server Booster (🚀)
     else if (isBooster) {
       roleType = "booster";
       roleLabel = "Server Booster";
-      roleIcon = "https://cdn.discordapp.com/emojis/1560008772469002291.png";
+      roleIcon = "/emojis/1560008772469002291.png";
     }
     // 6. Partner (🤝)
     else if (memberRoles.includes("1551337053185114242")) {
@@ -232,7 +232,7 @@ export async function GET(request: Request) {
     else if (isVerified) {
       roleType = "verified";
       roleLabel = "Verified Member";
-      roleIcon = "https://cdn.discordapp.com/emojis/1560001214316544092.png";
+      roleIcon = "/emojis/1560001214316544092.png";
     }
     // 8. Server Member / Guest (👤)
     else {

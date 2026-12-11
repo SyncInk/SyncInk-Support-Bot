@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Crown,
   Shield,
@@ -1110,27 +1111,33 @@ export default function OwnerControlPanel() {
 
                                 {msg.sender_role === "OWNER" ? (
                                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-500/10 text-amber-300 border border-amber-500/25">
-                                    <img
-                                      src="https://cdn.discordapp.com/emojis/1513803214674464788.png"
-                                      alt="Owner"
+                                    <Image
+                                      src="/emojis/1513803214674464788.png"
+                                      alt="SyncInk Server Owner Badge"
+                                      width={14}
+                                      height={14}
                                       className="w-3.5 h-3.5 object-contain inline-block"
                                     />
                                     <span>Owner</span>
                                   </span>
                                 ) : msg.sender_role === "ADMIN" ? (
                                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-500/10 text-blue-300 border border-blue-500/25">
-                                    <img
-                                      src="https://cdn.discordapp.com/emojis/1562590696337047744.png"
-                                      alt="Admin"
+                                    <Image
+                                      src="/emojis/1562590696337047744.png"
+                                      alt="SyncInk Administrator Badge"
+                                      width={14}
+                                      height={14}
                                       className="w-3.5 h-3.5 object-contain inline-block"
                                     />
                                     <span>Admin</span>
                                   </span>
                                 ) : msg.sender_role === "STAFF" ? (
                                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-purple-500/10 text-purple-300 border border-purple-500/25">
-                                    <img
-                                      src="https://cdn.discordapp.com/emojis/1562591917295009802.png"
-                                      alt="Staff"
+                                    <Image
+                                      src="/emojis/1562591917295009802.png"
+                                      alt="SyncInk Staff Badge"
+                                      width={14}
+                                      height={14}
                                       className="w-3.5 h-3.5 object-contain inline-block"
                                     />
                                     <span>Staff</span>

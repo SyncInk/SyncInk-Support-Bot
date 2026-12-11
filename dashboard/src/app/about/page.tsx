@@ -31,6 +31,7 @@ import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { spring, transition } from "@/lib/motion-tokens";
 import { LiquidGlass, LiquidButton, LiquidCluster } from "@/components/liquid/LiquidSurface";
+import { SYNCINK_INVITE_URLS } from "@/lib/invites";
 
 type BotFilter = "all" | "ticket" | "voice" | "radio" | "security";
 
@@ -128,7 +129,7 @@ const BOT_SPECS: BotSpec[] = [
   {
     id: "radio",
     name: "SyncInk Radio",
-    tagline: "24/7 lossless 48kHz music and radio streaming powered by Audia AI",
+    tagline: "24/7 high-fidelity 48kHz Opus music and radio streaming powered by Audia AI",
     availability: "Official Release · Live",
     runtime: "Opus 48kHz Stereo · Audia AI",
     logo: "/radio-logo.png",
@@ -136,7 +137,7 @@ const BOT_SPECS: BotSpec[] = [
     useNextImage: true,
     primaryAction: {
       label: "Invite Radio Bot",
-      href: "https://discord.com/oauth2/authorize?client_id=1500567606648897819&permissions=8&scope=bot%20applications.commands",
+      href: SYNCINK_INVITE_URLS.radio,
       external: true,
     },
     secondaryAction: {
@@ -149,7 +150,7 @@ const BOT_SPECS: BotSpec[] = [
     },
     highlights: [
       {
-        title: "48kHz Lossless Opus Audio",
+        title: "High-Fidelity 48kHz Opus Audio",
         desc: "Direct Opus container extraction eliminates CPU resampling jitter. Streams at uncompromised 192kbps stereo with zero-buffer socket reconnections.",
       },
       {
@@ -533,21 +534,13 @@ export default function AboutPage() {
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5 border-b border-white/[0.06]">
                       <div className="flex items-start sm:items-center gap-4 min-w-0">
                         <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#060812] border border-white/[0.1] flex items-center justify-center shrink-0 overflow-hidden p-1.5">
-                          {bot.useNextImage ? (
-                            <Image
-                              src={bot.logo}
-                              alt={bot.logoAlt}
-                              width={52}
-                              height={52}
-                              className="object-contain rounded-lg select-none"
-                            />
-                          ) : (
-                            <img
-                              src={bot.logo}
-                              alt={bot.logoAlt}
-                              className="w-full h-full rounded-lg object-cover select-none"
-                            />
-                          )}
+                          <Image
+                            src={bot.logo}
+                            alt={bot.logoAlt}
+                            width={52}
+                            height={52}
+                            className="w-full h-full object-contain rounded-lg select-none"
+                          />
                         </div>
 
                         <div className="min-w-0 space-y-1">

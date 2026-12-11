@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Shield,
   MessageSquare,
@@ -1116,9 +1117,11 @@ export default function ReportPortalPage() {
                                     <span className="font-bold text-white text-[11px]">{msg.sender_name}</span>
                                     {msg.sender_role === "OWNER" && (
                                       <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-300 border border-amber-500/20 inline-flex items-center gap-1">
-                                        <img
-                                          src="https://cdn.discordapp.com/emojis/1513803214674464788.png"
-                                          alt="Owner"
+                                        <Image
+                                          src="/emojis/1513803214674464788.png"
+                                          alt="Server Owner Badge"
+                                          width={14}
+                                          height={14}
                                           className="w-3.5 h-3.5 object-contain inline-block"
                                         />
                                         <span>Owner</span>

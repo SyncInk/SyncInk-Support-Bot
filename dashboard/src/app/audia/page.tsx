@@ -41,6 +41,8 @@ import {
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { LiquidGlass, LiquidButton } from "@/components/liquid/LiquidSurface";
+import { SYNCINK_INVITE_URLS } from "@/lib/invites";
+import { getLocalEmojiUrl } from "@/lib/custom-emojis";
 
 /* ═══════════════════════════════════════════════════════════════════════
    DATA STRUCTURES — PRESERVING 100% OF TECHNICAL ARCHITECTURE & MEANING
@@ -1013,9 +1015,11 @@ export default function AudiaSpecPage() {
                     key={genre.id}
                     className="p-3.5 rounded-2xl liquid-glass liquid-glass-subtle hover:border-purple-400/40 transition-colors flex items-start gap-3"
                   >
-                    <img
-                      src={`https://cdn.discordapp.com/emojis/${genre.id}.png`}
-                      alt={genre.name}
+                    <Image
+                      src={getLocalEmojiUrl(genre.id)}
+                      alt={`${genre.name} mood badge`}
+                      width={20}
+                      height={20}
                       className="w-5 h-5 object-contain select-none shrink-0 mt-0.5"
                     />
                     <div className="min-w-0">
@@ -1498,7 +1502,7 @@ export default function AudiaSpecPage() {
         {/* ─── BOTTOM ACTION BUTTONS ──────────────────────────────────── */}
         <div className="pt-10 border-t border-white/[0.08] flex flex-wrap items-center justify-center gap-3">
           <LiquidButton
-            href="https://discord.com/oauth2/authorize?client_id=1500567606648897819&permissions=8&scope=bot%20applications.commands"
+            href={SYNCINK_INVITE_URLS.radio}
             external
             tone="purple"
             physicsGroup="audia-bottom-cta"

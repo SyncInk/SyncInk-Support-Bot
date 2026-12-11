@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { MotionConfig } from "framer-motion";
 import {
   ArrowLeft,
@@ -185,10 +186,12 @@ export default function RadioArchitectureDownloadPage() {
             </div>
 
             <div className="rounded-xl overflow-hidden bg-[#050609] border border-white/10">
-              {/* Native img renders crisp vector SVG scaled neatly with zero blur */}
-              <img
+              <Image
                 src="/downloads/radio-architecture/syncink-radio-architecture.svg"
                 alt="SyncInk Radio Production System Architecture Preview"
+                width={1680}
+                height={1260}
+                unoptimized
                 className="w-full h-auto block"
               />
             </div>

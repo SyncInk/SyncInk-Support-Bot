@@ -33,6 +33,7 @@ export async function GET(request: Request) {
       return NextResponse.json({
         raidState: settings?.raid_state || "NORMAL",
         botAvatarUrl: botAvatarUrl || "/syncink-support-logo.png",
+        updatedAt: new Date().toISOString(),
         stats: {
           jailedCount: parseInt(jailRes?.count || "0", 10),
           incidentCount: parseInt(incidentRes?.count || "0", 10),
@@ -43,6 +44,7 @@ export async function GET(request: Request) {
       return NextResponse.json({
         raidState: "NORMAL",
         botAvatarUrl: "/syncink-support-logo.png",
+        updatedAt: new Date().toISOString(),
         stats: {
           jailedCount: 0,
           incidentCount: 0,

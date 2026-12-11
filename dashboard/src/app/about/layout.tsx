@@ -1,38 +1,15 @@
 import type { Metadata } from "next";
 import { safeJsonLdString } from "@/lib/security";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "About SyncInk • Discord Bot Ecosystem & Architecture",
   description:
     "Learn about SyncInk, our mission, and the engineering principles behind our Discord bot infrastructure, including private-thread tickets, dynamic temporary voice channels, and community security.",
-  alternates: {
-    canonical: "https://syncink.site/about",
-  },
-  openGraph: {
-    title: "About SyncInk • Discord Bot Ecosystem & Architecture",
-    description:
-      "Learn about SyncInk, our mission, and the engineering principles behind our Discord bot infrastructure, including private-thread tickets, dynamic temporary voice channels, and community security.",
-    url: "https://syncink.site/about",
-    siteName: "SyncInk",
-    images: [
-      {
-        url: "https://syncink.site/favicon.png",
-        width: 256,
-        height: 256,
-        alt: "SyncInk Logo",
-        type: "image/png",
-      },
-    ],
-    type: "website",
-  },
-  twitter: {
-    card: "summary",
-    title: "About SyncInk • Discord Bot Ecosystem & Architecture",
-    description:
-      "Learn about SyncInk, our mission, and the engineering principles behind our Discord bot infrastructure, including private-thread tickets, dynamic temporary voice channels, and community security.",
-    images: ["https://syncink.site/favicon.png"],
-  },
-};
+  path: "/about",
+  ogKey: "about",
+  ogAlt: "About SyncInk Platform Architecture",
+});
 
 const aboutJsonLd = {
   "@context": "https://schema.org",

@@ -1,25 +1,14 @@
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Terms of Service",
   description:
     "Official terms and conditions governing the use of SyncInk Discord bots, web dashboards, transcripts, and community services.",
-  alternates: {
-    canonical: "https://syncink.site/terms",
-  },
-  openGraph: {
-    title: "Terms of Service | SyncInk",
-    description:
-      "Official terms and conditions governing the use of SyncInk Discord bots, web dashboards, transcripts, and community services.",
-    url: "https://syncink.site/terms",
-  },
-  twitter: {
-    card: "summary",
-    title: "Terms of Service | SyncInk",
-    description:
-      "Official terms and conditions governing the use of SyncInk Discord bots, web dashboards, transcripts, and community services.",
-  },
-};
+  path: "/terms",
+  ogKey: "default",
+  ogAlt: "SyncInk Terms of Service",
+});
 
 export default function TermsLayout({
   children,

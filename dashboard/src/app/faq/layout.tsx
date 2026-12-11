@@ -1,26 +1,15 @@
 import type { Metadata } from "next";
 import { safeJsonLdString } from "@/lib/security";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Frequently Asked Questions",
   description:
     "Find answers to common questions about SyncInk Discord bots, setup guides, server integration, and support ticketing.",
-  alternates: {
-    canonical: "https://syncink.site/faq",
-  },
-  openGraph: {
-    title: "Frequently Asked Questions | SyncInk",
-    description:
-      "Find answers to common questions about SyncInk Discord bots, setup guides, server integration, and support ticketing.",
-    url: "https://syncink.site/faq",
-  },
-  twitter: {
-    card: "summary",
-    title: "Frequently Asked Questions | SyncInk",
-    description:
-      "Find answers to common questions about SyncInk Discord bots, setup guides, server integration, and support ticketing.",
-  },
-};
+  path: "/faq",
+  ogKey: "default",
+  ogAlt: "SyncInk FAQ",
+});
 
 const faqJsonLd = {
   "@context": "https://schema.org",

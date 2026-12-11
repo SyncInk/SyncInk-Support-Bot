@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { motion, MotionConfig, useReducedMotion, useInView } from "framer-motion";
 import {
   MessageSquare,
@@ -31,6 +32,8 @@ import { LivePulseBadge, AnimatedCounter } from "@/components/MotionWrapper";
 import { spring } from "@/lib/motion-tokens";
 import { LiquidGlass, LiquidButton } from "@/components/liquid/LiquidSurface";
 import { LiquidPhysicsStage } from "@/components/liquid/LiquidPhysicsStage";
+import { SYNCINK_INVITE_URLS } from "@/lib/invites";
+import { getLocalEmojiUrl } from "@/lib/custom-emojis";
 
 /* ═══════════════════════════════════════════════════════════════════════
    FAQ DATA
@@ -142,27 +145,22 @@ export default function HomePage() {
     jailedCount: number;
     incidentCount: number;
     modCasesCount: number;
+    updatedAt: string | null;
   }>({
     raidState: "NORMAL",
     jailedCount: 0,
     incidentCount: 0,
     modCasesCount: 0,
+    updatedAt: null,
   });
 
   const [botAvatarUrl, setBotAvatarUrl] = useState<string>("/syncink-support-logo.png");
   const [hasLoadedSecurity, setHasLoadedSecurity] = useState(false);
+  const [telemetryError, setTelemetryError] = useState(false);
   const statusSectionRef = useRef<HTMLDivElement>(null);
   const isStatusInView = useInView(statusSectionRef, { once: true, margin: "-40px" });
   const shouldReduceMotion = useReducedMotion();
   const isCountersActive = hasLoadedSecurity && (isStatusInView || shouldReduceMotion);
-
-  // Safety fallback ensures numbers activate even if API is slow
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setHasLoadedSecurity(true);
-    }, 1500);
-    return () => clearTimeout(timer);
-  }, []);
 
   // Ensure the page always starts at the top on initial load (unless arriving via hash)
   useEffect(() => {
@@ -177,22 +175,27 @@ export default function HomePage() {
     async function fetchMonitoring() {
       try {
         const res = await fetch("/api/security");
-        if (res.ok && mounted) {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (mounted) {
           const data = await res.json();
           setSecurityData({
             raidState: data.raidState || "NORMAL",
             jailedCount: data.stats?.jailedCount || 0,
             incidentCount: data.stats?.incidentCount || 0,
             modCasesCount: data.stats?.modCasesCount || 0,
+            updatedAt: data.updatedAt || new Date().toISOString(),
           });
           if (data.botAvatarUrl) {
             setBotAvatarUrl(data.botAvatarUrl);
           }
+          setTelemetryError(false);
           setHasLoadedSecurity(true);
         }
       } catch {
-        // Fallback remains operational
-        if (mounted) setHasLoadedSecurity(true);
+        if (mounted) {
+          setTelemetryError(true);
+          setHasLoadedSecurity(true);
+        }
       }
     }
 
@@ -219,8 +222,8 @@ export default function HomePage() {
               Discord infrastructure engineered for high-velocity communities
             </h1>
 
-            <p className="text-sm sm:text-base text-slate-300/90 max-w-xl mx-auto leading-relaxed mb-8">
-              Private-thread ticketing, ephemeral voice generation, 24/7 lossless radio streaming with Audia AI, and autonomous support server defense.
+            <p className="text-sm sm:text-base text-text-mid max-w-xl mx-auto leading-relaxed mb-8">
+              Private-thread ticketing, ephemeral voice generation, 24/7 high-fidelity 48kHz Opus radio streaming with Audia AI, and autonomous support server defense.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3">
@@ -266,65 +269,98 @@ export default function HomePage() {
                   <p className="text-xs text-slate-400">Live operational metrics &amp; defense state from active bot instances</p>
                 </div>
               </div>
-              <LivePulseBadge label={securityData.raidState === "NORMAL" ? "Operational" : "Threat Detected"} />
+              <div className="flex flex-wrap items-center gap-2.5">
+                {securityData.updatedAt && (
+                  <span className="text-[11px] font-mono text-text-lo tabular-nums">
+                    Last updated{" "}
+                    {new Date(securityData.updatedAt).toLocaleTimeString("en-US", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      second: "2-digit",
+                    })}
+                  </span>
+                )}
+                {telemetryError && (
+                  <span className="text-[11px] font-mono text-amber-300">
+                    Telemetry paused
+                  </span>
+                )}
+                <LivePulseBadge label={securityData.raidState === "NORMAL" ? "Operational" : "Threat Detected"} />
+              </div>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-4 sm:gap-y-0 sm:divide-x divide-white/[0.07] pt-4 relative z-10">
               {/* Threat Level */}
               <div className="sm:pr-4">
                 <div className="text-[11px] text-slate-400 font-mono mb-1">Threat level</div>
-                <motion.div
-                  key={securityData.raidState}
-                  initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={spring.liquid}
-                  className={`text-lg sm:text-xl font-mono font-semibold ${
-                    securityData.raidState === "NORMAL"
-                      ? "text-emerald-400"
-                      : "text-red-400"
-                  }`}
-                >
-                  {securityData.raidState === "NORMAL" ? "SECURE" : securityData.raidState}
-                </motion.div>
+                {!hasLoadedSecurity ? (
+                  <div className="h-7 w-24 rounded-lg lg-skeleton mt-1" />
+                ) : (
+                  <motion.div
+                    key={securityData.raidState}
+                    initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={spring.liquid}
+                    className={`text-lg sm:text-xl font-mono font-semibold ${
+                      securityData.raidState === "NORMAL"
+                        ? "text-emerald-400"
+                        : "text-red-400"
+                    }`}
+                  >
+                    {securityData.raidState === "NORMAL" ? "SECURE" : securityData.raidState}
+                  </motion.div>
+                )}
               </div>
 
               {/* Mod Cases */}
               <div className="pl-4 sm:px-5">
                 <div className="text-[11px] text-slate-400 font-mono mb-1">Mod cases</div>
-                <div className="text-lg sm:text-xl font-mono font-semibold text-white tabular-nums">
-                  <AnimatedCounter
-                    value={securityData.modCasesCount}
-                    delay={0}
-                    duration={1700}
-                    enabled={isCountersActive}
-                  />
-                </div>
+                {!hasLoadedSecurity ? (
+                  <div className="h-7 w-16 rounded-lg lg-skeleton mt-1" />
+                ) : (
+                  <div className="text-lg sm:text-xl font-mono font-semibold text-white tabular-nums">
+                    <AnimatedCounter
+                      value={securityData.modCasesCount}
+                      delay={0}
+                      duration={1700}
+                      enabled={isCountersActive}
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Quarantined */}
               <div className="sm:px-5">
                 <div className="text-[11px] text-slate-400 font-mono mb-1">Quarantined</div>
-                <div className="text-lg sm:text-xl font-mono font-semibold text-white tabular-nums">
-                  <AnimatedCounter
-                    value={securityData.jailedCount}
-                    delay={150}
-                    duration={1700}
-                    enabled={isCountersActive}
-                  />
-                </div>
+                {!hasLoadedSecurity ? (
+                  <div className="h-7 w-16 rounded-lg lg-skeleton mt-1" />
+                ) : (
+                  <div className="text-lg sm:text-xl font-mono font-semibold text-white tabular-nums">
+                    <AnimatedCounter
+                      value={securityData.jailedCount}
+                      delay={150}
+                      duration={1700}
+                      enabled={isCountersActive}
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Incidents */}
               <div className="pl-4 sm:pl-5">
                 <div className="text-[11px] text-slate-400 font-mono mb-1">Incidents</div>
-                <div className="text-lg sm:text-xl font-mono font-semibold text-white tabular-nums">
-                  <AnimatedCounter
-                    value={securityData.incidentCount}
-                    delay={300}
-                    duration={1700}
-                    enabled={isCountersActive}
-                  />
-                </div>
+                {!hasLoadedSecurity ? (
+                  <div className="h-7 w-16 rounded-lg lg-skeleton mt-1" />
+                ) : (
+                  <div className="text-lg sm:text-xl font-mono font-semibold text-white tabular-nums">
+                    <AnimatedCounter
+                      value={securityData.incidentCount}
+                      delay={300}
+                      duration={1700}
+                      enabled={isCountersActive}
+                    />
+                  </div>
+                )}
               </div>
             </div>
           </LiquidGlass>
@@ -348,11 +384,12 @@ export default function HomePage() {
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
                 <div className="flex items-start sm:items-center gap-4">
                   <div className="w-14 h-14 rounded-xl bg-white/[0.03] border border-white/[0.09] flex items-center justify-center shrink-0 overflow-hidden">
-                    <img
+                    <Image
                       src="/ticket-logo.png"
-                      alt="SyncInk Ticket Bot"
+                      alt="SyncInk Ticket Bot Logo"
+                      width={44}
+                      height={44}
                       className="w-10 h-10 sm:w-11 sm:h-11 object-contain rounded-lg"
-                      onError={(e) => { (e.target as HTMLElement).style.display = "none"; }}
                     />
                   </div>
                   <div>
@@ -409,10 +446,12 @@ export default function HomePage() {
                       key={cat.id}
                       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs text-slate-200 bg-white/[0.025] border border-white/[0.08]"
                     >
-                      <img
-                        src={`https://cdn.discordapp.com/emojis/${cat.id}.png`}
+                      <Image
+                        src={getLocalEmojiUrl(cat.id)}
+                        width={16}
+                        height={16}
                         className="w-4 h-4 object-contain select-none"
-                        alt=""
+                        alt={`${cat.name} icon`}
                       />
                       <span>{cat.name}</span>
                     </span>
@@ -453,11 +492,12 @@ export default function HomePage() {
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
                 <div className="flex items-start sm:items-center gap-4">
                   <div className="w-14 h-14 rounded-xl bg-white/[0.03] border border-white/[0.09] flex items-center justify-center shrink-0 overflow-hidden">
-                    <img
+                    <Image
                       src="/voice-logo.png"
-                      alt="SyncInk Voice Bot"
+                      alt="SyncInk Voice Bot Logo"
+                      width={44}
+                      height={44}
                       className="w-10 h-10 sm:w-11 sm:h-11 object-contain rounded-lg"
-                      onError={(e) => { (e.target as HTMLElement).style.display = "none"; }}
                     />
                   </div>
                   <div>
@@ -531,9 +571,11 @@ export default function HomePage() {
                 <div className="flex items-start sm:items-center gap-4">
                   <div className="relative group/avatar shrink-0">
                     <div className="w-14 h-14 rounded-xl bg-white/[0.03] border border-white/[0.09] p-1 flex items-center justify-center shrink-0 overflow-hidden">
-                      <img
+                      <Image
                         src="/radio-logo.png"
                         alt="SyncInk Radio Official Logo"
+                        width={48}
+                        height={48}
                         className="w-full h-full object-contain rounded-lg select-none"
                       />
                     </div>
@@ -562,16 +604,18 @@ export default function HomePage() {
                       <span className="text-slate-500 hidden sm:inline">•</span>
                       <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.03] border border-white/[0.08]">
                         <span className="text-[10px] text-slate-300 font-mono uppercase">Engine:</span>
-                        <img
+                        <Image
                           src="/audia-symbol.png"
                           alt="Audia AI"
+                          width={14}
+                          height={14}
                           className="w-3.5 h-3.5 object-contain"
                         />
                         <span className="text-xs font-medium text-white">Audia AI</span>
                       </div>
                     </div>
-                    <p className="text-sm text-slate-300/85 mt-1 max-w-xl leading-relaxed">
-                      24/7 lossless music streaming for Discord powered natively by{" "}
+                    <p className="text-sm text-text-mid mt-1 max-w-xl leading-relaxed">
+                      24/7 high-fidelity 48kHz Opus streaming for Discord powered natively by{" "}
                       <span className="text-white font-medium">Audia AI</span>. Learns personal listener taste vectors, executes continuous AutoPlay, and enforces strict zero-bleed acoustic isolation.
                     </p>
                   </div>
@@ -579,7 +623,7 @@ export default function HomePage() {
 
                 <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                   <LiquidButton
-                    href="https://discord.com/oauth2/authorize?client_id=1500567606648897819&permissions=8&scope=bot%20applications.commands"
+                    href={SYNCINK_INVITE_URLS.radio}
                     external
                     tone="primary"
                     physicsGroup="bot3-cta"
@@ -622,13 +666,12 @@ export default function HomePage() {
                 <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-lg bg-white/[0.04] border border-white/[0.10] p-1.5 flex items-center justify-center shrink-0">
-                      <img
+                      <Image
                         src="/audia-symbol.png"
                         alt="Audia AI Logo"
+                        width={28}
+                        height={28}
                         className="w-full h-full object-contain select-none"
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).src = "https://cdn.discordapp.com/emojis/1571879222908031078.png";
-                        }}
                       />
                     </div>
                     <div>
@@ -712,10 +755,12 @@ export default function HomePage() {
                       key={genre.id}
                       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs text-slate-200 bg-white/[0.025] border border-white/[0.08]"
                     >
-                      <img
-                        src={`https://cdn.discordapp.com/emojis/${genre.id}.png`}
+                      <Image
+                        src={getLocalEmojiUrl(genre.id)}
+                        width={16}
+                        height={16}
                         className="w-4 h-4 object-contain select-none"
-                        alt=""
+                        alt={`${genre.name} mood icon`}
                       />
                       <span>{genre.name}</span>
                     </span>
@@ -756,15 +801,12 @@ export default function HomePage() {
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
                 <div className="flex items-start sm:items-center gap-4">
                   <div className="w-14 h-14 rounded-xl bg-white/[0.03] border border-white/[0.09] p-1 flex items-center justify-center shrink-0 overflow-hidden">
-                    <img
+                    <Image
                       src={botAvatarUrl || "/syncink-support-logo.png"}
-                      alt="SyncInk Support Bot"
+                      alt="SyncInk Support & Security Bot Logo"
+                      width={48}
+                      height={48}
                       className="w-full h-full object-cover rounded-xl select-none"
-                      onError={(e) => {
-                        if (e.currentTarget.src !== "/syncink-support-logo.png") {
-                          e.currentTarget.src = "/syncink-support-logo.png";
-                        }
-                      }}
                     />
                   </div>
                   <div>

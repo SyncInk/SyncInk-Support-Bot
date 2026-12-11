@@ -126,7 +126,7 @@ export async function getCurrentUser(): Promise<DiscordUser | null> {
         user.isStaff = true;
         user.roleType = "owner";
         user.role = "Server Owner";
-        user.roleIcon = "https://cdn.discordapp.com/emojis/1517253606686986323.png";
+        user.roleIcon = "/emojis/1517253606686986323.png";
       } else {
         try {
           const dbRole = await queryOne<{ role: string }>(

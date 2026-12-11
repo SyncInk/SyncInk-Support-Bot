@@ -3,6 +3,7 @@
 import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import {
   ShieldCheck,
@@ -329,9 +330,11 @@ function VerifyContent() {
               >
                 <div className="space-y-3">
                   <div className="relative w-18 h-18 mx-auto inline-block">
-                    <img
+                    <Image
                       src={userAvatarUrl}
-                      alt={userInfo.username}
+                      alt={`${userInfo.username} avatar`}
+                      width={64}
+                      height={64}
                       className="w-16 h-16 rounded-xl object-cover border border-white/[0.15]"
                     />
                     <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-[#0c0f18] flex items-center justify-center text-white">

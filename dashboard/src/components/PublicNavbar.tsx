@@ -234,7 +234,7 @@ export function PublicNavbar() {
                 { id: "bots", label: "Bots", href: "/#bots" },
                 { id: "about", label: "About", href: "/about" },
                 { id: "updates", label: "Updates", href: "/updates" },
-                { id: "apply", label: "Team", href: "/apply" },
+                { id: "apply", label: "Join team", href: "/apply" },
               ]}
             />
 
@@ -381,9 +381,11 @@ export function PublicNavbar() {
                   aria-haspopup="true"
                 >
                   {avatarUrl ? (
-                    <img
+                    <Image
                       src={avatarUrl}
-                      alt={currentUser.username}
+                      alt={`${currentUser.username} avatar`}
+                      width={24}
+                      height={24}
                       className="w-6 h-6 rounded-full object-cover ring-1 ring-white/25"
                     />
                   ) : (
@@ -630,7 +632,7 @@ export function PublicNavbar() {
                 onClick={() => setMobileMenuOpen(false)}
                 className="px-3 py-2 rounded-lg text-xs font-semibold text-slate-200 hover:bg-white/[0.05]"
               >
-                Team Apply
+                Join team
               </Link>
               <Link
                 href="/rules"

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import {
   CheckCircle2,
@@ -477,13 +478,15 @@ export default function ApplyPage() {
               {/* Header Status Bar */}
               <div className="p-4 sm:p-6 border-b border-white/[0.06] bg-white/[0.02] flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3 min-w-0">
-                  <img
+                  <Image
                     src={
                       user?.avatar
                         ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png`
                         : "/syncink-main-logo.png"
                     }
-                    alt={user?.username || "Candidate"}
+                    alt={`${user?.username || "Candidate"} avatar`}
+                    width={44}
+                    height={44}
                     className="w-11 h-11 rounded-full border border-white/[0.12] object-cover shrink-0"
                   />
                   <div className="min-w-0">
@@ -1008,13 +1011,15 @@ export default function ApplyPage() {
                 {user ? (
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-3 min-w-0">
-                      <img
+                      <Image
                         src={
                           user.avatar
                             ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png`
                             : "/syncink-main-logo.png"
                         }
-                        alt={user.username}
+                        alt={`${user.username} avatar`}
+                        width={40}
+                        height={40}
                         className="w-10 h-10 rounded-full border border-white/[0.18] object-cover shrink-0"
                       />
                       <div className="min-w-0">

@@ -5,77 +5,63 @@
 
 User-agent: *
 Allow: /
-Disallow: /dashboard/
+Allow: /dashboard/radio
+Allow: /dashboard/tickets/terms
+Allow: /dashboard/tickets/privacy
+Allow: /dashboard/tickets/faq
+Allow: /dashboard/tickets/faqs
+Allow: /dashboard/tickets/guides
+Allow: /dashboard/tickets/status
+Disallow: /dashboard/admin
+Disallow: /dashboard/applications
+Disallow: /dashboard/security
+Disallow: /dashboard/tickets/servers
+Disallow: /dashboard/tickets/transcripts
 Disallow: /api/
 Disallow: /login
+Disallow: /verify
+Disallow: /surprise2027
+Disallow: /jinaa2027-02-23
 
-# Explicit Permissions for AI Search Engines & Crawlers
 User-agent: Googlebot
 Allow: /
-Disallow: /dashboard/
+Allow: /dashboard/radio
+Allow: /dashboard/tickets/terms
+Allow: /dashboard/tickets/privacy
+Allow: /dashboard/tickets/faq
+Allow: /dashboard/tickets/faqs
+Allow: /dashboard/tickets/guides
+Allow: /dashboard/tickets/status
+Disallow: /dashboard/admin
+Disallow: /dashboard/applications
+Disallow: /dashboard/security
+Disallow: /dashboard/tickets/servers
+Disallow: /dashboard/tickets/transcripts
 Disallow: /api/
 Disallow: /login
+Disallow: /verify
+Disallow: /surprise2027
+Disallow: /jinaa2027-02-23
 
 User-agent: Bingbot
 Allow: /
-Disallow: /dashboard/
+Allow: /dashboard/radio
+Allow: /dashboard/tickets/terms
+Allow: /dashboard/tickets/privacy
+Allow: /dashboard/tickets/faq
+Allow: /dashboard/tickets/faqs
+Allow: /dashboard/tickets/guides
+Allow: /dashboard/tickets/status
+Disallow: /dashboard/admin
+Disallow: /dashboard/applications
+Disallow: /dashboard/security
+Disallow: /dashboard/tickets/servers
+Disallow: /dashboard/tickets/transcripts
 Disallow: /api/
 Disallow: /login
+Disallow: /verify
+Disallow: /surprise2027
+Disallow: /jinaa2027-02-23
 
-User-agent: Applebot
-Allow: /
-Disallow: /dashboard/
-Disallow: /api/
-Disallow: /login
-
-User-agent: OAI-SearchBot
-Allow: /
-Disallow: /dashboard/
-Disallow: /api/
-Disallow: /login
-
-User-agent: ChatGPT-User
-Allow: /
-Disallow: /dashboard/
-Disallow: /api/
-Disallow: /login
-
-User-agent: GPTBot
-Allow: /
-Disallow: /dashboard/
-Disallow: /api/
-Disallow: /login
-
-User-agent: PerplexityBot
-Allow: /
-Disallow: /dashboard/
-Disallow: /api/
-Disallow: /login
-
-User-agent: Google-Extended
-Allow: /
-Disallow: /dashboard/
-Disallow: /api/
-Disallow: /login
-
-User-agent: ClaudeBot
-Allow: /
-Disallow: /dashboard/
-Disallow: /api/
-Disallow: /login
-
-User-agent: anthropic-ai
-Allow: /
-Disallow: /dashboard/
-Disallow: /api/
-Disallow: /login
-
-User-agent: cohere-ai
-Allow: /
-Disallow: /dashboard/
-Disallow: /api/
-Disallow: /login
-
-# Sitemap Index
 Sitemap: https://syncink.site/sitemap.xml
 Host: https://syncink.site

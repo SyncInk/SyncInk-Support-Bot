@@ -1,31 +1,15 @@
 import type { Metadata } from "next";
 import { safeJsonLdString } from "@/lib/security";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Download SyncInk Radio Architecture Pack • PNG, SVG, Mermaid, Docs & JSON",
   description:
     "Download SyncInk Radio's verified 6-layer system architecture in Ultra-HD PNG (3360x2520), vector SVG, Mermaid script, Markdown developer guide, and JSON topology. Closed-source bot architecture shared to help Discord developers.",
-  alternates: {
-    canonical: "https://syncink.site/radio/architecture/download",
-  },
-  openGraph: {
-    title: "Download SyncInk Radio Architecture Pack",
-    description:
-      "Get offline diagrams and developer handbooks explaining how SyncInk Radio works (closed-source reference for Discord bot builders).",
-    url: "https://syncink.site/radio/architecture/download",
-    siteName: "SyncInk",
-    images: [
-      {
-        url: "https://syncink.site/downloads/radio-architecture/syncink-radio-architecture.png",
-        width: 3360,
-        height: 2520,
-        alt: "SyncInk Radio Architecture Blueprint Download Preview",
-        type: "image/png",
-      },
-    ],
-    type: "website",
-  },
-};
+  path: "/radio/architecture/download",
+  ogKey: "architecture",
+  ogAlt: "Download SyncInk Radio Architecture Blueprint",
+});
 
 const downloadJsonLd = {
   "@context": "https://schema.org",

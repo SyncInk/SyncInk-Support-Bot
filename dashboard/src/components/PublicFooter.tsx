@@ -37,7 +37,7 @@ const ECOSYSTEM_ITEMS = [
   },
   {
     name: "SyncInk Radio · Audia AI",
-    desc: "Lossless 48kHz streaming and taste-vector AutoPlay",
+    desc: "High-fidelity 48kHz Opus streaming and taste-vector AutoPlay",
     href: "/dashboard/radio",
     meta: "Live",
   },

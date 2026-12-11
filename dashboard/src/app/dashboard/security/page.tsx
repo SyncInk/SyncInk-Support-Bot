@@ -1508,7 +1508,7 @@ export default function DashboardPage() {
                     <span className="text-purple-400 font-bold">SyncInk Admin</span>
                   ) : isOwner ? (
                     <span className="text-amber-400 font-bold flex items-center gap-1">
-                      <img src="https://cdn.discordapp.com/emojis/1513803214674464788.png" className="w-2.5 h-2.5 inline" alt="Owner" />
+                      <img src="/emojis/1513803214674464788.png" width={10} height={10} className="w-2.5 h-2.5 inline" alt="Server Owner Badge" />
                       <span>Owner</span>
                     </span>
                   ) : (
@@ -4253,7 +4253,7 @@ export default function DashboardPage() {
           <div className="glass-card rounded-2xl p-4 border border-border bg-surface-card/60">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Max Audio Bitrate</span>
             <div className="text-2xl font-black text-amber-400 mt-1">384 kbps</div>
-            <span className="text-[11px] text-slate-400 font-medium">Lossless fidelity</span>
+            <span className="text-[11px] text-slate-400 font-medium">High-fidelity voice bitrate</span>
           </div>
         </div>
 
@@ -4294,7 +4294,7 @@ export default function DashboardPage() {
                 <option value="96" className="bg-[#0e121d]">96 kbps (Discord Standard)</option>
                 <option value="128" className="bg-[#0e121d]">128 kbps (High Quality)</option>
                 <option value="256" className="bg-[#0e121d]">256 kbps (Nitro Studio)</option>
-                <option value="384" className="bg-[#0e121d]">384 kbps (Lossless Max)</option>
+                <option value="384" className="bg-[#0e121d]">384 kbps (High-Fidelity Max)</option>
               </select>
               <span className="text-[11px] text-slate-500 mt-1 block">
                 Higher bitrates provide crisp sound for music and gaming.

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   Shield,
@@ -29,6 +30,8 @@ import { MotionConfig } from "framer-motion";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { LiquidGlass, LiquidButton } from "@/components/liquid/LiquidSurface";
+import { SYNCINK_INVITE_URLS } from "@/lib/invites";
+import { DISCORD_CUSTOM_EMOJIS } from "@/lib/custom-emojis";
 
 interface CurrentUser {
   id: string;
@@ -192,9 +195,11 @@ export default function MasterDashboardHub() {
             {currentUser && (
               <div className="flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl liquid-glass liquid-glass-subtle shrink-0">
                 <div className="relative">
-                  <img
+                  <Image
                     src={getAvatarUrl(currentUser)}
-                    alt={currentUser.username}
+                    alt={`${currentUser.username} avatar`}
+                    width={44}
+                    height={44}
                     className="w-11 h-11 rounded-xl object-cover border border-white/10"
                   />
                   <span className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-[#0b0e1d]" />
@@ -212,9 +217,11 @@ export default function MasterDashboardHub() {
                       </span>
                     ) : isOwner ? (
                       <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1">
-                        <img
-                          src="https://cdn.discordapp.com/emojis/1513803214674464788.png"
-                          alt="Owner"
+                        <Image
+                          src={DISCORD_CUSTOM_EMOJIS.owner.url}
+                          alt={DISCORD_CUSTOM_EMOJIS.owner.alt}
+                          width={12}
+                          height={12}
                           className="w-3 h-3 object-contain inline-block"
                         />
                         <span>Owner</span>
@@ -593,7 +600,7 @@ export default function MasterDashboardHub() {
                 <ArrowRight className="w-3.5 h-3.5" />
               </LiquidButton>
               <LiquidButton
-                href="https://discord.com/oauth2/authorize?client_id=1500567606648897819&permissions=8&scope=bot%20applications.commands"
+                href={SYNCINK_INVITE_URLS.radio}
                 external
                 tone="glass"
                 className="w-full py-2.5 px-4 rounded-full font-semibold text-xs text-slate-200"
