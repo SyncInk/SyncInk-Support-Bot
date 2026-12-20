@@ -573,7 +573,7 @@ export default function OwnerControlPanel() {
               <div className="absolute inset-0 rounded-2xl bg-gradient-to-tr from-purple-600/30 to-blue-600/30 animate-pulse" />
               <RefreshCw className="w-7 h-7 text-purple-400 animate-spin relative z-10" />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1 min-w-0 max-w-full">
               <h3 className="text-base font-bold text-white tracking-wide">Syncing Credentials</h3>
               <p className="text-xs text-slate-400">Verifying session permissions...</p>
             </div>
@@ -1431,8 +1431,8 @@ export default function OwnerControlPanel() {
                       </p>
                     </div>
                   ) : (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left text-xs">
+                    <div className="overflow-x-auto max-w-full">
+                      <table className="w-full min-w-[920px] text-left text-xs">
                         <thead>
                           <tr className="border-b border-white/[0.08] text-slate-400 bg-white/[0.01]">
                             <th className="py-3 px-4">Code / Subject</th>
@@ -1441,7 +1441,7 @@ export default function OwnerControlPanel() {
                             <th className="py-3 px-3">Priority</th>
                             <th className="py-3 px-3">Status</th>
                             <th className="py-3 px-3">Activity</th>
-                            <th className="py-3 px-4 text-right">Action</th>
+                            <th className="py-3 px-4 text-right sticky right-0 z-10 bg-[#0a0c16] shadow-[-12px_0_16px_-12px_rgba(0,0,0,0.8)]">Action</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-white/[0.04]">
@@ -1456,7 +1456,7 @@ export default function OwnerControlPanel() {
                                   <span className="font-mono font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 text-[11px]">
                                     #{report.report_code}
                                   </span>
-                                  <span className="font-bold text-white truncate max-w-[220px]">
+                                  <span className="font-bold text-white truncate max-w-[180px] xl:max-w-[220px]">
                                     {report.title}
                                   </span>
                                 </div>
@@ -1521,13 +1521,13 @@ export default function OwnerControlPanel() {
                                 </div>
                               </td>
 
-                              <td className="py-3.5 px-4 text-right">
+                              <td className="py-3.5 px-4 text-right sticky right-0 z-10 bg-[#0a0c16] shadow-[-12px_0_16px_-12px_rgba(0,0,0,0.8)]">
                                 <button
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     handleSelectReport(report);
                                   }}
-                                  className="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-bold transition-all"
+                                  className="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-bold transition-all whitespace-nowrap"
                                 >
                                   Inspect Desk →
                                 </button>
@@ -1663,15 +1663,15 @@ export default function OwnerControlPanel() {
                 </div>
               </div>
 
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+              <div className="overflow-x-auto max-w-full">
+                <table className="w-full min-w-[760px] text-left text-xs">
                   <thead>
                     <tr className="border-b border-white/[0.06] text-slate-400">
                       <th className="py-2.5 px-3">Identity</th>
                       <th className="py-2.5 px-3">Role</th>
                       <th className="py-2.5 px-3">Granted By</th>
                       <th className="py-2.5 px-3">Notes</th>
-                      <th className="py-2.5 px-3 text-right">Actions</th>
+                      <th className="py-2.5 px-3 text-right sticky right-0 z-10 bg-[#0a0c16] shadow-[-12px_0_16px_-12px_rgba(0,0,0,0.8)]">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/[0.04]">
@@ -1705,7 +1705,7 @@ export default function OwnerControlPanel() {
                           <td className="py-3 px-3 text-slate-400 italic max-w-xs truncate">
                             {r.notes || "—"}
                           </td>
-                          <td className="py-3 px-3 text-right">
+                          <td className="py-3 px-3 text-right sticky right-0 z-10 bg-[#0a0c16] shadow-[-12px_0_16px_-12px_rgba(0,0,0,0.8)]">
                             {isMasterOwner ? (
                               <span className="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2 py-1 rounded border border-amber-500/20">
                                 Protected Owner
@@ -1780,7 +1780,7 @@ export default function OwnerControlPanel() {
                       )}
 
                       {log.details && Object.keys(log.details).length > 0 && (
-                        <pre className="text-[10px] text-slate-400 font-mono bg-black/40 p-2 rounded border border-white/5 overflow-x-auto max-w-2xl mt-1">
+                        <pre className="text-[10px] text-slate-400 font-mono bg-black/40 p-2 rounded border border-white/5 overflow-x-auto max-w-full sm:max-w-2xl mt-1">
                           {JSON.stringify(log.details, null, 2)}
                         </pre>
                       )}
