@@ -132,12 +132,12 @@ export function NotFoundClient() {
                   </p>
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-1">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 pt-1">
                   <LiquidButton
                     href="/"
                     tone="primary"
                     physicsGroup="404-actions"
-                    className="h-10 px-5 rounded-full text-sm font-medium"
+                    className="h-11 px-5 rounded-full text-sm font-medium whitespace-nowrap shrink-0"
                   >
                     <Home className="w-4 h-4" />
                     <span>Return home</span>
@@ -148,7 +148,7 @@ export function NotFoundClient() {
                     tone="glass"
                     physicsGroup="404-actions"
                     onClick={() => router.back()}
-                    className="h-10 px-5 rounded-full text-sm font-medium"
+                    className="h-11 px-5 rounded-full text-sm font-medium whitespace-nowrap shrink-0"
                   >
                     <ArrowLeft className="w-4 h-4 text-slate-300" />
                     <span>Go back</span>
@@ -158,10 +158,10 @@ export function NotFoundClient() {
                     href="/dashboard"
                     tone="glass"
                     physicsGroup="404-actions"
-                    className="h-10 px-5 rounded-full text-sm font-medium"
+                    className="h-11 px-5 rounded-full text-sm font-medium whitespace-nowrap shrink-0"
                   >
                     <Layers className="w-4 h-4 text-sky-300" />
-                    <span>Multi-Bot Console (sign in)</span>
+                    <span>Console (sign in)</span>
                   </LiquidButton>
 
                   <LiquidButton
@@ -169,7 +169,7 @@ export function NotFoundClient() {
                     external
                     tone="ghost"
                     physicsGroup="404-actions"
-                    className="h-10 px-4 rounded-full text-sm font-medium sm:ml-auto"
+                    className="h-11 px-4 rounded-full text-sm font-medium whitespace-nowrap shrink-0"
                   >
                     <MessageSquare className="w-4 h-4" />
                     <span>Support Discord</span>

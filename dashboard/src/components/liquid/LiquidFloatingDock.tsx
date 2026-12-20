@@ -50,6 +50,11 @@ export function LiquidFloatingDock() {
 
   useEffect(() => {
     const onScroll = () => {
+      if (window.scrollY < 10) {
+        if (idleTimer.current) clearTimeout(idleTimer.current);
+        setScrolling(false);
+        return;
+      }
       setScrolling(true);
       setCollapsed(true);
       if (idleTimer.current) clearTimeout(idleTimer.current);
@@ -89,6 +94,7 @@ export function LiquidFloatingDock() {
               priority={2}
               bezelWidth={18}
               glassThickness={56}
+              magnetic={0}
               onClick={() => setCollapsed(false)}
               aria-label="Open quick navigation bar"
               aria-expanded={false}

@@ -237,7 +237,7 @@ export default function MasterDashboardHub() {
                     )}
                   </div>
                   <div className="text-[11px] font-mono text-slate-400 mt-0.5 flex items-center gap-2">
-                    <span>ID: {currentUser.id}</span>
+                    <span className="text-slate-500">Discord ID: {currentUser.id}</span>
                     <span className="text-slate-600">•</span>
                     <span className="text-emerald-400 font-semibold flex items-center gap-1">
                       <Lock className="w-2.5 h-2.5" />
@@ -360,7 +360,7 @@ export default function MasterDashboardHub() {
                 </div>
                 <div className="flex items-center gap-2 text-slate-300">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  <span>Dedicated escalation on channel #1541796896199417906</span>
+                  <span>Dedicated staff escalation channel</span>
                 </div>
               </div>
             </div>

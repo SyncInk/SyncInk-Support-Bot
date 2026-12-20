@@ -152,8 +152,8 @@ export default function RadioArchitectureViewPage() {
           {/* HERO HEADER */}
           {/* ========================================================= */}
           <LiquidGlass variant="panel" accent="purple" className="rounded-2xl p-6 sm:p-8 lg:p-10">
-            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="flex items-start sm:items-center gap-5">
+            <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
+              <div className="flex items-start sm:items-center gap-5 min-w-0 flex-1">
                 <div className="relative shrink-0">
                   <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl liquid-glass liquid-glass-pill lg-chromatic p-1.5 flex items-center justify-center overflow-hidden">
                     <Image
@@ -183,7 +183,7 @@ export default function RadioArchitectureViewPage() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <div className="flex flex-wrap items-center gap-3 min-w-0 xl:max-w-md xl:justify-end">
                 <LiquidButton
                   href="/radio/architecture/download"
                   tone="purple"

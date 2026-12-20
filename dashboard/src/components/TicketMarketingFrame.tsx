@@ -73,12 +73,12 @@ export function TicketMarketingFrame({
       {/* Sticky Floating Liquid Glass Navigation Capsule */}
       <header className="sticky top-3 z-50 w-full px-3 sm:px-6 lg:px-8 pointer-events-none">
         <div className="max-w-7xl mx-auto pointer-events-auto">
-          <div className="liquid-glass liquid-glass-capsule lg-chromatic rounded-full px-3 sm:px-5 h-14 sm:h-[60px] flex items-center justify-between gap-2 relative">
+          <div className="site-header-capsule lg-chromatic rounded-full px-3 sm:px-5 h-14 sm:h-[60px] flex items-center justify-between gap-2 relative min-w-0">
             {/* Brand Logo & Name */}
             <Link
               href="/dashboard/tickets"
               prefetch={false}
-              className="flex items-center gap-3 group focus:outline-none relative z-10"
+              className="flex items-center gap-3 group focus:outline-none relative z-10 min-w-0 shrink"
             >
               <div className="relative h-9 w-9 rounded-full overflow-hidden border border-purple-400/35 bg-black shadow-[0_0_16px_rgba(124,58,237,0.28)] group-hover:scale-105 transition-transform shrink-0">
                 <Image
@@ -89,27 +89,28 @@ export function TicketMarketingFrame({
                   className="object-cover scale-[1.52]"
                 />
               </div>
-              <div className="flex flex-col">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-sm sm:text-base font-semibold text-white tracking-tight group-hover:text-blue-300 transition-colors">
+              <div className="flex flex-col min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-sm sm:text-base font-semibold text-white tracking-tight group-hover:text-blue-300 transition-colors whitespace-nowrap truncate">
                     SyncInk Ticket
                   </span>
-                  <span className="px-2 py-0.5 text-[10px] font-mono bg-white/[0.06] text-slate-200 border border-white/[0.12] rounded-full">
+                  <span className="hidden xl:inline-flex px-2 py-0.5 text-[10px] font-mono bg-white/[0.06] text-slate-200 border border-white/[0.12] rounded-full shrink-0">
                     Tickets
                   </span>
                 </div>
-                <span className="text-[11px] text-slate-400">
+                <span className="hidden xl:block text-[11px] text-slate-400 whitespace-nowrap">
                   Enterprise Discord support
                 </span>
               </div>
             </Link>
 
             {/* Desktop Liquid Metaball Navigation */}
-            <nav className="hidden lg:flex items-center relative z-10">
+            <nav className="hidden xl:flex items-center relative z-10 min-w-0">
               <LiquidCluster
                 persistKey="ticket-marketing-nav"
                 activeId={activeId}
-                className="p-1 rounded-full liquid-glass liquid-glass-subtle border border-white/[0.10]"
+                className="p-1 rounded-full liquid-glass liquid-glass-subtle border border-white/[0.10] max-w-full"
+                itemClassName="!px-2.5 2xl:!px-3.5 whitespace-nowrap"
                 pillTint="rgba(255, 255, 255, 0.16)"
                 items={navLinks.map((item) => {
                   const Icon = item.icon;
@@ -118,8 +119,8 @@ export function TicketMarketingFrame({
                     id: item.id,
                     href: item.href,
                     label: (
-                      <span className="inline-flex items-center gap-1.5">
-                        <Icon className={`h-3.5 w-3.5 ${isActive ? "text-blue-300" : "text-slate-400"}`} />
+                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <Icon className={`h-3.5 w-3.5 shrink-0 ${isActive ? "text-blue-300" : "text-slate-400"}`} />
                         <span>{item.label}</span>
                       </span>
                     ),
@@ -129,32 +130,32 @@ export function TicketMarketingFrame({
             </nav>
 
             {/* Right Action Buttons */}
-            <div className="hidden sm:flex items-center gap-2 relative z-10">
+            <div className="hidden sm:flex items-center gap-2 relative z-10 shrink-0">
               <LiquidButton
                 href="/dashboard/tickets"
                 tone="glass"
                 magnetic={0.14}
-                className="px-3.5 py-1.5 rounded-full text-xs font-medium"
+                className="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 !min-h-[36px] h-9"
               >
-                <Shield className="h-3.5 w-3.5 text-slate-300" />
-                <span>Ticket Console</span>
+                <Shield className="h-3.5 w-3.5 text-slate-300 shrink-0" />
+                <span className="whitespace-nowrap">Ticket Console</span>
               </LiquidButton>
               <LiquidButton
                 href={SUPPORT_URL}
                 external
                 tone="primary"
                 magnetic={0.16}
-                className="px-3.5 py-1.5 rounded-full text-xs font-medium"
+                className="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 !min-h-[36px] h-9"
               >
-                <MessageSquare className="h-3.5 w-3.5" />
-                <span>Join Discord</span>
+                <MessageSquare className="h-3.5 w-3.5 shrink-0" />
+                <span className="whitespace-nowrap">Join Discord</span>
               </LiquidButton>
             </div>
 
             {/* Mobile Menu Button */}
             <button
               type="button"
-              className="lg:hidden relative z-10 p-2 rounded-full liquid-glass liquid-glass-pill text-slate-300 hover:text-white transition-colors touch-manipulation"
+              className="xl:hidden relative z-10 p-2 rounded-full liquid-glass liquid-glass-pill text-slate-300 hover:text-white transition-colors touch-manipulation shrink-0"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle navigation menu"
             >
@@ -170,7 +171,7 @@ export function TicketMarketingFrame({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.98 }}
               transition={spring.liquid}
-              className="lg:hidden mt-2 overflow-hidden rounded-2xl liquid-glass-dropdown lg-chromatic"
+              className="xl:hidden mt-2 overflow-hidden rounded-2xl liquid-glass-dropdown lg-chromatic"
             >
             <div className="px-4 pt-3 pb-5 space-y-1">
               {navLinks.map((item) => {

@@ -673,13 +673,13 @@ export function LiquidCluster({
 
   return (
     <LayoutGroup id={`lg-group-${persistKey || autoGroupId}`}>
-      <div className={`relative ${scrollable ? "overflow-x-auto sm:overflow-visible no-scrollbar" : ""} ${className}`}>
+      <div className={`relative ${scrollable ? "overflow-x-auto no-scrollbar" : ""} ${className}`}>
         <div
           className={`relative flex items-center gap-1 ${
             verticalOnDesktop
               ? "w-max min-w-full lg:w-full lg:flex-col lg:items-stretch lg:gap-1.5"
               : scrollable
-              ? "w-max sm:w-auto sm:flex-wrap min-w-full"
+              ? "w-max min-w-full flex-nowrap"
               : "min-w-full"
           }`}
         >

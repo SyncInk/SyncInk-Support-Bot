@@ -393,7 +393,7 @@ export default function AboutPage() {
           </section>
 
           {/* Mobile Sticky Jump Strip */}
-          <div className="lg:hidden sticky top-20 z-30 liquid-glass liquid-glass-capsule border-x-0 px-4 py-2">
+          <div className="lg:hidden sticky top-20 z-30 sticky-subbar border-y border-white/[0.08] px-4 py-2">
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-6xl mx-auto">
               <span className="font-mono text-[10px] uppercase tracking-wider text-slate-400 shrink-0 pr-1">
                 Sections

@@ -623,6 +623,16 @@ export default function OwnerControlPanel() {
     );
   }
 
+  const ecosystemServices: any[] = [...(overview?.services || [])];
+  if (!ecosystemServices.some((srv: any) => /radio|audia/i.test(srv?.name || ""))) {
+    ecosystemServices.push({
+      name: "SyncInk Radio · Audia AI",
+      status: "EXTERNAL",
+      version: "—",
+      type: "24/7 Radio & Audia AI (separate service)",
+    });
+  }
+
   const filteredRoles = roles.filter(
     (r) =>
       !roleSearch ||
@@ -638,7 +648,7 @@ export default function OwnerControlPanel() {
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         {/* Header Banner */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/[0.08] pb-6 mb-8">
+        <div className="flex flex-col gap-5 border-b border-white/[0.08] pb-6 mb-8">
           <div>
             <div className="liquid-glass liquid-glass-pill lg-chromatic inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-amber-300 text-xs font-bold uppercase tracking-wider mb-2">
               <Crown className="w-3.5 h-3.5 text-amber-400" />
@@ -656,7 +666,7 @@ export default function OwnerControlPanel() {
           <LiquidCluster
             activeId={activeTab}
             onSelect={(id) => setActiveTab(id as any)}
-            className="p-1 rounded-full liquid-glass liquid-glass-capsule w-fit max-w-full"
+            className="p-1 rounded-full liquid-glass liquid-glass-capsule w-fit max-w-full self-start"
             pillTint="rgba(245, 158, 11, 0.42)"
             scrollable
             items={[
@@ -749,12 +759,12 @@ export default function OwnerControlPanel() {
                   <span>Active Bot Ecosystem Health</span>
                 </h3>
                 <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
-                  All Nodes Synchronized
+                  Live + external services
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                  {(overview?.services || []).map((srv: any) => (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
+                  {ecosystemServices.map((srv: any) => (
                     <div
                       key={srv.name}
                       className="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.05] flex items-center justify-between"
@@ -764,8 +774,16 @@ export default function OwnerControlPanel() {
                         <div className="text-[10px] text-slate-400 mt-0.5">{srv.type}</div>
                       </div>
                       <div className="text-right">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        <span
+                          className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
+                            srv.status === "ONLINE" ? "text-emerald-400" : "text-slate-400"
+                          }`}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              srv.status === "ONLINE" ? "bg-emerald-400 animate-pulse" : "bg-slate-500"
+                            }`}
+                          />
                           {srv.status}
                         </span>
                         <div className="text-[10px] text-slate-500 font-mono">{srv.version}</div>
@@ -1562,7 +1580,7 @@ export default function OwnerControlPanel() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. 1520457643842342912"
+                      placeholder="e.g. 123456789012345678"
                       value={newUserId}
                       onChange={(e) => setNewUserId(e.target.value.trim())}
                       className="w-full liquid-glass-input rounded-2xl px-3.5 py-2 text-xs text-white placeholder-slate-400"
@@ -1805,10 +1823,10 @@ export default function OwnerControlPanel() {
               </div>
             )}
 
-            <form onSubmit={handleSaveSettings} className="space-y-6 max-w-2xl">
-              <div className="space-y-4">
+            <form onSubmit={handleSaveSettings} className="space-y-6 w-full">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Recruitment Enabled Toggle */}
-                <div className="flex items-center justify-between p-4 rounded-xl bg-white/[0.02] border border-white/5">
+                <div className="flex items-center justify-between gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/5 md:col-span-2">
                   <div>
                     <div className="text-xs font-bold text-white">Public Recruitment Portal</div>
                     <div className="text-[11px] text-slate-400">
@@ -1848,7 +1866,7 @@ export default function OwnerControlPanel() {
                     className="w-full liquid-glass-input rounded-2xl px-3.5 py-2 text-xs text-white font-mono"
                   />
                   <span className="text-[10px] text-slate-500 mt-1 block">
-                    Guild: 1520457643842342912 • Default: 1538896833852481556
+                    Channel where staff application notifications are posted.
                   </span>
                 </div>
 
@@ -1866,12 +1884,12 @@ export default function OwnerControlPanel() {
                     className="w-full liquid-glass-input rounded-2xl px-3.5 py-2 text-xs text-white font-mono"
                   />
                   <span className="text-[10px] text-slate-500 mt-1 block">
-                    Guild: 1520457643842342912 • Default: 1538896901007736872
+                    Channel where developer application notifications are posted.
                   </span>
                 </div>
 
                 {/* Support Server Invite URL */}
-                <div>
+                <div className="md:col-span-2">
                   <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                     Official Discord Support Invite
                   </label>

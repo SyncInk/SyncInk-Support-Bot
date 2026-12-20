@@ -644,7 +644,7 @@ export default function ReportPortalPage() {
                         type="text"
                         value={guildId}
                         onChange={(e) => setGuildId(e.target.value)}
-                        placeholder="e.g. 1520457643842342912"
+                        placeholder="e.g. 123456789012345678"
                         required
                         className="w-full px-4 py-2.5 rounded-2xl liquid-glass-input text-white placeholder-slate-400 text-xs sm:text-sm font-mono"
                       />

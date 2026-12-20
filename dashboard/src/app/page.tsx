@@ -134,6 +134,21 @@ function AcousticIsolationSymbol({ className = "w-4 h-4" }: { className?: string
    ═══════════════════════════════════════════════════════════════════════ */
 export default function HomePage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [isSignedIn, setIsSignedIn] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data = await res.json();
+        if (mounted) setIsSignedIn(Boolean(data.authenticated && data.user));
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const [securityData, setSecurityData] = useState<{
     raidState: string;
@@ -254,7 +269,7 @@ export default function HomePage() {
                 className="h-11 px-5 sm:px-6 rounded-full text-slate-100 font-medium text-sm whitespace-nowrap min-w-0"
               >
                 <Layers className="w-4 h-4 text-sky-300" />
-                <span>Console (sign in)</span>
+                <span>{isSignedIn ? "Open Console" : "Console (sign in)"}</span>
               </LiquidButton>
             </div>
 
@@ -858,10 +873,10 @@ export default function HomePage() {
                     className="flex-1 lg:flex-initial min-w-0 h-9 px-3 sm:px-4 rounded-full font-medium text-[11px] sm:text-xs whitespace-nowrap"
                   >
                     <Shield className="w-3.5 h-3.5" />
-                    <span>Security Console (sign in)</span>
+                    <span>{isSignedIn ? "Open Security Console" : "Security Console (sign in)"}</span>
                   </LiquidButton>
                   <span className="hidden sm:inline-flex h-9 px-3.5 rounded-full bg-white/[0.025] border border-white/[0.08] text-[11px] font-mono text-slate-300 items-center">
-                    ID: 1520457643842342912
+                    Official support server
                   </span>
                 </div>
               </div>

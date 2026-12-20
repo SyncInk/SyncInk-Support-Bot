@@ -55,7 +55,7 @@ export function PublicFooter() {
 
   return (
     <footer className="w-full relative mt-8 liquid-glass liquid-glass-surface border-t border-white/[0.12] border-x-0 border-b-0 text-slate-400">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-14 pb-24 md:pb-28">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-14 pb-10 md:pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8">
           {/* Brand Column */}
           <div className="lg:col-span-4 space-y-4">
@@ -158,13 +158,13 @@ export function PublicFooter() {
               <div className="flex items-center gap-3">
                 <Link
                   href="/radio/architecture/download"
-                  className="text-[11px] font-mono text-slate-400 hover:text-white transition-colors"
+                  className="text-[11px] font-mono text-slate-400 hover:text-white transition-colors inline-flex items-center min-h-[36px] px-1 touch-manipulation"
                 >
                   Blueprints
                 </Link>
                 <Link
                   href="/audia"
-                  className="text-[11px] font-mono text-slate-400 hover:text-white transition-colors"
+                  className="text-[11px] font-mono text-slate-400 hover:text-white transition-colors inline-flex items-center min-h-[36px] px-1 touch-manipulation"
                 >
                   Audia Spec
                 </Link>
