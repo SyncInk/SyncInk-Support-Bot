@@ -72,12 +72,15 @@ export function LiquidFloatingDock() {
   return (
     <div
       aria-hidden={scrolling || undefined}
-      className={`fixed z-40 hidden md:block max-w-[calc(100vw-32px)] transition-[opacity,transform] duration-300 ${
+      // 1.5rem offset (not 1rem): the liquid-glass displacement/shadow renders
+      // beyond the pill's border box, so a 16px margin left the rounded right
+      // corner visually clipped at the viewport edge (verified at 1024px).
+      className={`fixed z-40 hidden md:block box-border max-w-[calc(100vw-3rem)] transition-[opacity,transform] duration-300 ${
         scrolling ? "opacity-0 translate-y-2 pointer-events-none" : "opacity-100"
       }`}
       style={{
-        bottom: "calc(1rem + env(safe-area-inset-bottom, 0px))",
-        right: "calc(1rem + env(safe-area-inset-right, 0px))",
+        bottom: "calc(1.5rem + env(safe-area-inset-bottom, 0px))",
+        right: "calc(1.5rem + env(safe-area-inset-right, 0px))",
       }}
     >
       <AnimatePresence mode="wait" initial={false}>
@@ -98,7 +101,7 @@ export function LiquidFloatingDock() {
               onClick={() => setCollapsed(false)}
               aria-label="Open quick navigation bar"
               aria-expanded={false}
-              className="h-11 min-h-[44px] px-4 rounded-full text-xs font-medium text-text-hi hover:text-white touch-manipulation"
+              className="h-11 min-h-[44px] max-w-full px-4 rounded-full text-xs font-medium text-text-hi hover:text-white touch-manipulation"
             >
               <ChevronUp className="w-3.5 h-3.5 text-brand-200" />
               <span>Quick nav</span>
@@ -119,7 +122,7 @@ export function LiquidFloatingDock() {
               priority={3}
               bezelWidth={20}
               glassThickness={64}
-              className="px-2.5 py-1.5 rounded-full flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full"
+              className="px-2.5 py-1.5 rounded-full flex items-center gap-1 overflow-x-auto no-scrollbar max-w-[calc(100vw-3rem)]"
             >
               <LayoutGroup id="floating-quick-nav">
                 <div
