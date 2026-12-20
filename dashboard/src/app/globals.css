@@ -474,3 +474,19 @@ select.liquid-glass-input {
     scroll-behavior: auto !important;
   }
 }
+
+/* ─── Anchor targets clear the sticky navbar ─────────────────────── */
+section[id],
+div[id],
+article[id] {
+  scroll-margin-top: 6.5rem;
+}
+
+/* ─── Prevent iOS Safari auto-zoom on form fields ────────────────── */
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

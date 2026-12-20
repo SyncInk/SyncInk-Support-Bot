@@ -28,7 +28,7 @@ import {
   X,
 } from "lucide-react";
 import { ease, spring } from "@/lib/motion-tokens";
-import { SYNCINK_INVITE_URLS } from "@/lib/invites";
+import { SUPPORT_SERVER_INVITE_URL, SYNCINK_INVITE_URLS } from "@/lib/invites";
 import { LiquidButton, LiquidGlass, type LiquidAccent } from "@/components/liquid/LiquidSurface";
 import { useLiquidGlass } from "@/hooks/useLiquidGlass";
 
@@ -74,18 +74,17 @@ const MEGA_PRODUCTS: NavProductItem[] = [
     id: "ticket",
     name: "SyncInk Ticket Bot",
     summary: "Private-thread ticketing & encrypted HTML transcripts",
-    href: "/dashboard/tickets",
+    href: "/#ticket-bot",
     logo: "/ticket-logo.png",
     logoAlt: "SyncInk Ticket Bot",
     badge: "Public",
     badgeTone: "bg-brand-500/18 text-brand-200 border-brand-400/30",
-    prefetch: false,
   },
   {
     id: "voice",
     name: "SyncInk Voice Bot",
     summary: "Join-to-Create temporary hubs with instant room controls",
-    href: "/dashboard",
+    href: "/#voice-bot",
     logo: "/voice-logo.png",
     logoAlt: "SyncInk Voice Bot",
     badge: "Public",
@@ -96,7 +95,7 @@ const MEGA_PRODUCTS: NavProductItem[] = [
     id: "radio",
     name: "SyncInk Radio · Audia AI",
     summary: "High-fidelity 48kHz Opus streaming & AutoPlay intelligence",
-    href: "/dashboard/radio",
+    href: "/#radio-bot",
     logo: "/radio-logo.png",
     logoAlt: "SyncInk Radio",
     badge: "Live",
@@ -107,7 +106,7 @@ const MEGA_PRODUCTS: NavProductItem[] = [
     id: "security",
     name: "SyncInk Security Bot",
     summary: "Velocity raid shield, quarantine & moderation telemetry",
-    href: "/dashboard/security",
+    href: "/#security-bot",
     logo: "/syncink-support-logo.png",
     logoAlt: "SyncInk Security Bot",
     badge: "Shield",
@@ -179,7 +178,7 @@ const MEGA_SUPPORT_LEGAL_COL: NavResourceItem[] = [
   {
     label: "Discord",
     desc: "Official support community server",
-    href: "https://discord.gg/PmxfJwmQuB",
+    href: SUPPORT_SERVER_INVITE_URL,
     icon: ExternalLink,
     iconColor: "text-indigo-300",
     external: true,
@@ -222,6 +221,10 @@ export function PublicNavbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileAccordion, setMobileAccordion] = useState<MegaKey | null>("bots");
   const [openMega, setOpenMega] = useState<MegaKey | null>(null);
+  // Menu opened by click/keyboard stays open until toggled/Escape/outside-click;
+  // hover-opened menus close on mouse-leave. Without this, hover opened the
+  // menu and the subsequent click immediately toggled it closed.
+  const [pinnedMega, setPinnedMega] = useState<MegaKey | null>(null);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -296,7 +299,7 @@ export function PublicNavbar() {
       openIntentTimer.current = setTimeout(() => {
         updateCaretPosition(menu);
         setOpenMega(menu);
-      }, 80);
+      }, 40);
     },
     [openMega, updateCaretPosition]
   );
@@ -306,14 +309,15 @@ export function PublicNavbar() {
       clearTimeout(openIntentTimer.current);
       openIntentTimer.current = null;
     }
+    if (pinnedMega) return; // click/keyboard-opened menus ignore mouse-leave
     if (closeGraceTimer.current) {
       clearTimeout(closeGraceTimer.current);
     }
     closeGraceTimer.current = setTimeout(() => {
       setOpenMega(null);
       setHoveredNav(null);
-    }, 150);
-  }, []);
+    }, 250);
+  }, [pinnedMega]);
 
   const cancelClose = useCallback(() => {
     if (closeGraceTimer.current) {
@@ -321,6 +325,10 @@ export function PublicNavbar() {
       closeGraceTimer.current = null;
     }
   }, []);
+
+  useEffect(() => {
+    if (!openMega) setPinnedMega(null);
+  }, [openMega]);
 
   // Re-measure caret if window resizes while Mega Menu is open
   useEffect(() => {
@@ -706,7 +714,7 @@ export function PublicNavbar() {
             <nav aria-label="Primary navigation">
               <LayoutGroup id="syncink-navbar-pills">
                 <div
-                  className="inline-flex items-center gap-0.5 lg:gap-1 p-1 rounded-full relative"
+                  className="inline-flex items-center gap-1 lg:gap-1.5 p-1 rounded-full relative"
                   onMouseLeave={() => setHoveredNav(null)}
                 >
                   {/* 0: Bots Mega Menu Trigger — matches clean nav tabs with subtle chevron */}
@@ -718,6 +726,7 @@ export function PublicNavbar() {
                     type="button"
                     data-testid="mega-trigger-bots"
                     aria-expanded={openMega === "bots"}
+                    aria-haspopup="true"
                     aria-controls="nav-mega-menu"
                     onMouseEnter={() => {
                       setHoveredNav("bots");
@@ -725,15 +734,16 @@ export function PublicNavbar() {
                     }}
                     onMouseLeave={scheduleClose}
                     onClick={(e) => {
-                      if (openMega === "bots") {
+                      if (openMega === "bots" && pinnedMega === "bots") {
                         setOpenMega(null);
                       } else {
                         if (e.detail === 0) focusFirstMegaItem("bots");
+                        setPinnedMega("bots");
                         openMegaNow("bots");
                       }
                     }}
                     onKeyDown={(e) => handleTopNavKeyDown(0, e, "bots")}
-                    className={`relative z-10 inline-flex items-center gap-1 px-2.5 lg:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
+                    className={`relative z-10 inline-flex items-center gap-1 px-3 lg:px-4 min-h-[36px] py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
                       routeActiveId === "bots" || hoverPillId === "bots"
                         ? "text-[var(--text-hi)]"
                         : "text-[var(--text-mid)] hover:text-[var(--text-hi)]"
@@ -747,7 +757,7 @@ export function PublicNavbar() {
                         className="absolute inset-0 rounded-full bg-white/[0.08] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none"
                       />
                     )}
-                    {hoverPillId === "bots" && (
+                    {hoverPillId === "bots" && routeActiveId !== "bots" && (
                       <motion.span
                         layoutId="nav-hover-pill"
                         transition={prefersReduced ? { duration: 0.1 } : navHoverSpring}
@@ -774,7 +784,7 @@ export function PublicNavbar() {
                       scheduleClose();
                     }}
                     onKeyDown={(e) => handleTopNavKeyDown(1, e)}
-                    className={`relative z-10 inline-flex items-center px-2.5 lg:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
+                    className={`relative z-10 inline-flex items-center px-3 lg:px-4 min-h-[36px] py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
                       routeActiveId === "about" || hoverPillId === "about"
                         ? "text-[var(--text-hi)]"
                         : "text-[var(--text-mid)] hover:text-[var(--text-hi)]"
@@ -788,7 +798,7 @@ export function PublicNavbar() {
                         className="absolute inset-0 rounded-full bg-white/[0.08] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none"
                       />
                     )}
-                    {hoverPillId === "about" && (
+                    {hoverPillId === "about" && routeActiveId !== "about" && (
                       <motion.span
                         layoutId="nav-hover-pill"
                         transition={prefersReduced ? { duration: 0.1 } : navHoverSpring}
@@ -810,7 +820,7 @@ export function PublicNavbar() {
                       scheduleClose();
                     }}
                     onKeyDown={(e) => handleTopNavKeyDown(2, e)}
-                    className={`relative z-10 inline-flex items-center px-2.5 lg:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
+                    className={`relative z-10 inline-flex items-center px-3 lg:px-4 min-h-[36px] py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
                       routeActiveId === "updates" || hoverPillId === "updates"
                         ? "text-[var(--text-hi)]"
                         : "text-[var(--text-mid)] hover:text-[var(--text-hi)]"
@@ -824,7 +834,7 @@ export function PublicNavbar() {
                         className="absolute inset-0 rounded-full bg-white/[0.08] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none"
                       />
                     )}
-                    {hoverPillId === "updates" && (
+                    {hoverPillId === "updates" && routeActiveId !== "updates" && (
                       <motion.span
                         layoutId="nav-hover-pill"
                         transition={prefersReduced ? { duration: 0.1 } : navHoverSpring}
@@ -846,7 +856,7 @@ export function PublicNavbar() {
                       scheduleClose();
                     }}
                     onKeyDown={(e) => handleTopNavKeyDown(3, e)}
-                    className={`relative z-10 inline-flex items-center px-2.5 lg:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
+                    className={`relative z-10 inline-flex items-center px-3 lg:px-4 min-h-[36px] py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
                       routeActiveId === "apply" || hoverPillId === "apply"
                         ? "text-[var(--text-hi)]"
                         : "text-[var(--text-mid)] hover:text-[var(--text-hi)]"
@@ -860,7 +870,7 @@ export function PublicNavbar() {
                         className="absolute inset-0 rounded-full bg-white/[0.08] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none"
                       />
                     )}
-                    {hoverPillId === "apply" && (
+                    {hoverPillId === "apply" && routeActiveId !== "apply" && (
                       <motion.span
                         layoutId="nav-hover-pill"
                         transition={prefersReduced ? { duration: 0.1 } : navHoverSpring}
@@ -880,6 +890,7 @@ export function PublicNavbar() {
                     type="button"
                     data-testid="mega-trigger-resources"
                     aria-expanded={openMega === "resources"}
+                    aria-haspopup="true"
                     aria-controls="nav-mega-menu"
                     onMouseEnter={() => {
                       setHoveredNav("resources");
@@ -887,15 +898,16 @@ export function PublicNavbar() {
                     }}
                     onMouseLeave={scheduleClose}
                     onClick={(e) => {
-                      if (openMega === "resources") {
+                      if (openMega === "resources" && pinnedMega === "resources") {
                         setOpenMega(null);
                       } else {
                         if (e.detail === 0) focusFirstMegaItem("resources");
+                        setPinnedMega("resources");
                         openMegaNow("resources");
                       }
                     }}
                     onKeyDown={(e) => handleTopNavKeyDown(4, e, "resources")}
-                    className={`relative z-10 inline-flex items-center gap-1 px-2.5 lg:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
+                    className={`relative z-10 inline-flex items-center gap-1 px-3 lg:px-4 min-h-[36px] py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
                       routeActiveId === "resources" || hoverPillId === "resources"
                         ? "text-[var(--text-hi)]"
                         : "text-[var(--text-mid)] hover:text-[var(--text-hi)]"
@@ -909,7 +921,7 @@ export function PublicNavbar() {
                         className="absolute inset-0 rounded-full bg-white/[0.08] border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] pointer-events-none"
                       />
                     )}
-                    {hoverPillId === "resources" && (
+                    {hoverPillId === "resources" && routeActiveId !== "resources" && (
                       <motion.span
                         layoutId="nav-hover-pill"
                         transition={prefersReduced ? { duration: 0.1 } : navHoverSpring}
@@ -943,11 +955,18 @@ export function PublicNavbar() {
               <span>
                 <span className="hidden lg:inline">Multi-Bot </span>
                 <span>Console</span>
+                <span className="sr-only"> (sign in required)</span>
               </span>
             </LiquidButton>
 
             {authLoading ? (
-              <div className="h-8 w-20 lg:w-28 rounded-full lg-skeleton shrink-0" />
+              <span
+                aria-busy="true"
+                className="inline-flex items-center justify-center h-8 min-w-[5.5rem] lg:min-w-[10.5rem] px-3 lg:px-3.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 text-[var(--text-mid)] bg-white/[0.04] border border-white/[0.08] animate-pulse"
+              >
+                <span className="hidden lg:inline">Sign in with Discord</span>
+                <span className="lg:hidden">Sign in</span>
+              </span>
             ) : currentUser ? (
               <div className="relative" ref={userMenuRef}>
                 <button
@@ -1089,6 +1108,14 @@ export function PublicNavbar() {
 
           {/* MOBILE RIGHT ACTIONS (>= 44px touch targets) */}
           <div className="flex md:hidden items-center gap-2 relative z-10">
+            {authLoading && (
+              <span
+                aria-busy="true"
+                className="px-3.5 h-11 min-h-[44px] inline-flex items-center text-xs font-semibold text-[var(--text-mid)] rounded-full bg-white/[0.04] border border-white/[0.08] animate-pulse"
+              >
+                Sign in
+              </span>
+            )}
             {!authLoading && !currentUser && (
               <a
                 href="/api/auth/discord"
@@ -1187,7 +1214,7 @@ export function PublicNavbar() {
                               </div>
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center justify-between gap-2">
-                                  <span className="text-xs font-semibold text-[var(--text-hi)] group-hover:text-brand-200 transition-colors truncate">
+                                  <span className="text-xs font-semibold text-[var(--text-hi)] group-hover:text-brand-200 transition-colors leading-snug">
                                     {bot.name}
                                   </span>
                                   <span
@@ -1196,7 +1223,7 @@ export function PublicNavbar() {
                                     {bot.badge}
                                   </span>
                                 </div>
-                                <p className="text-[11px] text-[var(--text-mid)] leading-snug mt-0.5 line-clamp-1">
+                                <p className="text-[11px] text-[var(--text-mid)] leading-snug mt-0.5 line-clamp-2">
                                   {bot.summary}
                                 </p>
                               </div>
@@ -1223,7 +1250,7 @@ export function PublicNavbar() {
                                 className="group flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-xl border border-transparent hover:border-white/[0.12] hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] focus-visible:bg-white/[0.09] transition-all"
                               >
                                 <div className="min-w-0">
-                                  <div className="text-xs font-medium text-[var(--text-hi)] group-hover:text-brand-200 truncate">
+                                  <div className="text-xs font-medium text-[var(--text-hi)] group-hover:text-brand-200 leading-snug">
                                     {act.label}
                                   </div>
                                   <div className="text-[10px] font-mono text-[var(--text-lo)]">{act.meta}</div>
@@ -1239,7 +1266,7 @@ export function PublicNavbar() {
                                 className="group flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-xl border border-transparent hover:border-white/[0.12] hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] focus-visible:bg-white/[0.09] transition-all"
                               >
                                 <div className="min-w-0">
-                                  <div className="text-xs font-medium text-[var(--text-hi)] group-hover:text-brand-200 truncate">
+                                  <div className="text-xs font-medium text-[var(--text-hi)] group-hover:text-brand-200 leading-snug">
                                     {act.label}
                                   </div>
                                   <div className="text-[10px] font-mono text-[var(--text-lo)]">{act.meta}</div>
@@ -1327,7 +1354,7 @@ export function PublicNavbar() {
                                   <div className="text-xs font-semibold text-[var(--text-hi)] group-hover:text-brand-200 transition-colors">
                                     {item.label}
                                   </div>
-                                  <div className="text-[11px] text-[var(--text-lo)] truncate">{item.desc}</div>
+                                  <div className="text-[11px] text-[var(--text-lo)] leading-snug">{item.desc}</div>
                                 </div>
                               </Link>
                             );
@@ -1360,7 +1387,7 @@ export function PublicNavbar() {
                                   <div className="text-xs font-semibold text-[var(--text-hi)] group-hover:text-brand-200 transition-colors">
                                     {item.label}
                                   </div>
-                                  <div className="text-[11px] text-[var(--text-lo)] truncate">{item.desc}</div>
+                                  <div className="text-[11px] text-[var(--text-lo)] leading-snug">{item.desc}</div>
                                 </div>
                               </a>
                             ) : (
@@ -1378,7 +1405,7 @@ export function PublicNavbar() {
                                   <div className="text-xs font-semibold text-[var(--text-hi)] group-hover:text-brand-200 transition-colors">
                                     {item.label}
                                   </div>
-                                  <div className="text-[11px] text-[var(--text-lo)] truncate">{item.desc}</div>
+                                  <div className="text-[11px] text-[var(--text-lo)] leading-snug">{item.desc}</div>
                                 </div>
                               </Link>
                             );
@@ -1558,7 +1585,7 @@ export function PublicNavbar() {
                             />
                             <div className="min-w-0 flex-1">
                               <div className="text-xs font-semibold text-[var(--text-hi)] truncate">{bot.name}</div>
-                              <div className="text-[11px] text-[var(--text-lo)] truncate">{bot.summary}</div>
+                              <div className="text-[11px] text-[var(--text-lo)] leading-snug">{bot.summary}</div>
                             </div>
                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono border ${bot.badgeTone}`}>
                               {bot.badge}

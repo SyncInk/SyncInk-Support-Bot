@@ -18,6 +18,9 @@ export const TICKET_LEAST_PRIVILEGE_PERMS = botInvites.ticket.permissions;
 export const VOICE_LEAST_PRIVILEGE_PERMS = botInvites.voice.permissions;
 export const RADIO_LEAST_PRIVILEGE_PERMS = botInvites.radio.permissions;
 
+/** Official SyncInk support/community Discord server invite (single source of truth). */
+export const SUPPORT_SERVER_INVITE_URL = "https://discord.gg/PmxfJwmQuB";
+
 export const SYNCINK_INVITE_URLS = {
   ticket: botInvites.ticket.url,
   voice: botInvites.voice.url,

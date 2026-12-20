@@ -140,7 +140,7 @@ export const STATIC_CURATED_RELEASES: CuratedRelease[] = [
     version: "v2.4.0",
     title: "Platform Security Hardening & Durable Bot Dispatch Engine",
     release_date: "2026-10-22",
-    badge: "LATEST",
+    badge: "STABLE",
     summary:
       "Comprehensive ecosystem upgrade introducing server-side authorization, edge security middleware, live Discord Bot queue delivery replacing legacy webhooks, and the new Applications Review Console.",
     products: ["Support Bot", "Platform", "Dashboard"],
