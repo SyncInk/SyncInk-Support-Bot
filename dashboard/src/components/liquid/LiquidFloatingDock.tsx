@@ -42,6 +42,23 @@ export function LiquidFloatingDock() {
     pathname.startsWith("/lab/") ||
     pathname === "/login";
   const [collapsed, setCollapsed] = useState(true);
+  const [isSignedIn, setIsSignedIn] = useState(false);
+
+  // Same session check as the homepage CTA so the console item does not
+  // read "Console (sign in)" for signed-in users.
+  useEffect(() => {
+    let mounted = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data = await res.json();
+        if (mounted) setIsSignedIn(Boolean(data.authenticated && data.user));
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   // Fade the dock out while the page is scrolling so it never sits on top of
   // content/controls the user is trying to read or tap; it returns when idle.
@@ -122,7 +139,7 @@ export function LiquidFloatingDock() {
               priority={3}
               bezelWidth={20}
               glassThickness={64}
-              className="px-2.5 py-1.5 rounded-full flex items-center gap-1 overflow-x-auto no-scrollbar max-w-[calc(100vw-3rem)]"
+              className="quick-nav-dock px-2.5 py-1.5 rounded-full flex items-center gap-1 overflow-x-auto no-scrollbar max-w-[calc(100vw-3rem)]"
             >
               <LayoutGroup id="floating-quick-nav">
                 <div
@@ -167,7 +184,13 @@ export function LiquidFloatingDock() {
                           />
                         )}
                         <Icon className={`relative z-10 w-3.5 h-3.5 ${item.accent}`} />
-                        <span className="relative z-10 lg-crisp-text">{item.label}</span>
+                        <span className="relative z-10 lg-crisp-text whitespace-nowrap">
+                          {item.id === "console"
+                            ? isSignedIn
+                              ? "Open Console"
+                              : "Console (sign in)"
+                            : item.label}
+                        </span>
                       </Link>
                     );
                   })}

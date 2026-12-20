@@ -516,6 +516,17 @@ html {
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
 }
 
+/* Expanded Quick nav dock: near-opaque like the header capsule so card
+   text behind it never ghosts through the labels (liquid-glass capsule
+   tint alone is ~0.22 alpha). */
+.quick-nav-dock {
+  background:
+    radial-gradient(95% 120% at 28% 22%, rgba(255, 255, 255, 0.08) 0%, transparent 55%),
+    linear-gradient(168deg, rgba(16, 18, 34, 0.96) 0%, rgba(7, 9, 17, 0.96) 100%);
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+}
+
 /* Sticky sub-bars (About/Updates jump strips, security mobile header):
    opaque so scrolled text cannot collide with bar text. */
 .sticky-subbar {
