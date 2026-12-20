@@ -81,7 +81,7 @@ function FeatureItem({
   return (
     <LiquidGlass
       variant="matte"
-      className="p-3.5 rounded-xl space-y-1.5 select-none hover:border-white/[0.15] transition-colors"
+      className="premium-card p-3.5 rounded-xl space-y-1.5 select-none hover:border-white/[0.15]"
     >
       <div className="relative z-10 flex items-center gap-2.5">
         <div className={`w-7 h-7 rounded-lg ${iconBg} border border-white/[0.12] flex items-center justify-center shrink-0`}>
@@ -214,16 +214,21 @@ export default function HomePage() {
            ═════════════════════════════════════════════════════════════ */}
         <section className="relative pt-16 sm:pt-24 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
 
-          <div className="text-center relative z-10">
-            <h1 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-semibold text-white tracking-tight leading-[1.14] max-w-3xl mx-auto mb-4">
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center relative z-10"
+          >
+            <h1 className="text-[1.7rem] min-[420px]:text-3xl sm:text-5xl lg:text-[3.25rem] font-semibold text-white tracking-tight leading-[1.14] max-w-3xl mx-auto mb-4 text-balance">
               Discord infrastructure engineered for high-velocity communities
             </h1>
 
-            <p className="text-sm sm:text-base text-text-mid max-w-xl mx-auto leading-relaxed mb-8">
+            <p className="text-sm sm:text-base text-text-mid max-w-xl mx-auto leading-relaxed mb-8 text-pretty">
               Private-thread ticketing, ephemeral voice generation, 24/7 high-fidelity 48kHz Opus radio streaming with Audia AI, and autonomous support server defense.
             </p>
 
-            <div className="flex flex-wrap items-center justify-center gap-3">
+            <div className="flex flex-col min-[420px]:flex-row items-stretch min-[420px]:items-center justify-center gap-2.5 sm:gap-3 max-w-md min-[420px]:max-w-none mx-auto">
               <LiquidButton
                 href="#bots"
                 tone="primary"
@@ -231,8 +236,8 @@ export default function HomePage() {
                 bezelWidth={18}
                 glassThickness={68}
                 priority={3}
-                magnetic={0.2}
-                className="h-11 px-6 rounded-full font-medium text-sm"
+                magnetic={0.1}
+                className="h-11 px-5 sm:px-6 rounded-full font-medium text-sm whitespace-nowrap min-w-0"
               >
                 <span>Explore bots</span>
                 <ChevronRight className="w-4 h-4 text-brand-100" />
@@ -245,8 +250,8 @@ export default function HomePage() {
                 bezelWidth={18}
                 glassThickness={68}
                 priority={3}
-                magnetic={0.2}
-                className="h-11 px-6 rounded-full text-slate-100 font-medium text-sm"
+                magnetic={0.1}
+                className="h-11 px-5 sm:px-6 rounded-full text-slate-100 font-medium text-sm whitespace-nowrap min-w-0"
               >
                 <Layers className="w-4 h-4 text-sky-300" />
                 <span>Console (sign in)</span>
@@ -254,14 +259,14 @@ export default function HomePage() {
             </div>
 
             <LiquidPhysicsStage />
-          </div>
+          </motion.div>
         </section>
 
         {/* ═════════════════════════════════════════════════════════════
            SYSTEM & SHIELD STATUS (Quiet Matte Panel)
            ═════════════════════════════════════════════════════════════ */}
         <section id="telemetry" className="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto mb-16">
-          <LiquidGlass ref={statusSectionRef as any} variant="matte" className="p-5 sm:p-6 rounded-2xl">
+          <LiquidGlass ref={statusSectionRef as any} variant="matte" className="premium-card p-5 sm:p-6 rounded-2xl">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.07] relative z-10">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-400/20 flex items-center justify-center text-slate-200 shrink-0">
@@ -397,7 +402,7 @@ export default function HomePage() {
           </div>
 
           {/* ─── BOT 1: TICKET BOT ─────────────────────────────────── */}
-          <LiquidGlass id="ticket-bot" variant="matte" className="rounded-2xl overflow-hidden scroll-mt-28">
+          <LiquidGlass id="ticket-bot" variant="matte" className="premium-card rounded-2xl overflow-hidden scroll-mt-28">
             <div className="p-6 sm:p-8 relative z-10">
               {/* Header row */}
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
@@ -433,7 +438,7 @@ export default function HomePage() {
                     external
                     tone="primary"
                     physicsGroup="bot1-cta"
-                    className="flex-1 lg:flex-initial h-9 px-4 rounded-full font-medium text-xs"
+                    className="flex-1 basis-[calc(50%-0.3125rem)] lg:basis-auto lg:flex-initial min-w-0 h-9 px-3 sm:px-4 rounded-full font-medium text-[11px] sm:text-xs whitespace-nowrap"
                   >
                     <ExternalLink className="w-3.5 h-3.5 text-blue-100" />
                     <span>Invite bot</span>
@@ -442,7 +447,7 @@ export default function HomePage() {
                     href="/dashboard/tickets"
                     tone="glass"
                     physicsGroup="bot1-cta"
-                    className="flex-1 lg:flex-initial h-9 px-4 rounded-full font-medium text-xs"
+                    className="flex-1 basis-[calc(50%-0.3125rem)] lg:basis-auto lg:flex-initial min-w-0 h-9 px-3 sm:px-4 rounded-full font-medium text-[11px] sm:text-xs whitespace-nowrap"
                   >
                     <span>Dashboard (sign in)</span>
                   </LiquidButton>
@@ -506,7 +511,7 @@ export default function HomePage() {
           </LiquidGlass>
 
           {/* ─── BOT 2: VOICE BOT ──────────────────────────────────── */}
-          <LiquidGlass id="voice-bot" variant="matte" className="rounded-2xl overflow-hidden scroll-mt-28">
+          <LiquidGlass id="voice-bot" variant="matte" className="premium-card rounded-2xl overflow-hidden scroll-mt-28">
             <div className="p-6 sm:p-8 relative z-10">
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
                 <div className="flex items-start sm:items-center gap-4">
@@ -541,7 +546,7 @@ export default function HomePage() {
                     external
                     tone="cyan"
                     physicsGroup="bot2-cta"
-                    className="flex-1 lg:flex-initial h-9 px-4 rounded-full font-medium text-xs"
+                    className="flex-1 basis-[calc(50%-0.3125rem)] lg:basis-auto lg:flex-initial min-w-0 h-9 px-3 sm:px-4 rounded-full font-medium text-[11px] sm:text-xs whitespace-nowrap"
                   >
                     <ExternalLink className="w-3.5 h-3.5 text-cyan-100" />
                     <span>Invite bot</span>
@@ -550,7 +555,7 @@ export default function HomePage() {
                     href="/dashboard"
                     tone="glass"
                     physicsGroup="bot2-cta"
-                    className="flex-1 lg:flex-initial h-9 px-4 rounded-full font-medium text-xs"
+                    className="flex-1 basis-[calc(50%-0.3125rem)] lg:basis-auto lg:flex-initial min-w-0 h-9 px-3 sm:px-4 rounded-full font-medium text-[11px] sm:text-xs whitespace-nowrap"
                   >
                     <span>Dashboard (sign in)</span>
                   </LiquidButton>
@@ -584,7 +589,7 @@ export default function HomePage() {
           </LiquidGlass>
 
           {/* ─── BOT 3: SYNCINK RADIO (POWERED BY AUDIA AI) ────────────────── */}
-          <LiquidGlass id="radio-bot" variant="matte" className="rounded-2xl overflow-hidden scroll-mt-28">
+          <LiquidGlass id="radio-bot" variant="matte" className="premium-card rounded-2xl overflow-hidden scroll-mt-28">
             <div className="p-6 sm:p-8 relative z-10">
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
                 <div className="flex items-start sm:items-center gap-4">
@@ -640,13 +645,13 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 w-full lg:w-auto shrink-0">
+                <div className="grid grid-cols-2 lg:flex lg:flex-nowrap items-center gap-2 w-full lg:w-auto shrink-0">
                   <LiquidButton
                     href={SYNCINK_INVITE_URLS.radio}
                     external
                     tone="primary"
                     physicsGroup="bot3-cta"
-                    className="flex-1 lg:flex-initial h-9 px-4 rounded-full font-medium text-xs whitespace-nowrap shrink-0"
+                    className="min-w-0 lg:flex-initial h-9 px-3 rounded-full font-medium text-[11px] sm:text-xs whitespace-nowrap"
                   >
                     <ExternalLink className="w-3.5 h-3.5 text-slate-100 shrink-0" />
                     <span>Invite bot</span>
@@ -655,7 +660,7 @@ export default function HomePage() {
                     href="/dashboard/radio"
                     tone="glass"
                     physicsGroup="bot3-cta"
-                    className="flex-1 lg:flex-initial h-9 px-3.5 rounded-full font-medium text-xs whitespace-nowrap shrink-0"
+                    className="min-w-0 lg:flex-initial h-9 px-3 rounded-full font-medium text-[11px] sm:text-xs whitespace-nowrap"
                   >
                     <Radio className="w-3.5 h-3.5 text-purple-300 shrink-0" />
                     <span>Dashboard (sign in)</span>
@@ -664,7 +669,7 @@ export default function HomePage() {
                     href="/audia"
                     tone="glass"
                     physicsGroup="bot3-cta"
-                    className="flex-1 lg:flex-initial h-9 px-3.5 rounded-full font-medium text-xs text-purple-200 whitespace-nowrap shrink-0"
+                    className="min-w-0 lg:flex-initial h-9 px-3 rounded-full font-medium text-[11px] sm:text-xs text-purple-200 whitespace-nowrap"
                   >
                     <FileText className="w-3.5 h-3.5 text-purple-300 shrink-0" />
                     <span>Spec</span>
@@ -673,7 +678,7 @@ export default function HomePage() {
                     href="/updates"
                     tone="ghost"
                     physicsGroup="bot3-cta"
-                    className="flex-1 lg:flex-initial h-9 px-3.5 rounded-full font-medium text-xs whitespace-nowrap shrink-0"
+                    className="min-w-0 lg:flex-initial h-9 px-3 rounded-full font-medium text-[11px] sm:text-xs whitespace-nowrap"
                   >
                     <span>Changelog</span>
                   </LiquidButton>
@@ -815,7 +820,7 @@ export default function HomePage() {
           </LiquidGlass>
 
           {/* ─── BOT 4: SUPPORT & SECURITY BOT ─────────────────────── */}
-          <LiquidGlass id="security-bot" variant="matte" className="rounded-2xl overflow-hidden scroll-mt-28">
+          <LiquidGlass id="security-bot" variant="matte" className="premium-card rounded-2xl overflow-hidden scroll-mt-28">
             <div className="p-6 sm:p-8 relative z-10">
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
                 <div className="flex items-start sm:items-center gap-4">
@@ -850,7 +855,7 @@ export default function HomePage() {
                     href="/dashboard/security"
                     tone="primary"
                     physicsGroup="bot4-cta"
-                    className="flex-1 lg:flex-initial h-9 px-4 rounded-full font-medium text-xs"
+                    className="flex-1 lg:flex-initial min-w-0 h-9 px-3 sm:px-4 rounded-full font-medium text-[11px] sm:text-xs whitespace-nowrap"
                   >
                     <Shield className="w-3.5 h-3.5" />
                     <span>Security Console (sign in)</span>
@@ -941,7 +946,7 @@ export default function HomePage() {
           {/* ═════════════════════════════════════════════════════════
              RECRUITMENT CTA
              ═════════════════════════════════════════════════════════ */}
-          <LiquidGlass variant="matte" className="rounded-2xl p-8 sm:p-12 text-center">
+          <LiquidGlass variant="matte" className="premium-card rounded-2xl p-6 sm:p-12 text-center">
             <div className="max-w-lg mx-auto space-y-4 relative z-10">
               <div className="w-11 h-11 rounded-xl bg-blue-500/10 border border-blue-400/20 flex items-center justify-center mx-auto text-blue-300">
                 <Users className="w-5 h-5" />
@@ -953,7 +958,7 @@ export default function HomePage() {
                 Passionate about community moderation or bot development? Apply through
                 our portal with your Discord account in under two minutes.
               </p>
-              <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+              <div className="pt-2 flex flex-col min-[420px]:flex-row items-stretch min-[420px]:items-center justify-center gap-2.5 sm:gap-3">
                 <LiquidButton
                   href="/apply"
                   tone="primary"
