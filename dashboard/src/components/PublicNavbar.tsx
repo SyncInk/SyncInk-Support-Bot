@@ -656,13 +656,13 @@ export function PublicNavbar() {
   return (
     <header
       aria-hidden={headerHidden || undefined}
-      className={`sticky top-2.5 sm:top-3 z-50 w-full px-3 sm:px-5 lg:px-8 pointer-events-none transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`sticky top-2.5 sm:top-3 z-50 w-full px-3 sm:px-4 lg:px-6 pointer-events-none transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         headerHidden ? "-translate-y-[140%] opacity-0" : "opacity-100"
       }`}
     >
       <div
         ref={headerShellRef}
-        className={`mx-auto relative transition-[max-width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`mx-auto relative w-full min-w-0 transition-[max-width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           headerHidden ? "pointer-events-none" : "pointer-events-auto"
         } ${scrolled ? "max-w-6xl" : "max-w-7xl"}`}
         onBlur={handleNavContainerBlur}
@@ -677,7 +677,7 @@ export function PublicNavbar() {
           bezelWidth={20}
           glassThickness={62}
           blurPx={0.8}
-          className={`rounded-full px-3 sm:px-4 lg:px-5 flex items-center justify-between gap-2 transition-[height,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`rounded-full px-3 sm:px-4 xl:px-5 flex items-center justify-between gap-2 min-w-0 transition-[height,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             scrolled ? "h-12 sm:h-[52px]" : "h-14 sm:h-[60px]"
           }`}
         >
@@ -702,7 +702,7 @@ export function PublicNavbar() {
                 <span className="text-sm lg:text-base font-semibold text-[var(--text-hi)] tracking-tight group-hover:text-brand-200 transition-colors">
                   SyncInk
                 </span>
-                <span className="hidden lg:inline-flex px-2 py-0.5 text-[10px] font-mono font-medium bg-white/[0.06] text-[var(--text-mid)] border border-white/[0.12] rounded-full">
+                <span className="hidden xl:inline-flex px-2 py-0.5 text-[10px] font-mono font-medium bg-white/[0.06] text-[var(--text-mid)] border border-white/[0.12] rounded-full">
                   .site
                 </span>
               </div>
@@ -710,7 +710,7 @@ export function PublicNavbar() {
           </div>
 
           {/* CENTER: UNIFIED SLIDING-PILL NAV + MEGA MENU TRIGGERS */}
-          <div ref={megaWrapperRef} className="hidden md:flex items-center relative z-10">
+          <div ref={megaWrapperRef} className="hidden lg:flex items-center relative z-10 min-w-0">
             <nav aria-label="Primary navigation">
               <LayoutGroup id="syncink-navbar-pills">
                 <div
@@ -743,7 +743,7 @@ export function PublicNavbar() {
                       }
                     }}
                     onKeyDown={(e) => handleTopNavKeyDown(0, e, "bots")}
-                    className={`relative z-10 inline-flex items-center gap-1 px-3 lg:px-4 min-h-[36px] py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
+                    className={`relative z-10 inline-flex items-center gap-1 px-2.5 xl:px-4 min-h-[36px] py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
                       routeActiveId === "bots" || hoverPillId === "bots"
                         ? "text-[var(--text-hi)]"
                         : "text-[var(--text-mid)] hover:text-[var(--text-hi)]"
@@ -784,7 +784,7 @@ export function PublicNavbar() {
                       scheduleClose();
                     }}
                     onKeyDown={(e) => handleTopNavKeyDown(1, e)}
-                    className={`relative z-10 inline-flex items-center px-3 lg:px-4 min-h-[36px] py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
+                    className={`relative z-10 inline-flex items-center px-2.5 xl:px-4 min-h-[36px] py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
                       routeActiveId === "about" || hoverPillId === "about"
                         ? "text-[var(--text-hi)]"
                         : "text-[var(--text-mid)] hover:text-[var(--text-hi)]"
@@ -820,7 +820,7 @@ export function PublicNavbar() {
                       scheduleClose();
                     }}
                     onKeyDown={(e) => handleTopNavKeyDown(2, e)}
-                    className={`relative z-10 inline-flex items-center px-3 lg:px-4 min-h-[36px] py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
+                    className={`relative z-10 inline-flex items-center px-2.5 xl:px-4 min-h-[36px] py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
                       routeActiveId === "updates" || hoverPillId === "updates"
                         ? "text-[var(--text-hi)]"
                         : "text-[var(--text-mid)] hover:text-[var(--text-hi)]"
@@ -856,7 +856,7 @@ export function PublicNavbar() {
                       scheduleClose();
                     }}
                     onKeyDown={(e) => handleTopNavKeyDown(3, e)}
-                    className={`relative z-10 inline-flex items-center px-3 lg:px-4 min-h-[36px] py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
+                    className={`relative z-10 inline-flex items-center px-2.5 xl:px-4 min-h-[36px] py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
                       routeActiveId === "apply" || hoverPillId === "apply"
                         ? "text-[var(--text-hi)]"
                         : "text-[var(--text-mid)] hover:text-[var(--text-hi)]"
@@ -907,7 +907,7 @@ export function PublicNavbar() {
                       }
                     }}
                     onKeyDown={(e) => handleTopNavKeyDown(4, e, "resources")}
-                    className={`relative z-10 inline-flex items-center gap-1 px-3 lg:px-4 min-h-[36px] py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
+                    className={`relative z-10 inline-flex items-center gap-1 px-2.5 xl:px-4 min-h-[36px] py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-[color,transform] duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-300)] touch-manipulation ${
                       routeActiveId === "resources" || hoverPillId === "resources"
                         ? "text-[var(--text-hi)]"
                         : "text-[var(--text-mid)] hover:text-[var(--text-hi)]"
@@ -942,18 +942,18 @@ export function PublicNavbar() {
           </div>
 
           {/* RIGHT: ACCOUNT & CONSOLE ACTIONS */}
-          <div className="hidden md:flex items-center gap-1.5 lg:gap-2 relative z-10 shrink-0">
+          <div className="hidden lg:flex items-center gap-1.5 xl:gap-2 relative z-10 shrink-0">
             <LiquidButton
               href="/dashboard"
               tone="glass"
               bezelWidth={18}
               glassThickness={56}
-              magnetic={0.14}
-              className="px-2.5 lg:px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0"
+              magnetic={0.06}
+              className="h-9 !min-h-[36px] px-2.5 xl:px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0"
             >
               <Layers className="w-3.5 h-3.5 text-sky-400 shrink-0" />
               <span>
-                <span className="hidden lg:inline">Multi-Bot </span>
+                <span className="hidden xl:inline">Multi-Bot </span>
                 <span>Console</span>
                 <span className="sr-only"> (sign in required)</span>
               </span>
@@ -962,10 +962,10 @@ export function PublicNavbar() {
             {authLoading ? (
               <span
                 aria-busy="true"
-                className="inline-flex items-center justify-center h-8 min-w-[5.5rem] lg:min-w-[10.5rem] px-3 lg:px-3.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 text-[var(--text-mid)] bg-white/[0.04] border border-white/[0.08] animate-pulse"
+                className="inline-flex items-center justify-center h-8 min-w-[5.5rem] xl:min-w-[10.5rem] px-3 lg:px-3.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 text-[var(--text-mid)] bg-white/[0.04] border border-white/[0.08] animate-pulse"
               >
-                <span className="hidden lg:inline">Sign in with Discord</span>
-                <span className="lg:hidden">Sign in</span>
+                <span className="hidden xl:inline">Sign in with Discord</span>
+                <span className="xl:hidden">Sign in</span>
               </span>
             ) : currentUser ? (
               <div className="relative" ref={userMenuRef}>
@@ -997,7 +997,7 @@ export function PublicNavbar() {
                     </div>
                   )}
 
-                  <span className="text-xs font-semibold text-[var(--text-hi)] max-w-[96px] lg:max-w-[140px] truncate">
+                  <span className="text-xs font-semibold text-[var(--text-hi)] max-w-[80px] xl:max-w-[140px] truncate">
                     {greeting || currentUser.username}
                   </span>
 
@@ -1094,20 +1094,20 @@ export function PublicNavbar() {
               <LiquidButton
                 href="/api/auth/discord"
                 tone="primary"
-                magnetic={0.16}
-                className="px-3 lg:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0"
+                magnetic={0.06}
+                className="h-9 !min-h-[36px] px-3 xl:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0"
               >
                 <svg className="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
                 </svg>
-                <span className="hidden lg:inline">Sign in with Discord</span>
-                <span className="lg:hidden">Sign in</span>
+                <span className="hidden xl:inline">Sign in with Discord</span>
+                <span className="xl:hidden">Sign in</span>
               </LiquidButton>
             )}
           </div>
 
           {/* MOBILE RIGHT ACTIONS (>= 44px touch targets) */}
-          <div className="flex md:hidden items-center gap-2 relative z-10">
+          <div className="flex lg:hidden items-center gap-2 relative z-10 shrink-0">
             {authLoading && (
               <span
                 aria-busy="true"
@@ -1142,7 +1142,7 @@ export function PublicNavbar() {
         <AnimatePresence>
           {openMega && (
             <div
-              className="hidden md:flex justify-center pt-2.5 absolute left-0 right-0 top-full z-50 pointer-events-auto"
+              className="hidden lg:flex justify-center pt-2.5 absolute left-0 right-0 top-full z-50 pointer-events-auto px-4"
               onMouseEnter={cancelClose}
               onMouseLeave={scheduleClose}
             >
@@ -1483,7 +1483,7 @@ export function PublicNavbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
             transition={prefersReduced ? { duration: 0.14 } : spring.liquid}
-            className="md:hidden fixed inset-0 z-[70] pointer-events-auto bg-[#060812]/90 backdrop-blur-2xl flex flex-col"
+            className="lg:hidden fixed inset-0 z-[70] pointer-events-auto bg-[#060812]/90 backdrop-blur-2xl flex flex-col"
           >
             {/* Top Sheet Header */}
             <div className="px-4 h-16 border-b border-white/[0.08] flex items-center justify-between shrink-0">
