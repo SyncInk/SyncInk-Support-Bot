@@ -2234,8 +2234,19 @@ export default function NativeTicketDashboardPage() {
                       (snapshot?.stats?.staffActivity || []).map((item: any, i: number) => (
                         <div key={i} className="staff-row">
                           <div>
-                            <strong>{item.name || item.actorId}</strong>
-                            <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>{item.actions || item.total || 0} ticket actions performed</div>
+                            <strong>
+                              {item.name && !/^\d{15,}$/.test(String(item.name))
+                                ? item.name
+                                : "Staff member"}
+                            </strong>
+                            <div style={{ fontSize: "12px", color: "var(--text-muted)" }}>
+                              {item.actions || item.total || 0} ticket actions performed
+                              {item.actorId ? (
+                                <span style={{ fontFamily: "monospace", opacity: 0.75 }}>
+                                  {" "}• Discord ID: {item.actorId}
+                                </span>
+                              ) : null}
+                            </div>
                           </div>
                           <span className="role-badge staff">Staff</span>
                         </div>
@@ -2658,7 +2669,7 @@ export default function NativeTicketDashboardPage() {
                           type="text"
                           className="text-input"
                           value={cat.emoji || ""}
-                          placeholder="e.g. 1513336781263732836 or 🎫"
+                          placeholder="e.g. 123456789012345678 or 🎫"
                           onChange={(e) => {
                             const next = [...categories];
                             next[idx].emoji = e.target.value;
@@ -2896,14 +2907,6 @@ export default function NativeTicketDashboardPage() {
                       Browse and view complete Discord chat transcripts with attachments and author logs.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    className="action-button tone-primary"
-                    disabled={busy}
-                    onClick={() => handleSaveSettings({ transcriptChannelId }, "Transcript destination saved")}
-                  >
-                    <Save size={15} /> Save transcript channel
-                  </button>
                 </div>
 
                 <section className="section-card">
@@ -2912,6 +2915,14 @@ export default function NativeTicketDashboardPage() {
                       <h2>Transcript destination channel</h2>
                       <p>If empty, transcripts fall back to the ticket log channel.</p>
                     </div>
+                    <button
+                      type="button"
+                      className="action-button tone-primary"
+                      disabled={busy}
+                      onClick={() => handleSaveSettings({ transcriptChannelId }, "Transcript destination saved")}
+                    >
+                      <Save size={15} /> Save transcript channel
+                    </button>
                   </div>
                   <div className="field">
                     <select

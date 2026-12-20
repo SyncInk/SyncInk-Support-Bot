@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
@@ -333,6 +333,11 @@ export default function AudiaSpecPage() {
   const [readingProgress, setReadingProgress] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // Reader pill appears only after scrolling past the hero and hides again
+  // on scroll-up (when the main header returns) so the two pills can never
+  // occupy the same space or visually merge.
+  const [readerPillVisible, setReaderPillVisible] = useState(false);
+  const lastScrollYRef = useRef<number | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const activeSectionMeta = SECTIONS.find((s) => s.id === activeSection);
 
@@ -372,6 +377,22 @@ export default function AudiaSpecPage() {
       setReadingProgress(Math.min(100, Math.max(0, currentProgress)));
       setShowBackToTop(window.scrollY > 480);
 
+      const y = window.scrollY;
+      const lastY = lastScrollYRef.current;
+      lastScrollYRef.current = y;
+      if (y < 280) {
+        setReaderPillVisible(false);
+      } else if (lastY === null) {
+        // Reload / anchor jump landing deep in the document.
+        setReaderPillVisible(y > 320);
+      } else if (y - lastY > 4 && y > 320) {
+        setReaderPillVisible(true);
+      } else if (y - lastY < -12) {
+        // Scrolling up: main header returns, reader pill gets out of its way.
+        setReaderPillVisible(false);
+        setMobileMenuOpen(false);
+      }
+
       // Detect active section
       const sectionElements = SECTIONS.map((sec) => document.getElementById(sec.id));
       const scrollPosition = window.scrollY + 180;
@@ -404,7 +425,7 @@ export default function AudiaSpecPage() {
       <PublicNavbar />
 
       {/* ─── STICKY READING PROGRESS BAR ─────────────────────────────── */}
-      <div className="fixed top-0 left-0 right-0 h-[2px] bg-transparent z-50 pointer-events-none">
+      <div className="fixed top-0 left-0 right-0 h-[3px] bg-white/[0.04] z-[60] pointer-events-none">
         <div
           className="h-full bg-gradient-to-r from-purple-400 via-cyan-300 to-indigo-400 transition-all duration-150 ease-out"
           style={{ width: `${readingProgress}%` }}
@@ -414,7 +435,12 @@ export default function AudiaSpecPage() {
       {/* ─── STICKY EDITORIAL SUB-NAVBAR ─────────────────────────────── */}
       <nav
         aria-label="Document Reader Navigation"
-        className="sticky top-2.5 sm:top-3 z-30 px-3 sm:px-6 py-1.5"
+        aria-hidden={!readerPillVisible || undefined}
+        className={`fixed top-2.5 sm:top-3 left-0 right-0 z-40 px-3 sm:px-6 py-1.5 transition-[transform,opacity,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          readerPillVisible
+            ? "translate-y-0 opacity-100 visible"
+            : "-translate-y-[180%] opacity-0 invisible pointer-events-none"
+        }`}
       >
         {/* Compact reader pill: sized to its content, not the full column */}
         <div className="audia-reader-pill w-fit max-w-full mx-auto liquid-glass-capsule lg-chromatic rounded-full pl-2.5 pr-1.5 py-1.5 flex items-center gap-2 sm:gap-3 text-xs shadow-[0_12px_32px_-16px_rgba(0,0,0,0.8)]">
@@ -469,7 +495,7 @@ export default function AudiaSpecPage() {
             <LiquidButton
               onClick={handleShare}
               tone="purple"
-              className="h-7 px-2.5 sm:px-3 rounded-full font-medium text-[11px]"
+              className="h-7 !min-h-[28px] px-2.5 sm:px-3 rounded-full font-medium text-[11px] shrink-0"
               aria-label="Share this specification"
             >
               {copiedLink ? (
@@ -518,11 +544,11 @@ export default function AudiaSpecPage() {
         </AnimatePresence>
       </nav>
 
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {/* ========================================================= */}
         {/* HERO SECTION — UNIFIED CENTER-ALIGNED EDITORIAL DESIGN   */}
         {/* ========================================================= */}
-        <header className="relative pt-8 sm:pt-14 pb-14 sm:pb-20 border-b border-white/[0.07] mb-12 sm:mb-16 text-center">
+        <header className="relative pt-4 sm:pt-6 pb-10 sm:pb-14 border-b border-white/[0.07] mb-10 sm:mb-12 text-center">
 
           <motion.div
             variants={heroContainerVariants}
@@ -684,7 +710,7 @@ export default function AudiaSpecPage() {
                   {item.num}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <span className="font-semibold text-[#F8F8FC] group-hover:text-purple-300 transition-colors line-clamp-1">
+                  <span className="font-semibold text-[#F8F8FC] group-hover:text-purple-300 transition-colors line-clamp-2 leading-snug">
                     {item.title}
                   </span>
                 </div>

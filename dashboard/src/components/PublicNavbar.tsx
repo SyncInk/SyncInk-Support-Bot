@@ -234,6 +234,7 @@ export function PublicNavbar() {
   const [currentUser, setCurrentUser] = useState<AuthenticatedUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [greeting, setGreeting] = useState("");
+  const [avatarError, setAvatarError] = useState(false);
 
   const lastScrollYRef = useRef(0);
   const headerShellRef = useRef<HTMLDivElement>(null);
@@ -677,7 +678,7 @@ export function PublicNavbar() {
           bezelWidth={20}
           glassThickness={62}
           blurPx={0.8}
-          className={`rounded-full px-3 sm:px-4 xl:px-5 flex items-center justify-between gap-2 min-w-0 transition-[height,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`site-header-capsule rounded-full px-3 sm:px-4 xl:px-5 flex items-center justify-between gap-2 min-w-0 transition-[height,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             scrolled ? "h-12 sm:h-[52px]" : "h-14 sm:h-[60px]"
           }`}
         >
@@ -953,7 +954,7 @@ export function PublicNavbar() {
             >
               <Layers className="w-3.5 h-3.5 text-sky-400 shrink-0" />
               <span>
-                <span className="hidden xl:inline">Multi-Bot </span>
+                <span className="hidden 2xl:inline">Multi-Bot </span>
                 <span>Console</span>
                 <span className="sr-only"> (sign in required)</span>
               </span>
@@ -983,13 +984,14 @@ export function PublicNavbar() {
                   aria-expanded={userDropdownOpen}
                   aria-haspopup="menu"
                 >
-                  {avatarUrl ? (
+                  {avatarUrl && !avatarError ? (
                     <Image
                       src={avatarUrl}
                       alt={`${currentUser.username} avatar`}
                       width={24}
                       height={24}
-                      className="w-6 h-6 rounded-full object-cover ring-1 ring-white/25 shrink-0"
+                      onError={() => setAvatarError(true)}
+                      className="w-6 h-6 rounded-full object-cover ring-1 ring-white/25 shrink-0 bg-gradient-to-br from-brand-500/60 to-purple-700/60"
                     />
                   ) : (
                     <div className="w-6 h-6 rounded-full bg-brand-600/40 text-brand-100 flex items-center justify-center text-xs font-bold shrink-0">
@@ -997,12 +999,19 @@ export function PublicNavbar() {
                     </div>
                   )}
 
-                  <span className="text-xs font-semibold text-[var(--text-hi)] max-w-[80px] xl:max-w-[140px] truncate">
-                    {greeting || currentUser.username}
+                  <span className="text-xs font-semibold text-[var(--text-hi)] max-w-[96px] xl:max-w-[150px] 2xl:max-w-[190px] truncate">
+                    <span className="hidden 2xl:inline">
+                      {greeting ? `${greeting.split(",")[0]}, ` : ""}
+                    </span>
+                    <span>
+                      {(currentUser.global_name || currentUser.username).length > 14
+                        ? `${(currentUser.global_name || currentUser.username).slice(0, 14)}…`
+                        : currentUser.global_name || currentUser.username}
+                    </span>
                   </span>
 
                   {isOwnerUser && (
-                    <span className="hidden xl:inline-flex px-1.5 py-0.5 rounded-full text-[10px] font-mono font-medium uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                    <span className="hidden xl:inline-flex px-1.5 py-0.5 rounded-full text-[10px] font-mono font-medium uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
                       Owner
                     </span>
                   )}
@@ -1176,7 +1185,7 @@ export function PublicNavbar() {
                   aria-hidden="true"
                   animate={{ x: caretOffsetX }}
                   transition={prefersReduced ? { duration: 0.05 } : spring.liquid}
-                  className="pointer-events-none absolute -top-[7px] left-1/2 -ml-[7px] w-3.5 h-3.5 rotate-45 rounded-tl-[4px] bg-[#141834] border-l border-t border-white/25"
+                  className="pointer-events-none absolute -top-[6px] left-1/2 -ml-[7px] w-3.5 h-3.5 rotate-45 rounded-tl-[4px] bg-[#101222] border-l border-t border-white/25"
                 />
 
                 {openMega === "bots" ? (
@@ -1415,7 +1424,7 @@ export function PublicNavbar() {
 
                       {/* Column 3: Featured Audia AI Card */}
                       <motion.div variants={columnReveal} data-mega-col="true" className="col-span-4 flex">
-                        <div className="w-full rounded-2xl border border-brand-300/25 bg-gradient-to-br from-brand-500/18 via-brand-700/12 to-black/40 p-4 flex flex-col justify-between">
+                        <div className="w-full self-start rounded-2xl border border-brand-300/25 bg-gradient-to-br from-brand-500/18 via-brand-700/12 to-black/40 p-4 flex flex-col gap-4">
                           <div className="space-y-3">
                             <div className="flex items-center justify-between">
                               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-brand-500/25 text-brand-100 border border-brand-300/30">
@@ -1442,7 +1451,7 @@ export function PublicNavbar() {
                             </p>
                           </div>
 
-                          <div className="pt-4 grid grid-cols-2 gap-2">
+                          <div className="grid grid-cols-2 gap-2">
                             <Link
                               href="/audia"
                               data-mega-item="true"

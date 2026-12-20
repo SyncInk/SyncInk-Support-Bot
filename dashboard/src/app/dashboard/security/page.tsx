@@ -1105,9 +1105,12 @@ export default function DashboardPage() {
   // Filtered Incidents
   const filteredIncidents = useMemo(() => {
     if (!data?.incidents) return [];
-    if (!incidentSearch.trim()) return data.incidents;
+    const sorted = [...data.incidents].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+    if (!incidentSearch.trim()) return sorted;
     const q = incidentSearch.toLowerCase();
-    return data.incidents.filter(
+    return sorted.filter(
       (inc) =>
         inc.module?.toLowerCase().includes(q) ||
         inc.action_taken?.toLowerCase().includes(q) ||
@@ -1286,7 +1289,7 @@ export default function DashboardPage() {
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-card border border-border shadow-glow overflow-hidden">
                 <img
-                  src="https://files.catbox.moe/74l9su.png"
+                  src="/syncink-support-logo.png"
                   alt="SyncInk Logo"
                   className="h-8 w-8 object-contain"
                 />
@@ -1543,7 +1546,7 @@ export default function DashboardPage() {
       {/* ========================================================= */}
       {/* MOBILE COMPACT TOP BAR (< lg) */}
       {/* ========================================================= */}
-      <header className="lg:hidden sticky top-2 z-40 mx-3 mt-2 rounded-full liquid-glass liquid-glass-capsule lg-chromatic px-4 py-2.5 flex items-center justify-between">
+      <header className="lg:hidden sticky top-2 z-40 mx-3 mt-2 rounded-full sticky-subbar lg-chromatic px-4 py-2.5 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => setMobileNavOpen(true)}
@@ -1555,7 +1558,7 @@ export default function DashboardPage() {
 
           <div className="flex items-center gap-2">
             <img
-              src="https://files.catbox.moe/74l9su.png"
+              src="/syncink-support-logo.png"
               alt="SyncInk Logo"
               className="h-7 w-7 object-contain"
             />
@@ -1609,7 +1612,7 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between pb-4 border-b border-border/70">
                 <div className="flex items-center gap-2.5">
                   <img
-                    src="https://files.catbox.moe/74l9su.png"
+                    src="/syncink-support-logo.png"
                     alt="SyncInk Logo"
                     className="h-8 w-8 object-contain"
                   />
@@ -2126,11 +2129,11 @@ export default function DashboardPage() {
                   href="/dashboard/applications"
                   className="glass-card rounded-xl p-3.5 border border-violet-500/30 hover:border-violet-500/60 bg-violet-950/20 hover:bg-violet-950/40 flex items-center justify-between group transition-all col-span-2 sm:col-span-1 shadow-sm"
                 >
-                  <span className="text-xs text-violet-300 font-bold group-hover:text-white transition-colors flex items-center gap-1.5">
+                  <span className="text-xs text-violet-300 font-bold group-hover:text-white transition-colors flex items-center gap-1.5 whitespace-nowrap min-w-0">
                     <FileText className="w-3.5 h-3.5 text-violet-400" />
                     <span>Applications</span>
                   </span>
-                  <span className="font-mono text-[11px] font-bold text-violet-300 bg-violet-500/20 px-2 py-0.5 rounded-md border border-violet-500/30">
+                  <span className="font-mono text-[11px] font-bold text-violet-300 bg-violet-500/20 px-2 py-0.5 rounded-md border border-violet-500/30 whitespace-nowrap shrink-0">
                     Console →
                   </span>
                 </Link>
@@ -2220,9 +2223,9 @@ export default function DashboardPage() {
                   <table className="w-full text-left text-xs text-slate-300">
                     <thead className="bg-surface text-slate-400 uppercase tracking-wider text-[10px] border-b border-border">
                       <tr>
-                        <th className="py-3 px-4">Time</th>
+                        <th className="py-3 px-4">Date / Time</th>
                         <th className="py-3 px-4">Module</th>
-                        <th className="py-3 px-4">Target / Actor ID</th>
+                        <th className="py-3 px-4">Target / Actor</th>
                         <th className="py-3 px-4">Action Taken</th>
                         <th className="py-3 px-4">Severity</th>
                         <th className="py-3 px-4">Details</th>
@@ -2232,15 +2235,37 @@ export default function DashboardPage() {
                       {filteredIncidents.map((inc) => (
                         <tr key={inc.id} className="hover:bg-surface/40 transition-colors">
                           <td className="py-3 px-4 font-mono text-slate-400 whitespace-nowrap">
-                            {new Date(inc.created_at).toLocaleTimeString([], {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                              second: "2-digit",
-                            })}
+                            <div>
+                              {new Date(inc.created_at).toLocaleDateString([], {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              })}
+                            </div>
+                            <div className="text-slate-500">
+                              {new Date(inc.created_at).toLocaleTimeString([], {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                                second: "2-digit",
+                              })}
+                            </div>
                           </td>
                           <td className="py-3 px-4 font-bold text-white">{inc.module}</td>
-                          <td className="py-3 px-4 font-mono text-slate-300">
-                            {inc.user_id === "0" ? "Console / System" : inc.user_id}
+                          <td className="py-3 px-4 text-slate-300">
+                            {inc.user_id === "0" ? (
+                              "Console / System"
+                            ) : (
+                              <>
+                                <div className="font-semibold text-white">
+                                  {members.find((m) => m.id === inc.user_id)?.global_name ||
+                                    members.find((m) => m.id === inc.user_id)?.username ||
+                                    "Discord member"}
+                                </div>
+                                <div className="font-mono text-[10px] text-slate-500">
+                                  Discord ID: {inc.user_id}
+                                </div>
+                              </>
+                            )}
                           </td>
                           <td className="py-3 px-4">
                             <span className="rounded-md bg-surface px-2 py-0.5 font-semibold text-white border border-border">
@@ -2916,7 +2941,7 @@ export default function DashboardPage() {
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. 930306512864280607"
+                      placeholder="e.g. 123456789012345678"
                       value={newModUserId}
                       onChange={(e) => setNewModUserId(e.target.value)}
                       className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-white outline-none focus:border-brand-red"
@@ -3311,7 +3336,7 @@ export default function DashboardPage() {
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. 930306512864280607"
+                      placeholder="e.g. 123456789012345678"
                       value={manualJailUserId}
                       onChange={(e) => setManualJailUserId(e.target.value)}
                       className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-white outline-none focus:border-brand-red"

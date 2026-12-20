@@ -352,11 +352,7 @@ export default function ApplicationsAdminPage() {
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-2">
               <Link href="/dashboard" className="hover:text-white transition-colors">
-                Command Centers
-              </Link>
-              <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-              <Link href="/dashboard/security" className="hover:text-white transition-colors">
-                Security Console
+                Dashboard
               </Link>
               <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
               <span className="text-violet-400 font-bold">Member Applications</span>

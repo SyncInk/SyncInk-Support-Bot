@@ -343,7 +343,7 @@ function ReleaseCard({
       className="relative sm:pl-7 group scroll-mt-32 lg:scroll-mt-24"
     >
       <div
-        className={`hidden sm:flex absolute left-0 top-6 w-3 h-3 rounded-full border-2 items-center justify-center z-10 transition-colors ${
+        className={`hidden sm:flex absolute left-[2px] top-6 w-3 h-3 rounded-full border-2 items-center justify-center z-10 transition-colors ${
           isLatest
             ? "bg-emerald-400 border-[#060812] ring-4 ring-emerald-500/15"
             : isExpanded || isTarget
@@ -985,7 +985,7 @@ export function UpdatesFeedClient({
                     persistKey="updates-category-tabs"
                     activeId={selectedCategory}
                     onSelect={(id) => setSelectedCategory(id)}
-                    className="p-1 rounded-full liquid-glass liquid-glass-subtle max-w-full"
+                    className="p-1 rounded-full liquid-glass liquid-glass-subtle max-w-full min-w-0"
                     pillTint="rgba(171, 131, 244, 0.24)"
                     scrollable
                     items={CATEGORY_FILTERS.map((cat) => ({
@@ -1052,7 +1052,7 @@ export function UpdatesFeedClient({
           </LiquidGlass>
 
           {activeTab === "curated" && filteredReleases.length > 1 && (
-            <div className="lg:hidden sticky top-20 z-30 -mx-4 px-4 py-2 mb-4 liquid-glass liquid-glass-capsule border-x-0 rounded-none">
+            <div className="lg:hidden sticky top-20 z-30 -mx-4 px-4 py-2 mb-4 sticky-subbar border-y border-white/[0.08] rounded-none">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-text-lo shrink-0">
                   Jump
@@ -1156,7 +1156,7 @@ export function UpdatesFeedClient({
                     </span>
                   </div>
 
-                  <nav className="space-y-1 max-h-[60vh] overflow-y-auto pr-1 relative z-10">
+                  <nav className="space-y-1 max-h-[calc(100vh-16rem)] overflow-y-auto pr-1 pb-1 relative z-10">
                     {filteredReleases.map((r, idx) => {
                       const slug = getReleaseSlug(r.version);
                       const isOpen = expandedSlugs.has(slug);

@@ -210,7 +210,7 @@ export default function RadioArchitectureDownloadPage() {
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="flex flex-wrap justify-center gap-5">
               {fileManifest.files.map((file) => {
                 const isCopyable =
                   file.id === "mmd" || file.id === "md" || file.id === "json";
@@ -222,7 +222,7 @@ export default function RadioArchitectureDownloadPage() {
                     key={file.id}
                     variant="surface"
                     accent="neutral"
-                    className="rounded-2xl p-6 flex flex-col justify-between gap-5"
+                    className="rounded-2xl p-6 flex flex-col justify-between gap-5 w-full md:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)]"
                     data-testid={`download-card-${file.id}`}
                   >
                     <div className="space-y-3">
