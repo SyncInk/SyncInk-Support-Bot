@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { safeJsonLdString } from "@/lib/security";
 import { LiquidProvider } from "@/components/liquid/LiquidProvider";
+import { SUPPORT_SERVER_INVITE_URL } from "@/lib/invites";
 import "./globals.css";
 
 const inter = Inter({
@@ -132,7 +133,7 @@ export default function RootLayout({
           email: "support@syncink.site",
         },
         sameAs: [
-          "https://discord.gg/PmxfJwmQuB",
+          SUPPORT_SERVER_INVITE_URL,
         ],
         description:
           "SyncInk builds professional Discord bots, automation tools, dashboards and community solutions for modern online communities.",

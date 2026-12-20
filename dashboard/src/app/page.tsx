@@ -32,7 +32,7 @@ import { LivePulseBadge, AnimatedCounter } from "@/components/MotionWrapper";
 import { spring } from "@/lib/motion-tokens";
 import { LiquidGlass, LiquidButton } from "@/components/liquid/LiquidSurface";
 import { LiquidPhysicsStage } from "@/components/liquid/LiquidPhysicsStage";
-import { SYNCINK_INVITE_URLS } from "@/lib/invites";
+import { SYNCINK_INVITE_URLS, SUPPORT_SERVER_INVITE_URL } from "@/lib/invites";
 import { getLocalEmojiUrl } from "@/lib/custom-emojis";
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -188,8 +188,9 @@ export default function HomePage() {
         }
       } catch {
         if (mounted) {
+          // Keep hasLoadedSecurity false on failure so counters show a
+          // paused placeholder instead of misleading 0/0 values.
           setTelemetryError(true);
-          setHasLoadedSecurity(true);
         }
       }
     }
@@ -248,7 +249,7 @@ export default function HomePage() {
                 className="h-11 px-6 rounded-full text-slate-100 font-medium text-sm"
               >
                 <Layers className="w-4 h-4 text-sky-300" />
-                <span>Console</span>
+                <span>Console (sign in)</span>
               </LiquidButton>
             </div>
 
@@ -267,7 +268,7 @@ export default function HomePage() {
                   <Activity className="w-4 h-4 text-blue-400" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-white text-sm">Support server telemetry</h3>
+                  <h2 className="font-semibold text-white text-sm">Support server telemetry</h2>
                   <p className="text-xs text-slate-400">Live operational metrics &amp; defense state from active bot instances</p>
                 </div>
               </div>
@@ -287,7 +288,7 @@ export default function HomePage() {
                     Telemetry paused
                   </span>
                 )}
-                <LivePulseBadge label={securityData.raidState === "NORMAL" ? "Operational" : "Threat Detected"} />
+                <LivePulseBadge label={!hasLoadedSecurity ? (telemetryError ? "Telemetry paused" : "Loading…") : securityData.raidState === "NORMAL" ? "Operational" : "Threat Detected"} />
               </div>
             </div>
 
@@ -296,7 +297,11 @@ export default function HomePage() {
               <div className="sm:pr-4">
                 <div className="text-[11px] text-slate-400 font-mono mb-1">Threat level</div>
                 {!hasLoadedSecurity ? (
-                  <div className="h-7 w-24 rounded-lg lg-skeleton mt-1" />
+                  telemetryError ? (
+                    <div className="text-lg sm:text-xl font-mono font-semibold text-slate-400" aria-label="Telemetry unavailable">—</div>
+                  ) : (
+                    <div className="h-7 w-24 rounded-lg lg-skeleton mt-1" role="status" aria-label="Loading telemetry" />
+                  )
                 ) : (
                   <motion.div
                     key={securityData.raidState}
@@ -318,7 +323,11 @@ export default function HomePage() {
               <div className="pl-4 sm:px-5">
                 <div className="text-[11px] text-slate-400 font-mono mb-1">Mod cases</div>
                 {!hasLoadedSecurity ? (
-                  <div className="h-7 w-16 rounded-lg lg-skeleton mt-1" />
+                  telemetryError ? (
+                    <div className="text-lg sm:text-xl font-mono font-semibold text-slate-400" aria-label="Telemetry unavailable">—</div>
+                  ) : (
+                    <div className="h-7 w-16 rounded-lg lg-skeleton mt-1" role="status" aria-label="Loading telemetry" />
+                  )
                 ) : (
                   <div className="text-lg sm:text-xl font-mono font-semibold text-white tabular-nums">
                     <AnimatedCounter
@@ -335,7 +344,11 @@ export default function HomePage() {
               <div className="sm:px-5">
                 <div className="text-[11px] text-slate-400 font-mono mb-1">Quarantined</div>
                 {!hasLoadedSecurity ? (
-                  <div className="h-7 w-16 rounded-lg lg-skeleton mt-1" />
+                  telemetryError ? (
+                    <div className="text-lg sm:text-xl font-mono font-semibold text-slate-400" aria-label="Telemetry unavailable">—</div>
+                  ) : (
+                    <div className="h-7 w-16 rounded-lg lg-skeleton mt-1" role="status" aria-label="Loading telemetry" />
+                  )
                 ) : (
                   <div className="text-lg sm:text-xl font-mono font-semibold text-white tabular-nums">
                     <AnimatedCounter
@@ -352,7 +365,11 @@ export default function HomePage() {
               <div className="pl-4 sm:pl-5">
                 <div className="text-[11px] text-slate-400 font-mono mb-1">Incidents</div>
                 {!hasLoadedSecurity ? (
-                  <div className="h-7 w-16 rounded-lg lg-skeleton mt-1" />
+                  telemetryError ? (
+                    <div className="text-lg sm:text-xl font-mono font-semibold text-slate-400" aria-label="Telemetry unavailable">—</div>
+                  ) : (
+                    <div className="h-7 w-16 rounded-lg lg-skeleton mt-1" role="status" aria-label="Loading telemetry" />
+                  )
                 ) : (
                   <div className="text-lg sm:text-xl font-mono font-semibold text-white tabular-nums">
                     <AnimatedCounter
@@ -380,7 +397,7 @@ export default function HomePage() {
           </div>
 
           {/* ─── BOT 1: TICKET BOT ─────────────────────────────────── */}
-          <LiquidGlass variant="matte" className="rounded-2xl overflow-hidden">
+          <LiquidGlass id="ticket-bot" variant="matte" className="rounded-2xl overflow-hidden scroll-mt-28">
             <div className="p-6 sm:p-8 relative z-10">
               {/* Header row */}
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
@@ -427,7 +444,7 @@ export default function HomePage() {
                     physicsGroup="bot1-cta"
                     className="flex-1 lg:flex-initial h-9 px-4 rounded-full font-medium text-xs"
                   >
-                    <span>Dashboard</span>
+                    <span>Dashboard (sign in)</span>
                   </LiquidButton>
                 </div>
               </div>
@@ -489,7 +506,7 @@ export default function HomePage() {
           </LiquidGlass>
 
           {/* ─── BOT 2: VOICE BOT ──────────────────────────────────── */}
-          <LiquidGlass variant="matte" className="rounded-2xl overflow-hidden">
+          <LiquidGlass id="voice-bot" variant="matte" className="rounded-2xl overflow-hidden scroll-mt-28">
             <div className="p-6 sm:p-8 relative z-10">
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
                 <div className="flex items-start sm:items-center gap-4">
@@ -535,7 +552,7 @@ export default function HomePage() {
                     physicsGroup="bot2-cta"
                     className="flex-1 lg:flex-initial h-9 px-4 rounded-full font-medium text-xs"
                   >
-                    <span>Dashboard</span>
+                    <span>Dashboard (sign in)</span>
                   </LiquidButton>
                 </div>
               </div>
@@ -567,7 +584,7 @@ export default function HomePage() {
           </LiquidGlass>
 
           {/* ─── BOT 3: SYNCINK RADIO (POWERED BY AUDIA AI) ────────────────── */}
-          <LiquidGlass variant="matte" className="rounded-2xl overflow-hidden">
+          <LiquidGlass id="radio-bot" variant="matte" className="rounded-2xl overflow-hidden scroll-mt-28">
             <div className="p-6 sm:p-8 relative z-10">
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
                 <div className="flex items-start sm:items-center gap-4">
@@ -641,7 +658,7 @@ export default function HomePage() {
                     className="flex-1 lg:flex-initial h-9 px-3.5 rounded-full font-medium text-xs whitespace-nowrap shrink-0"
                   >
                     <Radio className="w-3.5 h-3.5 text-purple-300 shrink-0" />
-                    <span>Dashboard</span>
+                    <span>Dashboard (sign in)</span>
                   </LiquidButton>
                   <LiquidButton
                     href="/audia"
@@ -798,7 +815,7 @@ export default function HomePage() {
           </LiquidGlass>
 
           {/* ─── BOT 4: SUPPORT & SECURITY BOT ─────────────────────── */}
-          <LiquidGlass variant="matte" className="rounded-2xl overflow-hidden">
+          <LiquidGlass id="security-bot" variant="matte" className="rounded-2xl overflow-hidden scroll-mt-28">
             <div className="p-6 sm:p-8 relative z-10">
               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-6 border-b border-white/[0.08]">
                 <div className="flex items-start sm:items-center gap-4">
@@ -836,7 +853,7 @@ export default function HomePage() {
                     className="flex-1 lg:flex-initial h-9 px-4 rounded-full font-medium text-xs"
                   >
                     <Shield className="w-3.5 h-3.5" />
-                    <span>Security Console</span>
+                    <span>Security Console (sign in)</span>
                   </LiquidButton>
                   <span className="hidden sm:inline-flex h-9 px-3.5 rounded-full bg-white/[0.025] border border-white/[0.08] text-[11px] font-mono text-slate-300 items-center">
                     ID: 1520457643842342912
@@ -947,7 +964,7 @@ export default function HomePage() {
                   <ArrowRight className="w-3.5 h-3.5 text-blue-100" />
                 </LiquidButton>
                 <LiquidButton
-                  href="https://discord.gg/PmxfJwmQuB"
+                  href={SUPPORT_SERVER_INVITE_URL}
                   external
                   tone="glass"
                   physicsGroup="join-cta"

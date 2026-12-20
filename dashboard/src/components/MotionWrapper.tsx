@@ -30,7 +30,7 @@ export function MotionSection({
         delay,
         duration: shouldReduceMotion ? 0 : transition.section.duration,
       }}
-      className={className}
+      className={`relative z-10 ${className}`}
     >
       {children}
     </motion.section>

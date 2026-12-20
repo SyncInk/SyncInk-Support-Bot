@@ -359,18 +359,13 @@ function ReleaseCard({
           isTarget ? "border-brand-300/50 ring-1 ring-brand-300/30" : ""
         }`}
       >
+        {/* Plain container (not role=button): it contains real buttons, and
+            nesting interactive elements breaks keyboard/screen-reader use.
+            Mouse users can click anywhere; keyboard users use the chevron
+            toggle below, which carries aria-expanded/aria-controls. */}
         <div
-          role="button"
-          tabIndex={0}
-          aria-expanded={isExpanded}
           onClick={() => onToggleExpand(slug)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              onToggleExpand(slug);
-            }
-          }}
-          className="relative z-10 p-4 sm:p-6 cursor-pointer select-none focus:outline-none rounded-t-xl lg-crisp-text"
+          className="relative z-10 p-4 sm:p-6 cursor-pointer select-none rounded-t-xl lg-crisp-text"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2 min-w-0">
@@ -425,6 +420,8 @@ function ReleaseCard({
               <button
                 type="button"
                 onClick={() => onToggleExpand(slug)}
+                aria-expanded={isExpanded}
+                aria-controls={`${slug}-body`}
                 aria-label={isExpanded ? "Collapse release notes" : "Expand release notes"}
                 className="motion-btn-smooth min-h-[44px] sm:min-h-[36px] min-w-[44px] sm:min-w-[36px] px-2 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-slate-200 hover:text-white inline-flex items-center justify-center touch-manipulation"
               >
@@ -480,6 +477,7 @@ function ReleaseCard({
           {isExpanded && (
             <motion.div
               key="body"
+              id={`${slug}-body`}
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
@@ -863,7 +861,7 @@ export function UpdatesFeedClient({
         <PublicNavbar />
 
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12 min-w-0">
-          <div className="border-b border-white/[0.08] pb-6 sm:pb-8 mb-6">
+          <div className="relative z-10 border-b border-white/[0.08] pb-6 sm:pb-8 mb-6">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div className="inline-flex items-center gap-2 text-xs font-mono text-brand-200 px-3 py-1 rounded-full liquid-glass liquid-glass-pill">
                 <Activity className="w-3.5 h-3.5 text-brand-300" />
@@ -877,7 +875,7 @@ export function UpdatesFeedClient({
                   onClick={handleRefresh}
                   disabled={refreshing}
                   aria-label="Refresh release feed"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-text-mid hover:text-white transition-colors touch-manipulation"
+                  className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.12] text-text-mid hover:text-white transition-colors touch-manipulation"
                 >
                   <RefreshCw className={`w-3 h-3 ${refreshing ? "animate-spin" : ""}`} />
                   <span>{refreshing ? "Syncing..." : "Refresh"}</span>

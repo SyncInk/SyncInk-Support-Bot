@@ -20,10 +20,13 @@ export function AmbientAuroraBackground() {
   const gridParallaxY = useTransform(scrollY, [0, 3000], [0, -240]);
   const heroStageY = useTransform(scrollY, [0, 900], [0, -560]);
 
+  // NOTE: -z-10 is load-bearing. With z-0 this fixed, opaque layer paints above
+  // non-positioned page content; heroes only showed while framer-motion's
+  // transform created a stacking context, then vanished once it settled.
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#050609]"
+      className="fixed inset-0 -z-10 pointer-events-none overflow-hidden bg-[#050609]"
     >
       {/* 1. Parallax Technical Square Grid (slightly brightened crisp lines for clean optical bending) */}
       <motion.div

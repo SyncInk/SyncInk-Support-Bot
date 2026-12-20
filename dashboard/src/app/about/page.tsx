@@ -283,7 +283,7 @@ export default function AboutPage() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={spring.liquid}
-              className="max-w-3xl space-y-5"
+              className="relative z-10 max-w-3xl space-y-5"
             >
               <div className="liquid-glass liquid-glass-pill lg-chromatic inline-flex items-center gap-2 px-3 py-1 rounded-full font-mono text-[11px] text-slate-200">
                 <Layers className="h-3.5 w-3.5 text-blue-400" />
@@ -345,7 +345,7 @@ export default function AboutPage() {
               </div>
             </motion.div>
             {/* Real Optical Liquid Glass Platform Modules (Interactive Cards — zero circular lenses) */}
-            <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="mt-8 grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {BOT_SPECS.map((bot) => {
                 const active = selectedBot === bot.id;
                 return (

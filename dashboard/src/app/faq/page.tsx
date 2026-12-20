@@ -407,7 +407,7 @@ export default function FAQPage() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={spring.liquid}
-            className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center"
+            className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center"
           >
             <div className="liquid-glass liquid-glass-pill lg-chromatic inline-flex items-center gap-2 px-3 py-1 rounded-full text-slate-200 font-mono text-[11px] mb-4">
               <HelpCircle className="h-3.5 w-3.5 text-amber-400" />

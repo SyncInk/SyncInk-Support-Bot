@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Mail } from "lucide-react";
+import { SUPPORT_SERVER_INVITE_URL } from "@/lib/invites";
 
 const PLATFORM_LINKS = [
   { label: "About", href: "/about" },
@@ -14,7 +15,7 @@ const PLATFORM_LINKS = [
 ];
 
 const LEGAL_LINKS = [
-  { label: "Multi-Bot Console", href: "/dashboard" },
+  { label: "Multi-Bot Console (sign in)", href: "/dashboard" },
   { label: "AI Usage Policy", href: "/rules#ai-rules" },
   { label: "Server Terms", href: "/terms" },
   { label: "Server Privacy", href: "/privacy" },
@@ -26,25 +27,25 @@ const ECOSYSTEM_ITEMS = [
   {
     name: "SyncInk Ticket Bot",
     desc: "Private-thread ticketing and encrypted HTML transcripts",
-    href: "/dashboard/tickets",
+    href: "/#ticket-bot",
     meta: "Public",
   },
   {
     name: "SyncInk Voice Bot",
     desc: "Join-to-create temporary voice hubs with auto-purge",
-    href: "/dashboard/voice",
+    href: "/#voice-bot",
     meta: "Public",
   },
   {
     name: "SyncInk Radio · Audia AI",
     desc: "High-fidelity 48kHz Opus streaming and taste-vector AutoPlay",
-    href: "/dashboard/radio",
+    href: "/#radio-bot",
     meta: "Live",
   },
   {
     name: "Support & Security Bot",
     desc: "Automated raid dampening, quarantine, and telemetry",
-    href: "/dashboard/security",
+    href: "/#security-bot",
     meta: "Shield",
   },
 ];
@@ -54,7 +55,7 @@ export function PublicFooter() {
 
   return (
     <footer className="w-full relative mt-8 liquid-glass liquid-glass-surface border-t border-white/[0.12] border-x-0 border-b-0 text-slate-400">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-14 pb-24 md:pb-28">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8">
           {/* Brand Column */}
           <div className="lg:col-span-4 space-y-4">
@@ -86,17 +87,17 @@ export function PublicFooter() {
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <Link
                 href="/updates"
-                className="liquid-glass liquid-glass-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-mono text-slate-200 hover:text-white transition-colors touch-manipulation"
+                className="liquid-glass liquid-glass-pill inline-flex items-center gap-2 px-3 min-h-[36px] py-1.5 rounded-full text-[11px] font-mono text-slate-200 hover:text-white transition-colors touch-manipulation"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)] shrink-0" />
                 <span>All systems operational</span>
               </Link>
 
               <a
-                href="https://discord.gg/PmxfJwmQuB"
+                href={SUPPORT_SERVER_INVITE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="liquid-glass liquid-glass-pill inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[11px] text-slate-300 hover:text-white transition-colors touch-manipulation"
+                className="liquid-glass liquid-glass-pill inline-flex items-center gap-1 px-3 min-h-[36px] py-1.5 rounded-full text-[11px] text-slate-300 hover:text-white transition-colors touch-manipulation"
               >
                 <span>Discord</span>
                 <ArrowUpRight className="w-3 h-3 text-slate-400" />
@@ -105,7 +106,7 @@ export function PublicFooter() {
               <a
                 href="mailto:support@syncink.site"
                 aria-label="Email SyncInk Business Support at support@syncink.site"
-                className="liquid-glass liquid-glass-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] text-slate-200 hover:text-white transition-colors touch-manipulation"
+                className="liquid-glass liquid-glass-pill inline-flex items-center gap-1.5 px-3 min-h-[36px] py-1.5 rounded-full text-[11px] text-slate-200 hover:text-white transition-colors touch-manipulation"
               >
                 <Mail className="w-3 h-3 text-blue-300 shrink-0" />
                 <span>support@syncink.site</span>
@@ -123,7 +124,7 @@ export function PublicFooter() {
                     <Link
                       href={item.href}
                       prefetch={item.href.startsWith("/dashboard") ? false : undefined}
-                      className="text-slate-400 hover:text-white transition-colors inline-block py-0.5 touch-manipulation"
+                      className="text-slate-400 hover:text-white transition-colors inline-flex items-center min-h-[36px] py-1.5 touch-manipulation"
                     >
                       {item.label}
                     </Link>
@@ -140,7 +141,7 @@ export function PublicFooter() {
                     <Link
                       href={item.href}
                       prefetch={item.href.startsWith("/dashboard") ? false : undefined}
-                      className="text-slate-400 hover:text-white transition-colors inline-block py-0.5 touch-manipulation"
+                      className="text-slate-400 hover:text-white transition-colors inline-flex items-center min-h-[36px] py-1.5 touch-manipulation"
                     >
                       {item.label}
                     </Link>
@@ -197,25 +198,25 @@ export function PublicFooter() {
         {/* Bottom Copyright & Compact Links */}
         <div className="mt-10 pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div className="tabular-nums">
-            © {year} SyncInk. All rights reserved.
+            ©{" "}{year}{" "}SyncInk. All rights reserved.
           </div>
           <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-            <Link href="/about" className="hover:text-slate-300 transition-colors">
+            <Link href="/about" className="hover:text-slate-300 transition-colors inline-flex items-center min-h-[36px] px-1 py-1.5 touch-manipulation">
               About
             </Link>
-            <Link href="/updates" className="hover:text-slate-300 transition-colors">
+            <Link href="/updates" className="hover:text-slate-300 transition-colors inline-flex items-center min-h-[36px] px-1 py-1.5 touch-manipulation">
               Updates
             </Link>
-            <Link href="/rules" className="hover:text-slate-300 transition-colors">
+            <Link href="/rules" className="hover:text-slate-300 transition-colors inline-flex items-center min-h-[36px] px-1 py-1.5 touch-manipulation">
               Rules
             </Link>
-            <Link href="/faq" className="hover:text-slate-300 transition-colors">
+            <Link href="/faq" className="hover:text-slate-300 transition-colors inline-flex items-center min-h-[36px] px-1 py-1.5 touch-manipulation">
               FAQ
             </Link>
-            <Link href="/terms" className="hover:text-slate-300 transition-colors">
+            <Link href="/terms" className="hover:text-slate-300 transition-colors inline-flex items-center min-h-[36px] px-1 py-1.5 touch-manipulation">
               Terms
             </Link>
-            <Link href="/privacy" className="hover:text-slate-300 transition-colors">
+            <Link href="/privacy" className="hover:text-slate-300 transition-colors inline-flex items-center min-h-[36px] px-1 py-1.5 touch-manipulation">
               Privacy
             </Link>
           </nav>
