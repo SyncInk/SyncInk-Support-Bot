@@ -1432,7 +1432,7 @@ export default function OwnerControlPanel() {
                     </div>
                   ) : (
                     <div className="overflow-x-auto max-w-full">
-                      <table className="w-full min-w-[920px] text-left text-xs">
+                      <table className="w-full min-w-[980px] text-left text-xs">
                         <thead>
                           <tr className="border-b border-white/[0.08] text-slate-400 bg-white/[0.01]">
                             <th className="py-3 px-4">Code / Subject</th>
@@ -1441,7 +1441,7 @@ export default function OwnerControlPanel() {
                             <th className="py-3 px-3">Priority</th>
                             <th className="py-3 px-3">Status</th>
                             <th className="py-3 px-3">Activity</th>
-                            <th className="py-3 px-4 text-right sticky right-0 z-10 bg-[#0a0c16] shadow-[-12px_0_16px_-12px_rgba(0,0,0,0.8)]">Action</th>
+                            <th className="py-3 px-4 w-[152px] min-w-[152px] whitespace-nowrap text-right sticky right-0 z-10 bg-[#0a0c16] shadow-[-12px_0_16px_-12px_rgba(0,0,0,0.8)]">Action</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-white/[0.04]">
@@ -1521,13 +1521,13 @@ export default function OwnerControlPanel() {
                                 </div>
                               </td>
 
-                              <td className="py-3.5 px-4 text-right sticky right-0 z-10 bg-[#0a0c16] shadow-[-12px_0_16px_-12px_rgba(0,0,0,0.8)]">
+                              <td className="py-3.5 px-4 w-[152px] min-w-[152px] whitespace-nowrap text-right sticky right-0 z-10 bg-[#0a0c16] shadow-[-12px_0_16px_-12px_rgba(0,0,0,0.8)]">
                                 <button
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     handleSelectReport(report);
                                   }}
-                                  className="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-bold transition-all whitespace-nowrap"
+                                  className="inline-flex items-center justify-center min-w-[124px] px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-bold transition-all whitespace-nowrap"
                                 >
                                   Inspect Desk →
                                 </button>
@@ -1671,7 +1671,7 @@ export default function OwnerControlPanel() {
                       <th className="py-2.5 px-3">Role</th>
                       <th className="py-2.5 px-3">Granted By</th>
                       <th className="py-2.5 px-3">Notes</th>
-                      <th className="py-2.5 px-3 text-right sticky right-0 z-10 bg-[#0a0c16] shadow-[-12px_0_16px_-12px_rgba(0,0,0,0.8)]">Actions</th>
+                      <th className="py-2.5 px-3 w-[148px] min-w-[148px] whitespace-nowrap text-right sticky right-0 z-10 bg-[#0a0c16] shadow-[-12px_0_16px_-12px_rgba(0,0,0,0.8)]">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/[0.04]">
@@ -1705,15 +1705,15 @@ export default function OwnerControlPanel() {
                           <td className="py-3 px-3 text-slate-400 italic max-w-xs truncate">
                             {r.notes || "—"}
                           </td>
-                          <td className="py-3 px-3 text-right sticky right-0 z-10 bg-[#0a0c16] shadow-[-12px_0_16px_-12px_rgba(0,0,0,0.8)]">
+                          <td className="py-3 px-3 w-[148px] min-w-[148px] whitespace-nowrap text-right sticky right-0 z-10 bg-[#0a0c16] shadow-[-12px_0_16px_-12px_rgba(0,0,0,0.8)]">
                             {isMasterOwner ? (
-                              <span className="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2 py-1 rounded border border-amber-500/20">
+                              <span className="inline-block whitespace-nowrap text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2 py-1 rounded border border-amber-500/20">
                                 Protected Owner
                               </span>
                             ) : (
                               <button
                                 onClick={() => handleRevokeRole(r.user_id, r.username)}
-                                className="px-2.5 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 text-[11px] font-semibold transition-colors flex items-center gap-1 ml-auto"
+                                className="px-2.5 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 text-[11px] font-semibold transition-colors flex items-center gap-1 ml-auto whitespace-nowrap"
                               >
                                 <Trash2 className="w-3 h-3" />
                                 <span>Revoke</span>
