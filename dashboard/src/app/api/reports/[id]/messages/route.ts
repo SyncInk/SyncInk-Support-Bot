@@ -53,7 +53,7 @@ export async function GET(
       `SELECT id, report_id, sender_id, sender_name, sender_avatar, sender_role, message, is_staff_reply,
               attachment_url, attachment_name, attachment_type, attachment_size, discord_message_id, message_type, created_at
        FROM report_chat_messages
-       WHERE report_id = $1
+       WHERE report_id = $1 AND deleted_at IS NULL
        ORDER BY created_at ASC, id ASC`,
       [reportId]
     );
@@ -155,7 +155,7 @@ export async function POST(
     if (!staff && cleanMessage.trim()) {
       const recentUserMessages = await query(
         `SELECT message, created_at FROM report_chat_messages
-         WHERE report_id = $1 AND sender_id = $2 AND message_type = 'CHAT'
+         WHERE report_id = $1 AND sender_id = $2 AND message_type = 'CHAT' AND deleted_at IS NULL
          ORDER BY created_at DESC, id DESC LIMIT 15`,
         [reportId, String(user.id)]
       ).catch(() => []);

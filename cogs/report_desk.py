@@ -297,12 +297,12 @@ class ReportDeskCog(commands.Cog):
                       r.session_deadline_at IS NULL
                       AND EXISTS (
                         SELECT 1 FROM report_chat_messages m
-                        WHERE m.report_id = r.id AND m.message_type = 'CHAT'
+                        WHERE m.report_id = r.id AND m.message_type = 'CHAT' AND m.deleted_at IS NULL
                           AND m.is_staff_reply = TRUE AND m.sender_id <> r.user_id
                           AND m.created_at <= CURRENT_TIMESTAMP - INTERVAL '24 hours'
                           AND NOT EXISTS (
                             SELECT 1 FROM report_chat_messages u
-                            WHERE u.report_id = r.id AND u.message_type = 'CHAT'
+                            WHERE u.report_id = r.id AND u.message_type = 'CHAT' AND u.deleted_at IS NULL
                               AND u.sender_id = r.user_id AND u.created_at >= m.created_at
                           )
                       )
