@@ -19,13 +19,16 @@ export interface ReportItem {
   affected_channels: string | null;
   description: string;
   evidence_links: string | null;
-  status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+  status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED" | "EXPIRED";
   priority: "LOW" | "NORMAL" | "HIGH" | "CRITICAL";
   assigned_staff_id: string | null;
   assigned_staff_name: string | null;
   admin_notes: string | null;
   discord_thread_id?: string | null;
   attachments_allowed?: boolean;
+  session_deadline_at?: string | null;
+  session_expired_at?: string | null;
+  discord_close_pending?: boolean;
   created_at: string;
   updated_at: string;
   message_count?: number;
@@ -84,6 +87,10 @@ export async function ensureReportsTables() {
 
       ALTER TABLE data_loss_reports ADD COLUMN IF NOT EXISTS discord_thread_id VARCHAR(64);
       ALTER TABLE data_loss_reports ADD COLUMN IF NOT EXISTS attachments_allowed BOOLEAN DEFAULT FALSE;
+      ALTER TABLE data_loss_reports ADD COLUMN IF NOT EXISTS session_deadline_at TIMESTAMP;
+      ALTER TABLE data_loss_reports ADD COLUMN IF NOT EXISTS session_expired_at TIMESTAMP;
+      ALTER TABLE data_loss_reports ADD COLUMN IF NOT EXISTS discord_close_pending BOOLEAN DEFAULT FALSE;
+      ALTER TABLE data_loss_reports ADD COLUMN IF NOT EXISTS discord_close_attempted_at TIMESTAMP;
 
       CREATE INDEX IF NOT EXISTS idx_data_loss_reports_user
       ON data_loss_reports (user_id, created_at DESC);

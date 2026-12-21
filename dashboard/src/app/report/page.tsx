@@ -44,6 +44,13 @@ import { DISCORD_CUSTOM_EMOJIS } from "@/lib/custom-emojis";
 import { motion, MotionConfig } from "framer-motion";
 import { transition, spring } from "@/lib/motion-tokens";
 import { LiquidGlass, LiquidButton, LiquidCluster } from "@/components/liquid/LiquidSurface";
+import {
+  collapseSystemNotices,
+  sortChatMessages,
+  formatCountdown,
+  formatRelativeTime,
+  formatAbsoluteTime,
+} from "@/lib/report-session-shared";
 
 interface CurrentUser {
   id: string;
@@ -71,13 +78,15 @@ interface ReportItem {
   affected_channels: string | null;
   description: string;
   evidence_links: string | null;
-  status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+  status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED" | "EXPIRED";
   priority: "LOW" | "NORMAL" | "HIGH" | "CRITICAL";
   assigned_staff_id: string | null;
   assigned_staff_name: string | null;
   admin_notes: string | null;
   discord_thread_id?: string | null;
   attachments_allowed?: boolean;
+  session_deadline_at?: string | null;
+  session_expired_at?: string | null;
   created_at: string;
   updated_at: string;
   message_count?: number;
@@ -177,6 +186,19 @@ export default function ReportPortalPage() {
   const [uploadingUserAttachment, setUploadingUserAttachment] = useState(false);
   const userFileInputRef = useRef<HTMLInputElement>(null);
   const [mobileShowChat, setMobileShowChat] = useState(false);
+  const [session, setSession] = useState<{
+    awaiting_user: boolean;
+    deadline_at: string | null;
+    expired_at: string | null;
+  } | null>(null);
+  const [chatError, setChatError] = useState("");
+  const [nowTick, setNowTick] = useState(() => Date.now());
+
+  // Live clock for the session countdown / relative timestamps
+  useEffect(() => {
+    const t = setInterval(() => setNowTick(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
   const [isFullscreenChat, setIsFullscreenChat] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
@@ -279,7 +301,8 @@ export default function ReportPortalPage() {
 
       if (msgRes.ok) {
         const data = await msgRes.json();
-        setMessages(data.messages || []);
+        setMessages(sortChatMessages(data.messages || []));
+        if (data.session) setSession(data.session);
       }
 
       if (repRes.ok) {
@@ -287,6 +310,7 @@ export default function ReportPortalPage() {
         if (repData.report) {
           setSelectedReport((prev) => (prev && prev.id === reportId ? { ...prev, ...repData.report } : prev));
         }
+        if (repData.session) setSession(repData.session);
       }
     } catch (err) {
       console.error("Failed to fetch messages:", err);
@@ -301,6 +325,7 @@ export default function ReportPortalPage() {
     if (!newMessage.trim() && !userAttachment) return;
 
     setSendingMessage(true);
+    setChatError("");
     try {
       let attachmentUrl: string | null = null;
       let attachmentName: string | null = null;
@@ -344,17 +369,21 @@ export default function ReportPortalPage() {
       if (res.ok) {
         const data = await res.json();
         if (data.message) {
-          setMessages((prev) => [...prev, data.message]);
+          setMessages((prev) => sortChatMessages([...prev, data.message]));
+          if (data.session) setSession(data.session);
           setNewMessage("");
           setUserAttachment(null);
           if (userFileInputRef.current) userFileInputRef.current.value = "";
         }
       } else {
         const errData = await res.json().catch(() => ({}));
-        alert(errData.error || "Failed to send message");
+        setChatError(errData.error || "Failed to send message");
+        if (errData.code === "session_expired" || errData.code === "chat_closed") {
+          fetchMessages(selectedReport.id, true);
+        }
       }
     } catch (err: any) {
-      alert(err?.message || "Failed to send message");
+      setChatError(err?.message || "Failed to send message");
     } finally {
       setSendingMessage(false);
       setUploadingUserAttachment(false);
@@ -913,6 +942,7 @@ export default function ReportPortalPage() {
                         IN_PROGRESS: "bg-amber-500/10 text-amber-400 border-amber-500/25",
                         RESOLVED: "bg-emerald-500/10 text-emerald-400 border-emerald-500/25",
                         CLOSED: "bg-slate-500/10 text-slate-400 border-slate-500/25",
+                        EXPIRED: "bg-orange-500/10 text-orange-300 border-orange-500/25",
                       };
 
                       return (
@@ -1018,8 +1048,13 @@ export default function ReportPortalPage() {
                               {selectedReport.title}
                             </h3>
                             <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400 mt-0.5">
-                              <span>
-                                Server ID: <code className="font-mono text-slate-300">{selectedReport.guild_id}</code>
+                              <span className="inline-flex items-center gap-1">
+                                <Server className="w-3 h-3 text-slate-500" />
+                                {selectedReport.guild_name || "Discord server"}
+                              </span>
+                              <span>•</span>
+                              <span title={formatAbsoluteTime(selectedReport.created_at)}>
+                                Opened {formatRelativeTime(selectedReport.created_at, nowTick)}
                               </span>
                               {selectedReport.assigned_staff_name && (
                                 <>
@@ -1053,6 +1088,10 @@ export default function ReportPortalPage() {
                                 ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/25"
                                 : selectedReport.status === "IN_PROGRESS"
                                 ? "bg-amber-500/10 text-amber-400 border-amber-500/25"
+                                : selectedReport.status === "EXPIRED"
+                                ? "bg-orange-500/10 text-orange-300 border-orange-500/25"
+                                : selectedReport.status === "CLOSED"
+                                ? "bg-slate-500/10 text-slate-400 border-slate-500/25"
                                 : "bg-red-500/10 text-red-400 border-red-500/25"
                             }`}
                           >
@@ -1071,21 +1110,43 @@ export default function ReportPortalPage() {
                           </div>
                         </div>
 
+                        {session?.awaiting_user && session.deadline_at &&
+                          selectedReport.status !== "CLOSED" && selectedReport.status !== "EXPIRED" && (
+                          <div className="p-3 rounded-xl bg-amber-500/[0.07] border border-amber-400/20 text-xs text-amber-200 flex items-center gap-2.5">
+                            <Clock className="w-4 h-4 text-amber-300 shrink-0" />
+                            <span>
+                              Support is waiting for your reply. This session expires in{" "}
+                              <strong className="font-mono text-white">
+                                {formatCountdown(session.deadline_at, nowTick)}
+                              </strong>{" "}
+                              if you don't respond — replying resets the timer.
+                            </span>
+                          </div>
+                        )}
+
                         {messagesLoading && messages.length === 0 ? (
                           <div className="text-center py-10 text-xs text-slate-500 flex items-center justify-center gap-2">
                             <RefreshCw className="w-4 h-4 animate-spin text-blue-400" />
                             <span>Loading case conversation...</span>
                           </div>
                         ) : (
-                          messages.map((msg) => {
+                          collapseSystemNotices(messages).map(({ message: msg, repeatCount }) => {
                             if (msg.message_type === "SYSTEM") {
                               return (
                                 <div key={msg.id} className="flex justify-center my-1.5">
                                   <div className="liquid-glass liquid-glass-pill px-3.5 py-1.5 rounded-full text-[11px] text-slate-200 flex items-center gap-2">
                                     <Sparkles className="w-3.5 h-3.5 text-blue-400 shrink-0" />
                                     <span>{msg.message}</span>
-                                    <span className="text-slate-400 text-[10px] ml-1">
-                                      {new Date(msg.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                                    {repeatCount > 1 && (
+                                      <span className="px-1.5 py-0.5 rounded-full bg-white/[0.08] border border-white/10 text-[9px] font-bold text-slate-300">
+                                        ×{repeatCount}
+                                      </span>
+                                    )}
+                                    <span
+                                      className="text-slate-400 text-[10px] ml-1 shrink-0"
+                                      title={formatAbsoluteTime(msg.created_at)}
+                                    >
+                                      {formatRelativeTime(msg.created_at, nowTick)}
                                     </span>
                                   </div>
                                 </div>
@@ -1104,6 +1165,10 @@ export default function ReportPortalPage() {
                                   <img
                                     src={getAvatarUrl(msg.sender_id, msg.sender_avatar)}
                                     alt={msg.sender_name}
+                                    onError={(e) => {
+                                      (e.target as HTMLImageElement).src =
+                                        "https://cdn.discordapp.com/embed/avatars/0.png";
+                                    }}
                                     className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg object-cover border border-white/10 shrink-0 mt-1"
                                   />
                                 )}
@@ -1138,11 +1203,11 @@ export default function ReportPortalPage() {
                                         <span>Staff</span>
                                       </span>
                                     )}
-                                    <span className="text-slate-500 text-[10px]">
-                                      {new Date(msg.created_at).toLocaleTimeString([], {
-                                        hour: "2-digit",
-                                        minute: "2-digit",
-                                      })}
+                                    <span
+                                      className="text-slate-500 text-[10px]"
+                                      title={formatAbsoluteTime(msg.created_at)}
+                                    >
+                                      {formatRelativeTime(msg.created_at, nowTick)}
                                     </span>
                                   </div>
 
@@ -1216,10 +1281,42 @@ export default function ReportPortalPage() {
                       </div>
 
                       {/* Chat Input & Composer */}
+                      {selectedReport.status === "CLOSED" || selectedReport.status === "EXPIRED" ? (
+                        <div className="p-4 border-t border-white/[0.08] bg-white/[0.025] backdrop-blur-xl shrink-0">
+                          <div className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-xs text-slate-300">
+                            {selectedReport.status === "EXPIRED" ? (
+                              <Clock className="w-4 h-4 text-orange-300 shrink-0" />
+                            ) : (
+                              <Lock className="w-4 h-4 text-slate-400 shrink-0" />
+                            )}
+                            <span>
+                              {selectedReport.status === "EXPIRED" ? (
+                                <>
+                                  This chat session <strong className="text-white">expired</strong> after 24 hours
+                                  without a reply. If you still need help, please open a new report — staff can
+                                  also reopen this case.
+                                </>
+                              ) : (
+                                <>
+                                  This chat has been <strong className="text-white">closed</strong> by support staff.
+                                  If you still need help, please open a new report.
+                                </>
+                              )}
+                            </span>
+                          </div>
+                        </div>
+                      ) : (
                       <form
                         onSubmit={handleSendMessage}
                         className="p-3 sm:p-4 border-t border-white/[0.08] bg-white/[0.025] backdrop-blur-xl flex flex-col gap-2 shrink-0"
                       >
+                        {chatError && (
+                          <div className="px-3.5 py-2 rounded-2xl bg-red-500/10 border border-red-500/25 text-xs text-red-200 flex items-start gap-2">
+                            <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                            <span>{chatError}</span>
+                          </div>
+                        )}
+
                         {/* Selected file preview pill */}
                         {userAttachment && (
                           <div className="px-3.5 py-1.5 rounded-full bg-blue-500/15 border border-blue-400/30 backdrop-blur-md flex items-center justify-between text-xs text-blue-200">
@@ -1315,6 +1412,7 @@ export default function ReportPortalPage() {
                           </LiquidButton>
                         </div>
                       </form>
+                      )}
                     </>
                   ) : (
                     <div className="flex-1 flex flex-col items-center justify-center p-6 text-center text-slate-400">

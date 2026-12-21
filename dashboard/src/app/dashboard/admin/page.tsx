@@ -46,6 +46,13 @@ import { MotionConfig } from "framer-motion";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { LiquidGlass, LiquidButton, LiquidCluster } from "@/components/liquid/LiquidSurface";
 import { DISCORD_CUSTOM_EMOJIS } from "@/lib/custom-emojis";
+import {
+  collapseSystemNotices,
+  sortChatMessages,
+  formatCountdown,
+  formatRelativeTime,
+  formatAbsoluteTime,
+} from "@/lib/report-session-shared";
 
 interface AdminRole {
   id: number;
@@ -85,13 +92,15 @@ interface AdminReportItem {
   affected_channels: string | null;
   description: string;
   evidence_links: string | null;
-  status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+  status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED" | "EXPIRED";
   priority: "LOW" | "NORMAL" | "HIGH" | "CRITICAL";
   assigned_staff_id: string | null;
   assigned_staff_name: string | null;
   admin_notes: string | null;
   discord_thread_id?: string | null;
   attachments_allowed?: boolean;
+  session_deadline_at?: string | null;
+  session_expired_at?: string | null;
   created_at: string;
   updated_at: string;
   message_count?: number;
@@ -175,6 +184,7 @@ export default function OwnerControlPanel() {
     in_progress: 0,
     resolved: 0,
     closed: 0,
+    expired: 0,
   });
   const [reportFilterStatus, setReportFilterStatus] = useState<string>("ALL");
   const [reportFilterCategory, setReportFilterCategory] = useState<string>("ALL");
@@ -187,7 +197,21 @@ export default function OwnerControlPanel() {
   const [adminNotesDraft, setAdminNotesDraft] = useState("");
   const [savingNotes, setSavingNotes] = useState(false);
   const [updatingReportStatus, setUpdatingReportStatus] = useState(false);
+  const [showCloseChatConfirm, setShowCloseChatConfirm] = useState(false);
+  const [closeChatError, setCloseChatError] = useState<string | null>(null);
   const [copiedGuildId, setCopiedGuildId] = useState(false);
+  const [session, setSession] = useState<{
+    awaiting_user: boolean;
+    deadline_at: string | null;
+    expired_at: string | null;
+  } | null>(null);
+  const [chatError, setChatError] = useState("");
+  const [nowTick, setNowTick] = useState(() => Date.now());
+
+  useEffect(() => {
+    const t = setInterval(() => setNowTick(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
   const [adminAttachment, setAdminAttachment] = useState<File | null>(null);
   const [uploadingAttachment, setUploadingAttachment] = useState(false);
   const adminFileInputRef = useRef<HTMLInputElement>(null);
@@ -291,7 +315,15 @@ export default function OwnerControlPanel() {
       const res = await fetch(`/api/reports/${reportId}/messages`);
       if (res.ok) {
         const data = await res.json();
-        setReportMessages(data.messages || []);
+        setReportMessages(sortChatMessages(data.messages || []));
+        if (data.session) setSession(data.session);
+        if (data.report_status) {
+          setSelectedReport((prev) =>
+            prev && prev.id === reportId
+              ? { ...prev, status: data.report_status }
+              : prev
+          );
+        }
       }
     } catch (err) {
       console.error("Failed to fetch messages:", err);
@@ -353,6 +385,7 @@ export default function OwnerControlPanel() {
     if (!chatInput.trim() && !adminAttachment) return;
 
     setSendingChat(true);
+    setChatError("");
     try {
       let attachmentUrl: string | null = null;
       let attachmentName: string | null = null;
@@ -400,11 +433,14 @@ export default function OwnerControlPanel() {
         await fetchReportMessages(selectedReport.id, true);
         fetchReports(false);
       } else {
-        const err = await res.json();
-        alert(err.error || "Failed to send message");
+        const err = await res.json().catch(() => ({}));
+        setChatError(err.error || "Failed to send message");
+        if (err.code === "session_expired" || err.code === "chat_closed") {
+          fetchReportMessages(selectedReport.id, true);
+        }
       }
     } catch (err: any) {
-      alert(err?.message || "Network error sending message");
+      setChatError(err?.message || "Network error sending message");
     } finally {
       setSendingChat(false);
       setUploadingAttachment(false);
@@ -425,12 +461,15 @@ export default function OwnerControlPanel() {
       });
 
       if (res.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (data.session) setSession(data.session);
         if (selectedReport && selectedReport.id === reportId) {
           setSelectedReport((prev) =>
             prev
               ? {
                   ...prev,
-                  status: newStatus as any,
+                  ...(data.report || {}),
+                  status: (data.report?.status || newStatus) as any,
                   ...(newPriority ? { priority: newPriority as any } : {}),
                 }
               : null
@@ -438,15 +477,34 @@ export default function OwnerControlPanel() {
           fetchReportMessages(reportId, true);
         }
         fetchReports(false);
+        return true;
       } else {
-        const err = await res.json();
-        alert(err.error || "Failed to update status");
+        const err = await res.json().catch(() => ({}));
+        const message = err.error || "Failed to update status";
+        if (newStatus === "CLOSED") {
+          setCloseChatError(message);
+        } else {
+          alert(message);
+        }
+        return false;
       }
     } catch {
-      alert("Error updating report status");
+      if (newStatus === "CLOSED") {
+        setCloseChatError("Network error while closing the chat. Nothing was changed — please try again.");
+      } else {
+        alert("Error updating report status");
+      }
+      return false;
     } finally {
       setUpdatingReportStatus(false);
     }
+  }
+
+  async function handleCloseChat() {
+    if (!selectedReport) return;
+    setCloseChatError(null);
+    const ok = await handleUpdateStatus(selectedReport.id, "CLOSED");
+    if (ok) setShowCloseChatConfirm(false);
   }
 
   // Save internal notes
@@ -877,15 +935,30 @@ export default function OwnerControlPanel() {
                           </h2>
                         </div>
                         <div className="text-[11px] text-slate-400 mt-0.5 truncate">
-                          Submitter: <strong className="text-slate-200">{selectedReport.username}</strong> • Server: <code className="font-mono text-slate-300">{selectedReport.guild_id}</code>
+                          Submitter: <strong className="text-slate-200">{selectedReport.username}</strong> • {selectedReport.guild_name || "Discord server"} • Opened{" "}
+                          <span title={formatAbsoluteTime(selectedReport.created_at)}>
+                            {formatRelativeTime(selectedReport.created_at, nowTick)}
+                          </span>
                         </div>
                       </div>
                     </div>
 
                     {/* Status & Priority */}
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-white/[0.05] border border-white/10 text-slate-200">
-                        {selectedReport.status}
+                      <span
+                        className={`px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider border ${
+                          selectedReport.status === "EXPIRED"
+                            ? "bg-orange-500/10 border-orange-500/25 text-orange-300"
+                            : selectedReport.status === "CLOSED"
+                            ? "bg-slate-500/10 border-slate-500/25 text-slate-400"
+                            : selectedReport.status === "RESOLVED"
+                            ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-300"
+                            : selectedReport.status === "IN_PROGRESS"
+                            ? "bg-violet-500/10 border-violet-400/25 text-violet-200"
+                            : "bg-amber-500/10 border-amber-400/25 text-amber-300"
+                        }`}
+                      >
+                        {selectedReport.status.replace("_", " ")}
                       </span>
                       <span className="px-2 py-1 rounded-lg text-[10px] font-bold uppercase bg-white/[0.03] border border-white/10 text-slate-400">
                         {selectedReport.priority}
@@ -910,13 +983,30 @@ export default function OwnerControlPanel() {
                       >
                         Resolved
                       </button>
-                      <button
-                        disabled={updatingReportStatus || selectedReport.status === "CLOSED"}
-                        onClick={() => handleUpdateStatus(selectedReport.id, "CLOSED")}
-                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.03] hover:bg-white/[0.06] text-slate-400 hover:text-slate-200 border border-white/5 transition-colors disabled:opacity-40"
-                      >
-                        Close
-                      </button>
+                      {selectedReport.status === "CLOSED" || selectedReport.status === "EXPIRED" ? (
+                        <button
+                          disabled={updatingReportStatus}
+                          onClick={() => handleUpdateStatus(selectedReport.id, "IN_PROGRESS")}
+                          className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-400/30 transition-colors disabled:opacity-40 flex items-center gap-1.5"
+                          title="Reopen this chat and its Discord thread"
+                        >
+                          <Unlock className="w-3.5 h-3.5" />
+                          <span>{updatingReportStatus ? "Reopening..." : "Reopen Chat"}</span>
+                        </button>
+                      ) : (
+                        <button
+                          disabled={updatingReportStatus}
+                          onClick={() => {
+                            setCloseChatError(null);
+                            setShowCloseChatConfirm(true);
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/25 transition-colors disabled:opacity-40 flex items-center gap-1.5"
+                          title="Close this chat and archive + lock its Discord thread"
+                        >
+                          <Lock className="w-3.5 h-3.5" />
+                          <span>Close Chat</span>
+                        </button>
+                      )}
 
                       <span className="h-4 w-px bg-white/10 mx-1 hidden sm:inline-block" />
 
@@ -987,6 +1077,8 @@ export default function OwnerControlPanel() {
                     <div className="pt-3 border-t border-white/[0.06] grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                       <div className="space-y-2 bg-black/25 p-3.5 rounded-xl border border-white/5">
                         <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Case Parameters</div>
+                        <div className="flex justify-between"><span className="text-slate-400">Server:</span><span className="text-white font-medium">{selectedReport.guild_name || "Discord server"}</span></div>
+                        <div className="flex justify-between"><span className="text-slate-400">Server ID:</span><code className="font-mono text-slate-300">{selectedReport.guild_id}</code></div>
                         <div className="flex justify-between"><span className="text-slate-400">Target Bot:</span><span className="text-white font-medium">{selectedReport.bot_target}</span></div>
                         <div className="flex justify-between"><span className="text-slate-400">Category:</span><span className="text-white font-medium">{selectedReport.category.replace(/_/g, " ")}</span></div>
                         <div className="flex justify-between"><span className="text-slate-400">Incident Date:</span><span className="text-white font-medium">{selectedReport.incident_date || "N/A"}</span></div>
@@ -1046,6 +1138,24 @@ export default function OwnerControlPanel() {
                         </h4>
                         <p className="text-[11px] text-slate-400 truncate">
                           Direct communication with {selectedReport.username}
+                          {selectedReport.status === "CLOSED" && (
+                            <span className="ml-2 px-1.5 py-0.5 rounded bg-slate-500/15 border border-slate-500/25 text-slate-300 font-semibold uppercase text-[9px] tracking-wider">
+                              Closed
+                            </span>
+                          )}
+                          {selectedReport.status === "EXPIRED" && (
+                            <span className="ml-2 px-1.5 py-0.5 rounded bg-orange-500/15 border border-orange-500/25 text-orange-300 font-semibold uppercase text-[9px] tracking-wider">
+                              Expired
+                            </span>
+                          )}
+                          {session?.awaiting_user && session.deadline_at &&
+                            selectedReport.status !== "CLOSED" && selectedReport.status !== "EXPIRED" && (
+                            <span className="ml-2 inline-flex items-center gap-1 text-amber-300 font-semibold">
+                              <Clock className="w-3 h-3" />
+                              User reply due in{" "}
+                              <span className="font-mono">{formatCountdown(session.deadline_at, nowTick)}</span>
+                            </span>
+                          )}
                         </p>
                       </div>
                     </div>
@@ -1093,15 +1203,23 @@ export default function OwnerControlPanel() {
                         <p>No messages yet in this incident thread.</p>
                       </div>
                     ) : (
-                      reportMessages.map((msg) => {
+                      collapseSystemNotices(reportMessages).map(({ message: msg, repeatCount }) => {
                         if (msg.message_type === "SYSTEM") {
                           return (
                             <div key={msg.id} className="flex justify-center my-1.5">
                               <div className="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[11px] text-slate-300 flex items-center gap-2 shadow-sm">
                                 <Sparkles className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                                 <span>{msg.message}</span>
-                                <span className="text-slate-500 text-[10px] ml-1">
-                                  {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                {repeatCount > 1 && (
+                                  <span className="px-1.5 py-0.5 rounded-full bg-white/[0.08] border border-white/10 text-[9px] font-bold text-slate-300">
+                                    ×{repeatCount}
+                                  </span>
+                                )}
+                                <span
+                                  className="text-slate-500 text-[10px] ml-1 shrink-0"
+                                  title={formatAbsoluteTime(msg.created_at)}
+                                >
+                                  {formatRelativeTime(msg.created_at, nowTick)}
                                 </span>
                               </div>
                             </div>
@@ -1119,6 +1237,10 @@ export default function OwnerControlPanel() {
                               <img
                                 src={getAvatarUrl(msg.sender_id, msg.sender_avatar)}
                                 alt={msg.sender_name}
+                                onError={(e) => {
+                                  (e.target as HTMLImageElement).src =
+                                    "https://cdn.discordapp.com/embed/avatars/0.png";
+                                }}
                                 className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl object-cover border border-white/10 shrink-0 mt-0.5"
                               />
                             )}
@@ -1166,8 +1288,11 @@ export default function OwnerControlPanel() {
                                   </span>
                                 )}
 
-                                <span className="text-[10px] text-slate-500 ml-1">
-                                  {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                <span
+                                  className="text-[10px] text-slate-500 ml-1"
+                                  title={formatAbsoluteTime(msg.created_at)}
+                                >
+                                  {formatRelativeTime(msg.created_at, nowTick)}
                                 </span>
                               </div>
 
@@ -1225,6 +1350,10 @@ export default function OwnerControlPanel() {
                               <img
                                 src={getAvatarUrl(msg.sender_id, msg.sender_avatar)}
                                 alt={msg.sender_name}
+                                onError={(e) => {
+                                  (e.target as HTMLImageElement).src =
+                                    "https://cdn.discordapp.com/embed/avatars/0.png";
+                                }}
                                 className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl object-cover border border-white/10 shrink-0 mt-0.5"
                               />
                             )}
@@ -1235,10 +1364,52 @@ export default function OwnerControlPanel() {
                   </div>
 
                   {/* Clean Perfectly Aligned Chat Composer */}
+                  {selectedReport.status === "CLOSED" || selectedReport.status === "EXPIRED" ? (
+                    <div className="p-4 bg-white/[0.025] backdrop-blur-xl border-t border-white/[0.08] shrink-0">
+                      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/30 px-4 py-3">
+                        <div className="flex items-center gap-2.5 text-xs text-slate-300">
+                          {selectedReport.status === "EXPIRED" ? (
+                            <Clock className="w-4 h-4 text-orange-300 shrink-0" />
+                          ) : (
+                            <Lock className="w-4 h-4 text-slate-400 shrink-0" />
+                          )}
+                          <span>
+                            {selectedReport.status === "EXPIRED" ? (
+                              <>
+                                This session <strong className="text-white">expired</strong> after 24 hours without
+                                a user reply. The Discord thread has been archived and locked. Reopening starts a
+                                fresh 24-hour response window.
+                              </>
+                            ) : (
+                              <>
+                                This chat is <strong className="text-white">closed</strong>. The Discord thread has been
+                                archived and locked, and no new messages can be sent.
+                              </>
+                            )}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={updatingReportStatus}
+                          onClick={() => handleUpdateStatus(selectedReport.id, "IN_PROGRESS")}
+                          className="px-3.5 py-2 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-400/30 text-xs font-semibold transition-colors disabled:opacity-40 shrink-0"
+                        >
+                          {updatingReportStatus ? "Reopening..." : "Reopen Chat"}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
                   <form
                     onSubmit={handleSendAdminReply}
                     className="p-3 sm:p-4 bg-white/[0.025] backdrop-blur-xl border-t border-white/[0.08] flex flex-col gap-2 shrink-0"
                   >
+                    {chatError && (
+                      <div className="px-3.5 py-2 rounded-2xl bg-red-500/10 border border-red-500/25 text-xs text-red-200 flex items-start gap-2">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                        <span>{chatError}</span>
+                      </div>
+                    )}
+
                     {/* Attachment preview chip if selected */}
                     {adminAttachment && (
                       <div className="px-3 py-1.5 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-between text-xs text-slate-200">
@@ -1308,7 +1479,66 @@ export default function OwnerControlPanel() {
                       </button>
                     </div>
                   </form>
+                  )}
                 </div>
+
+                {/* Close Chat confirmation modal */}
+                {showCloseChatConfirm && (
+                  <div
+                    className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="close-chat-title"
+                    onClick={() => !updatingReportStatus && setShowCloseChatConfirm(false)}
+                  >
+                    <div
+                      className="liquid-glass liquid-glass-panel rounded-3xl max-w-md w-full p-6 space-y-4"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="p-2.5 rounded-2xl bg-red-500/10 border border-red-500/25 shrink-0">
+                          <Lock className="w-5 h-5 text-red-300" />
+                        </div>
+                        <div>
+                          <h3 id="close-chat-title" className="text-base font-bold text-white">
+                            Close this chat?
+                          </h3>
+                          <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                            Case #{selectedReport.report_code} will be marked closed. The applicant will no longer
+                            be able to send messages here, and the linked Discord thread on the support server will
+                            be archived and locked. You can reopen the chat later if needed.
+                          </p>
+                        </div>
+                      </div>
+
+                      {closeChatError && (
+                        <div className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-200 leading-relaxed">
+                          {closeChatError}
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-end gap-2 pt-1">
+                        <button
+                          type="button"
+                          disabled={updatingReportStatus}
+                          onClick={() => setShowCloseChatConfirm(false)}
+                          className="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] text-slate-200 border border-white/10 text-xs font-semibold transition-colors disabled:opacity-40"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          disabled={updatingReportStatus}
+                          onClick={handleCloseChat}
+                          className="px-4 py-2 rounded-xl bg-red-500/80 hover:bg-red-500 text-white text-xs font-bold transition-colors disabled:opacity-40 flex items-center gap-1.5"
+                        >
+                          <Lock className="w-3.5 h-3.5" />
+                          <span>{updatingReportStatus ? "Closing..." : "Close Chat"}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               /* All Reports List View */
@@ -1367,6 +1597,7 @@ export default function OwnerControlPanel() {
                         <option value="IN_PROGRESS">In Progress</option>
                         <option value="RESOLVED">Resolved</option>
                         <option value="CLOSED">Closed</option>
+                        <option value="EXPIRED">Expired</option>
                       </select>
                     </div>
 
