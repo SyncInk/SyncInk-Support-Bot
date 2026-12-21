@@ -51,8 +51,8 @@ export async function GET(request: Request) {
 
     let sql = `
       SELECT r.*,
-             (SELECT COUNT(*) FROM report_chat_messages m WHERE m.report_id = r.id) as message_count,
-             (SELECT m.created_at FROM report_chat_messages m WHERE m.report_id = r.id ORDER BY m.created_at DESC LIMIT 1) as last_message_at
+             (SELECT COUNT(*) FROM report_chat_messages m WHERE m.report_id = r.id AND m.deleted_at IS NULL) as message_count,
+             (SELECT m.created_at FROM report_chat_messages m WHERE m.report_id = r.id AND m.deleted_at IS NULL ORDER BY m.created_at DESC LIMIT 1) as last_message_at
       FROM data_loss_reports r
       WHERE 1=1
     `;

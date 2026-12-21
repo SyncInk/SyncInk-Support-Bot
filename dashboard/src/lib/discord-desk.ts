@@ -126,7 +126,7 @@ export async function createDiscordReportThread(report: any): Promise<string | n
   try {
     const safeTitle = (report.title || "Incident Report").replace(/[\r\n]+/g, " ").slice(0, 35);
     const safeUser = (report.username || "Member").slice(0, 20);
-    const threadName = `🧵 ${report.report_code} • ${safeUser} • ${safeTitle}`;
+    const threadName = `${report.report_code} • ${safeUser} • ${safeTitle}`;
 
     // 1. Create Public Thread on the channel
     const createRes = await fetch(
@@ -200,12 +200,12 @@ export async function createDiscordReportThread(report: any): Promise<string | n
           inline: true,
         },
         {
-          name: "⚡ Priority",
+          name: "Priority",
           value: `\`${report.priority || "HIGH"}\``,
           inline: true,
         },
         {
-          name: "📅 Incident Date / Time",
+          name: "Incident Date / Time",
           value: report.incident_date ? `\`${report.incident_date}\`` : "Not specified",
           inline: true,
         },
@@ -215,7 +215,7 @@ export async function createDiscordReportThread(report: any): Promise<string | n
           inline: false,
         },
         {
-          name: "🔗 Transcripts & Evidence Links",
+          name: "Transcripts & Evidence Links",
           value: report.evidence_links ? report.evidence_links : "None provided",
           inline: false,
         },
@@ -302,8 +302,8 @@ export async function sendDittoWebhookMessage({
         content = content ? `${content}\n${attachmentUrl}` : attachmentUrl;
       } else if (!content.includes(attachmentUrl)) {
         content = content
-          ? `${content}\n\n📎 **Attachment:** [${attachmentName || "Download File"}](${attachmentUrl})`
-          : `📎 **Attachment:** [${attachmentName || "Download File"}](${attachmentUrl})`;
+          ? `${content}\n\n**Attachment:** [${attachmentName || "Download File"}](${attachmentUrl})`
+          : `**Attachment:** [${attachmentName || "Download File"}](${attachmentUrl})`;
       }
     }
 
@@ -393,7 +393,7 @@ export async function reconcileExistingOpenReports(): Promise<{ reconciled: numb
 
         // Fetch past messages and replay them via ditto webhook
         const messages = await query(
-          "SELECT * FROM report_chat_messages WHERE report_id = $1 ORDER BY created_at ASC",
+          "SELECT * FROM report_chat_messages WHERE report_id = $1 AND deleted_at IS NULL ORDER BY created_at ASC",
           [report.id]
         );
 
@@ -515,6 +515,192 @@ async function setDiscordThreadArchived(
     return {
       ok: false,
       error: `Could not reach Discord to ${archived ? "close" : "reopen"} the thread. Please try again.`,
+    };
+  }
+}
+
+export interface DiscordUploadResult {
+  ok: boolean;
+  url?: string;
+  discordMessageId?: string;
+  error?: string;
+  status?: number;
+}
+
+/**
+ * Stores a chat attachment by uploading it into the case's Discord
+ * thread through the support-desk webhook (multipart), returning the
+ * Discord CDN URL.
+ *
+ * This replaces writing to public/uploads on the web server's disk,
+ * which failed in production: the deployed filesystem is not a
+ * durable/writable store, and files written under public/ at runtime
+ * are not served by Next.js in a production build anyway. The thread
+ * is already the case's record, so the file lives with the case.
+ */
+export async function uploadAttachmentToDiscordThread({
+  threadId,
+  senderId,
+  senderName,
+  senderAvatar,
+  role = "USER",
+  fileName,
+  contentType,
+  data,
+}: {
+  threadId: string;
+  senderId: string;
+  senderName: string;
+  senderAvatar?: string | null;
+  role?: string;
+  fileName: string;
+  contentType: string;
+  data: Buffer;
+}): Promise<DiscordUploadResult> {
+  const webhookUrl = await getDeskWebhookUrl();
+  if (!webhookUrl) {
+    return {
+      ok: false,
+      status: 502,
+      error:
+        "Attachment storage is unavailable right now (Discord connection not configured). Please tell support staff in this chat and try again shortly.",
+    };
+  }
+
+  const isAdminUser =
+    senderId === "admin" ||
+    role === "ADMIN" ||
+    Boolean(senderName && senderName.toLowerCase().includes("admin")) ||
+    Boolean(senderAvatar && senderAvatar.includes("syncink-admin"));
+  const displayName = isAdminUser ? "SyncInk Admin" : senderName || "Member";
+  const avatarUrl = isAdminUser
+    ? "https://syncink.site/syncink-admin.jpg"
+    : getDiscordAvatarUrl(senderId, senderAvatar);
+
+  try {
+    const form = new FormData();
+    form.append(
+      "payload_json",
+      JSON.stringify({
+        username: displayName.slice(0, 80),
+        avatar_url: avatarUrl,
+        allowed_mentions: { parse: [] },
+      })
+    );
+    form.append(
+      "files[0]",
+      new Blob([new Uint8Array(data)], { type: contentType || "application/octet-stream" }),
+      fileName
+    );
+
+    const res = await fetch(`${webhookUrl}?thread_id=${threadId}&wait=true`, {
+      method: "POST",
+      body: form,
+      cache: "no-store",
+    });
+
+    if (!res.ok) {
+      const errJson: any = await res.json().catch(() => ({}));
+      const detail = errJson?.message ? ` (${String(errJson.message)})` : "";
+      console.error(
+        "Discord attachment upload failed:",
+        res.status,
+        redactSensitive(JSON.stringify(errJson || {}))
+      );
+      return {
+        ok: false,
+        status: 502,
+        error:
+          res.status === 413
+            ? "Discord rejected this file as too large for the support server. Please send a smaller file (under 10 MB)."
+            : `Discord could not store this attachment (HTTP ${res.status}${detail}). Please try again, or tell support staff in this chat.`,
+      };
+    }
+
+    const msg: any = await res.json().catch(() => ({}));
+    const url = msg?.attachments?.[0]?.url;
+    if (!url) {
+      console.error("Discord attachment upload returned no attachment URL.");
+      return {
+        ok: false,
+        status: 502,
+        error:
+          "Discord accepted the upload but returned no file link. Please try again, or tell support staff in this chat.",
+      };
+    }
+    return { ok: true, url: String(url), discordMessageId: msg?.id ? String(msg.id) : undefined };
+  } catch (err: any) {
+    console.error("Error uploading attachment to Discord:", redactSensitive(err?.message || ""));
+    return {
+      ok: false,
+      status: 502,
+      error: "Could not reach Discord to store this attachment. Please check your connection and try again.",
+    };
+  }
+}
+
+/**
+ * Deletes a mirrored message from a report's Discord thread.
+ * Web-sent messages were posted by the support-desk webhook, so the
+ * webhook delete endpoint is tried first; Discord-origin messages are
+ * deleted with the bot token (needs Manage Messages in the thread).
+ * A 404 means it is already gone, which counts as success.
+ */
+export async function deleteDiscordThreadMessage(
+  threadId: string,
+  discordMessageId: string
+): Promise<DiscordThreadStateResult> {
+  const webhookUrl = await getDeskWebhookUrl();
+  if (webhookUrl) {
+    try {
+      const res = await fetch(
+        `${webhookUrl}/messages/${discordMessageId}?thread_id=${threadId}`,
+        { method: "DELETE", cache: "no-store" }
+      );
+      if (res.ok || res.status === 404) return { ok: true, gone: res.status === 404 };
+    } catch {
+      // Fall through to the bot-token attempt.
+    }
+  }
+
+  const token = getBotToken();
+  if (!token) {
+    return {
+      ok: false,
+      error:
+        "The web copy was deleted, but Discord could not be reached to delete the mirrored message (no bot token configured).",
+    };
+  }
+  try {
+    const res = await fetch(
+      `https://discord.com/api/v10/channels/${threadId}/messages/${discordMessageId}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bot ${token}`,
+          "User-Agent": "DiscordBot (https://syncink.site, 1.0.0)",
+        },
+        cache: "no-store",
+      }
+    );
+    if (res.ok || res.status === 404) return { ok: true, gone: res.status === 404 };
+    const errJson: any = await res.json().catch(() => ({}));
+    const detail = errJson?.message ? `: ${String(errJson.message)}` : "";
+    console.error(
+      "Failed to delete Discord thread message:",
+      res.status,
+      redactSensitive(JSON.stringify(errJson || {}))
+    );
+    return {
+      ok: false,
+      error: `The web copy was deleted, but Discord rejected deleting the mirrored message (HTTP ${res.status}${detail}). The bot may be missing Manage Messages permission in the support server.`,
+    };
+  } catch (err: any) {
+    console.error("Error deleting Discord thread message:", redactSensitive(err?.message || ""));
+    return {
+      ok: false,
+      error:
+        "The web copy was deleted, but Discord could not be reached to delete the mirrored message. Please delete it in the Discord thread manually.",
     };
   }
 }

@@ -12,7 +12,6 @@ import {
   ChevronRight,
   Activity,
   Layers,
-  Sparkles,
   Lock,
   CheckCircle2,
   Users,
@@ -31,7 +30,6 @@ import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { LiquidGlass, LiquidButton } from "@/components/liquid/LiquidSurface";
 import { SYNCINK_INVITE_URLS } from "@/lib/invites";
-import { DISCORD_CUSTOM_EMOJIS } from "@/lib/custom-emojis";
 
 interface CurrentUser {
   id: string;
@@ -179,9 +177,8 @@ export default function MasterDashboardHub() {
         <LiquidGlass variant="panel" accent="blue" className="rounded-2xl p-5 sm:p-8">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div>
-              <div className="liquid-glass liquid-glass-pill lg-chromatic inline-flex items-center gap-2 px-3 py-1 rounded-full text-blue-300 font-mono text-[11px] mb-3">
-                <Shield className="w-3.5 h-3.5 text-blue-400" />
-                <span>SyncInk bot operations console</span>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-blue-300/90 mb-3">
+                SyncInk bot operations console
               </div>
               <h1 className="text-2xl sm:text-4xl font-semibold text-white tracking-tight">
                 Unified Support Bot Dashboard
@@ -212,26 +209,19 @@ export default function MasterDashboardHub() {
                         : currentUser.global_name || currentUser.username}
                     </span>
                     {currentUser.id === "admin" ? (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                      <span className="text-[10px] font-semibold uppercase tracking-wide text-purple-300">
                         SyncInk Admin
                       </span>
                     ) : isOwner ? (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1">
-                        <Image
-                          src={DISCORD_CUSTOM_EMOJIS.owner.url}
-                          alt={DISCORD_CUSTOM_EMOJIS.owner.alt}
-                          width={12}
-                          height={12}
-                          className="w-3 h-3 object-contain inline-block"
-                        />
+                      <span className="text-[10px] font-semibold uppercase tracking-wide text-amber-300">
                         <span>Owner</span>
                       </span>
                     ) : isPrivilegedStaff ? (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-blue-500/15 text-blue-300 border border-blue-500/30">
+                      <span className="text-[10px] font-semibold uppercase tracking-wide text-blue-300">
                         {currentUser.role || "Staff"}
                       </span>
                     ) : (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                      <span className="text-[10px] font-semibold uppercase tracking-wide text-emerald-300">
                         Verified
                       </span>
                     )}
@@ -339,7 +329,7 @@ export default function MasterDashboardHub() {
                 <div className="w-12 h-12 rounded-2xl bg-blue-600/15 border border-blue-400/30 flex items-center justify-center text-blue-400 shadow-sm">
                   <LifeBuoy className="w-6 h-6" />
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-blue-500/15 text-blue-300 border border-blue-400/30">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-300">
                   Recovery Portal
                 </span>
               </div>
@@ -383,7 +373,7 @@ export default function MasterDashboardHub() {
                 <div className="w-12 h-12 rounded-2xl bg-red-600/15 border border-red-400/30 flex items-center justify-center text-red-400 shadow-sm">
                   <Shield className="w-6 h-6" />
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-red-500/15 text-red-300 border border-red-400/30">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-red-300">
                   Defense Engine
                 </span>
               </div>
@@ -427,7 +417,7 @@ export default function MasterDashboardHub() {
                 <div className="w-12 h-12 rounded-2xl bg-indigo-600/15 border border-indigo-400/30 flex items-center justify-center text-indigo-400 shadow-sm">
                   <MessageSquare className="w-6 h-6" />
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-indigo-300">
                   Support Engine
                 </span>
               </div>
@@ -471,7 +461,7 @@ export default function MasterDashboardHub() {
                 <div className="w-12 h-12 rounded-2xl bg-violet-600/15 border border-violet-400/30 flex items-center justify-center text-violet-400 shadow-sm">
                   <ClipboardList className="w-6 h-6" />
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-violet-500/15 text-violet-300 border border-violet-400/30">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-violet-300">
                   Staff &amp; Dev Roster
                 </span>
               </div>
@@ -517,7 +507,7 @@ export default function MasterDashboardHub() {
                   <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400 shadow-sm">
                     <Crown className="w-6 h-6" />
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-400/30 flex items-center gap-1">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-300">
                     <Lock className="w-3 h-3" />
                     <span>Confidential Governance</span>
                   </span>
@@ -564,8 +554,7 @@ export default function MasterDashboardHub() {
                 <div className="w-12 h-12 rounded-2xl bg-purple-600/15 border border-purple-400/30 flex items-center justify-center text-purple-400 shadow-sm">
                   <Radio className="w-6 h-6" />
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-purple-500/15 text-purple-300 border border-purple-400/30 flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-purple-400" />
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-purple-300">
                   <span>Audia AI Engine • Live</span>
                 </span>
               </div>

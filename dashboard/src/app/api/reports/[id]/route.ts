@@ -124,7 +124,7 @@ export async function PATCH(
         // Post the closing notice before locking, while posting still works.
         await sendSystemWebhookUpdate({
           threadId: String(current.discord_thread_id),
-          title: "🔒 Chat Closed",
+          title: "Chat Closed",
           description: `Case **#${current.report_code}** was closed by <@${user.id}>. This thread is now archived and locked.`,
           color: 0x6b7280,
         }).catch(() => {});
@@ -233,8 +233,8 @@ export async function PATCH(
     // so repeated toggles never spam identical system notices)
     if (attachmentsChanged) {
       const permissionText = attachments_allowed
-        ? `🔓 ${user.global_name || user.username} granted permission to upload screenshots & file attachments.`
-        : `🔒 ${user.global_name || user.username} locked file attachment uploads for this case.`;
+        ? `${user.global_name || user.username} granted permission to upload screenshots & file attachments.`
+        : `${user.global_name || user.username} locked file attachment uploads for this case.`;
 
       await query(
         `INSERT INTO report_chat_messages (
@@ -256,8 +256,8 @@ export async function PATCH(
         sendSystemWebhookUpdate({
           threadId,
           title: attachments_allowed
-            ? "🔓 Attachment Permission Granted"
-            : "🔒 Attachment Permission Restricted",
+            ? "Attachment Permission Granted"
+            : "Attachment Permission Restricted",
           description: permissionText,
           color: attachments_allowed ? 0x10b981 : 0xef4444,
         }).catch(() => {});
@@ -290,7 +290,7 @@ export async function PATCH(
 
         sendSystemWebhookUpdate({
           threadId,
-          title: `⚡ Report Status Updated — [${String(status).toUpperCase()}]`,
+          title: `Report Status Updated — [${String(status).toUpperCase()}]`,
           description: `Case **#${updated.report_code}** marked as **${String(status).toUpperCase()}** by <@${user.id}>.`,
           color: statusColor,
         }).catch(() => {});

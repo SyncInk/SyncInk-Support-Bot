@@ -25,11 +25,11 @@ async function loadSessionRow(reportId: number) {
   return queryOne(
     `SELECT r.*,
        (SELECT MAX(m.created_at) FROM report_chat_messages m
-         WHERE m.report_id = r.id AND m.message_type = 'CHAT'
+         WHERE m.report_id = r.id AND m.message_type = 'CHAT' AND m.deleted_at IS NULL
            AND m.is_staff_reply = TRUE
            AND m.sender_id <> r.user_id) AS last_staff_message_at,
        (SELECT MAX(m.created_at) FROM report_chat_messages m
-         WHERE m.report_id = r.id AND m.message_type = 'CHAT'
+         WHERE m.report_id = r.id AND m.message_type = 'CHAT' AND m.deleted_at IS NULL
            AND m.sender_id = r.user_id) AS last_user_message_at
      FROM data_loss_reports r WHERE r.id = $1`,
     [reportId]
@@ -64,7 +64,7 @@ async function attemptDiscordClose(row: any, notify = true): Promise<boolean> {
   if (!row.discord_thread_id) return true;
   if (notify) await sendSystemWebhookUpdate({
     threadId: String(row.discord_thread_id),
-    title: "⏰ Session Expired",
+    title: "Session Expired",
     description: `Case **#${row.report_code}** expired automatically because no reply was received within 24 hours. This thread is now archived and locked. Support staff can reopen the case from the dashboard if needed.`,
     color: 0xf59e0b,
   }).catch(() => {});
@@ -151,7 +151,7 @@ export async function enforceReportSessionExpiry(
     ) VALUES ($1, 'system', 'SyncInk System', NULL, 'ADMIN', $2, TRUE, 'SYSTEM')`,
     [
       reportId,
-      "⏰ This chat session expired automatically because no reply was received within 24 hours. Support staff can reopen the case if you still need help.",
+      "This chat session expired automatically because no reply was received within 24 hours. Support staff can reopen the case if you still need help.",
     ]
   ).catch(() => {});
 
@@ -175,12 +175,12 @@ export async function enforceDueReportExpiries(limit = 50): Promise<void> {
            r.session_deadline_at IS NULL
            AND EXISTS (
              SELECT 1 FROM report_chat_messages m
-             WHERE m.report_id = r.id AND m.message_type = 'CHAT'
+             WHERE m.report_id = r.id AND m.message_type = 'CHAT' AND m.deleted_at IS NULL
                AND m.is_staff_reply = TRUE AND m.sender_id <> r.user_id
                AND m.created_at <= CURRENT_TIMESTAMP - INTERVAL '24 hours'
                AND NOT EXISTS (
                  SELECT 1 FROM report_chat_messages u
-                 WHERE u.report_id = r.id AND u.message_type = 'CHAT'
+                 WHERE u.report_id = r.id AND u.message_type = 'CHAT' AND u.deleted_at IS NULL
                    AND u.sender_id = r.user_id AND u.created_at >= m.created_at
                )
            )

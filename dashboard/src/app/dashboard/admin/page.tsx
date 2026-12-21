@@ -2,9 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
-  Crown,
   Shield,
   Users,
   Settings,
@@ -14,7 +12,6 @@ import {
   Lock,
   Unlock,
   Paperclip,
-  Sparkles,
   Maximize2,
   Minimize2,
   Plus,
@@ -45,8 +42,15 @@ import {
 import { MotionConfig } from "framer-motion";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { LiquidGlass, LiquidButton, LiquidCluster } from "@/components/liquid/LiquidSurface";
-import { DISCORD_CUSTOM_EMOJIS } from "@/lib/custom-emojis";
-import { CloseChatConfirmModal, FullscreenChatShell } from "@/components/ReportChatControls";
+import {
+  CloseChatConfirmModal,
+  DeleteMessageConfirmModal,
+  FullscreenChatShell,
+} from "@/components/ReportChatControls";
+import DiscordMarkdown, {
+  cleanSystemNotice,
+  decodeHtmlEntitiesOnce,
+} from "@/components/DiscordMarkdown";
 import {
   collapseSystemNotices,
   sortChatMessages,
@@ -204,6 +208,9 @@ export default function OwnerControlPanel() {
   const [savingNotes, setSavingNotes] = useState(false);
   const [updatingReportStatus, setUpdatingReportStatus] = useState(false);
   const [showCloseChatConfirm, setShowCloseChatConfirm] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
+  const [deletingMessage, setDeletingMessage] = useState(false);
+  const [deleteMessageError, setDeleteMessageError] = useState<string | null>(null);
   const [closeChatError, setCloseChatError] = useState<string | null>(null);
   const [copiedGuildId, setCopiedGuildId] = useState(false);
   const [session, setSession] = useState<{
@@ -523,6 +530,30 @@ export default function OwnerControlPanel() {
     if (ok) setShowCloseChatConfirm(false);
   }
 
+  async function handleDeleteMessage() {
+    if (!selectedReport || !deleteTarget) return;
+    setDeletingMessage(true);
+    setDeleteMessageError(null);
+    try {
+      const res = await fetch(
+        `/api/reports/${selectedReport.id}/messages/${deleteTarget.id}`,
+        { method: "DELETE" }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setDeleteMessageError(data.error || "Could not delete that message. Please try again.");
+        return;
+      }
+      setReportMessages((prev: any[]) => prev.filter((m) => m.id !== deleteTarget.id));
+      setDeleteTarget(null);
+      if (data.warning) setChatError(data.warning);
+    } catch {
+      setDeleteMessageError("Network error while deleting. The message was not removed — please try again.");
+    } finally {
+      setDeletingMessage(false);
+    }
+  }
+
   // Save internal notes
   async function handleSaveAdminNotes(reportId: number) {
     setSavingNotes(true);
@@ -681,7 +712,7 @@ export default function OwnerControlPanel() {
               <LiquidButton
                 href="/dashboard"
                 tone="glass"
-                className="px-5 py-2.5 rounded-full text-xs font-semibold"
+                className="px-5 py-2.5 rounded-lg text-xs font-semibold"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Return to Multi-Bot Console</span>
@@ -724,9 +755,8 @@ export default function OwnerControlPanel() {
         {/* Header Banner */}
         <div className="flex flex-col gap-5 border-b border-white/[0.08] pb-6 mb-8">
           <div>
-            <div className="liquid-glass liquid-glass-pill lg-chromatic inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-amber-300 text-xs font-bold uppercase tracking-wider mb-2">
-              <Crown className="w-3.5 h-3.5 text-amber-400" />
-              <span>Owner Administration Tier</span>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-300/90 mb-2">
+              Owner administration
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
               Owner Control Panel
@@ -740,7 +770,7 @@ export default function OwnerControlPanel() {
           <LiquidCluster
             activeId={activeTab}
             onSelect={(id) => setActiveTab(id as any)}
-            className="p-1 rounded-full liquid-glass liquid-glass-capsule w-fit max-w-full self-start"
+            className="p-1 rounded-xl liquid-glass w-fit max-w-full self-start"
             pillTint="rgba(245, 158, 11, 0.42)"
             scrollable
             items={[
@@ -758,7 +788,7 @@ export default function OwnerControlPanel() {
                     <Icon className="w-3.5 h-3.5" />
                     <span>{tab.label}</span>
                     {typeof tab.badge === "number" && tab.badge > 0 && (
-                      <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/35 text-amber-100 border border-amber-400/45 tabular-nums">
+                      <span className="text-[10px] font-semibold text-amber-200 tabular-nums">
                         {tab.badge}
                       </span>
                     )}
@@ -832,7 +862,7 @@ export default function OwnerControlPanel() {
                   <Activity className="w-4 h-4 text-emerald-400" />
                   <span>Active Bot Ecosystem Health</span>
                 </h3>
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                <span className="text-[11px] font-medium text-emerald-300">
                   Live + external services
                 </span>
               </div>
@@ -943,11 +973,11 @@ export default function OwnerControlPanel() {
 
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-mono font-bold text-slate-300 bg-white/[0.05] px-2 py-0.5 rounded border border-white/10">
+                          <span className="text-xs font-mono font-semibold text-slate-400">
                             #{selectedReport.report_code}
                           </span>
                           <h2 className="text-sm sm:text-base font-bold text-white truncate">
-                            {selectedReport.title}
+                            {decodeHtmlEntitiesOnce(selectedReport.title)}
                           </h2>
                         </div>
                         <div className="text-[11px] text-slate-400 mt-0.5 truncate">
@@ -962,21 +992,21 @@ export default function OwnerControlPanel() {
                     {/* Status & Priority */}
                     <div className="flex items-center gap-2 shrink-0">
                       <span
-                        className={`px-2.5 py-1 rounded-lg text-xs font-bold uppercase tracking-wider border ${
+                        className={`text-xs font-semibold uppercase tracking-wide ${
                           selectedReport.status === "EXPIRED"
-                            ? "bg-orange-500/10 border-orange-500/25 text-orange-300"
+                            ? "text-orange-300"
                             : selectedReport.status === "CLOSED"
-                            ? "bg-slate-500/10 border-slate-500/25 text-slate-400"
+                            ? "text-slate-400"
                             : selectedReport.status === "RESOLVED"
-                            ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-300"
+                            ? "text-emerald-300"
                             : selectedReport.status === "IN_PROGRESS"
-                            ? "bg-violet-500/10 border-violet-400/25 text-violet-200"
-                            : "bg-amber-500/10 border-amber-400/25 text-amber-300"
+                            ? "text-violet-200"
+                            : "text-amber-300"
                         }`}
                       >
                         {selectedReport.status.replace("_", " ")}
                       </span>
-                      <span className="px-2 py-1 rounded-lg text-[10px] font-bold uppercase bg-white/[0.03] border border-white/10 text-slate-400">
+                      <span className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
                         {selectedReport.priority}
                       </span>
                     </div>
@@ -1102,12 +1132,12 @@ export default function OwnerControlPanel() {
                         {selectedReport.evidence_links && (
                           <div>
                             <span className="text-slate-400 block mb-0.5">Evidence Links:</span>
-                            <span className="text-cyan-300 font-mono text-[11px] break-all">{selectedReport.evidence_links}</span>
+                            <span className="text-cyan-300 font-mono text-[11px] break-all">{decodeHtmlEntitiesOnce(selectedReport.evidence_links)}</span>
                           </div>
                         )}
                         <div>
                           <span className="text-slate-400 block mb-0.5">Incident Statement:</span>
-                          <p className="text-slate-300 whitespace-pre-wrap leading-relaxed">{selectedReport.description}</p>
+                          <DiscordMarkdown text={selectedReport.description} className="text-slate-300 leading-relaxed" />
                         </div>
                       </div>
 
@@ -1157,12 +1187,12 @@ export default function OwnerControlPanel() {
                         <p className="text-[11px] text-slate-400 truncate">
                           Direct communication with {selectedReport.username}
                           {selectedReport.status === "CLOSED" && (
-                            <span className="ml-2 px-1.5 py-0.5 rounded bg-slate-500/15 border border-slate-500/25 text-slate-300 font-semibold uppercase text-[9px] tracking-wider">
+                            <span className="ml-2 text-slate-400 font-semibold uppercase text-[10px] tracking-wide">
                               Closed
                             </span>
                           )}
                           {selectedReport.status === "EXPIRED" && (
-                            <span className="ml-2 px-1.5 py-0.5 rounded bg-orange-500/15 border border-orange-500/25 text-orange-300 font-semibold uppercase text-[9px] tracking-wider">
+                            <span className="ml-2 text-orange-300 font-semibold uppercase text-[10px] tracking-wide">
                               Expired
                             </span>
                           )}
@@ -1225,11 +1255,10 @@ export default function OwnerControlPanel() {
                         if (msg.message_type === "SYSTEM") {
                           return (
                             <div key={msg.id} className="flex justify-center my-1.5">
-                              <div className="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[11px] text-slate-300 flex items-center gap-2 shadow-sm">
-                                <Sparkles className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                <span>{msg.message}</span>
+                              <div className="text-[11px] text-slate-400 flex items-center gap-2 text-center">
+                                <span>{cleanSystemNotice(msg.message)}</span>
                                 {repeatCount > 1 && (
-                                  <span className="px-1.5 py-0.5 rounded-full bg-white/[0.08] border border-white/10 text-[9px] font-bold text-slate-300">
+                                  <span className="text-[10px] font-medium text-slate-500">
                                     ×{repeatCount}
                                   </span>
                                 )}
@@ -1239,6 +1268,18 @@ export default function OwnerControlPanel() {
                                 >
                                   {formatRelativeTime(msg.created_at, nowTick)}
                                 </span>
+                                <button
+                                  type="button"
+                                  title="Delete notice"
+                                  aria-label="Delete notice"
+                                  onClick={() => {
+                                    setDeleteMessageError(null);
+                                    setDeleteTarget(msg);
+                                  }}
+                                  className="p-1 rounded-md text-slate-500 hover:text-red-300 hover:bg-red-500/10 transition-colors"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
                               </div>
                             </div>
                           );
@@ -1249,7 +1290,7 @@ export default function OwnerControlPanel() {
                         return (
                           <div
                             key={msg.id}
-                            className={`flex items-start gap-2.5 sm:gap-3 ${isStaff ? "justify-end" : "justify-start"}`}
+                            className={`group flex items-start gap-2.5 sm:gap-3 ${isStaff ? "justify-end" : "justify-start"}`}
                           >
                             {!isStaff && (
                               <img
@@ -1268,40 +1309,13 @@ export default function OwnerControlPanel() {
                                 <span className="font-bold text-white text-[11px]">{msg.sender_name}</span>
 
                                 {msg.sender_role === "OWNER" ? (
-                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-500/10 text-amber-300 border border-amber-500/25">
-                                    <Image
-                                      src="/emojis/1513803214674464788.png"
-                                      alt="SyncInk Server Owner Badge"
-                                      width={14}
-                                      height={14}
-                                      className="w-3.5 h-3.5 object-contain inline-block"
-                                    />
-                                    <span>Owner</span>
-                                  </span>
+                                  <span className="text-[10px] font-semibold uppercase tracking-wide text-amber-300">Owner</span>
                                 ) : msg.sender_role === "ADMIN" ? (
-                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-500/10 text-blue-300 border border-blue-500/25">
-                                    <Image
-                                      src="/emojis/1562590696337047744.png"
-                                      alt="SyncInk Administrator Badge"
-                                      width={14}
-                                      height={14}
-                                      className="w-3.5 h-3.5 object-contain inline-block"
-                                    />
-                                    <span>Admin</span>
-                                  </span>
+                                  <span className="text-[10px] font-semibold uppercase tracking-wide text-blue-300">Admin</span>
                                 ) : msg.sender_role === "STAFF" ? (
-                                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-purple-500/10 text-purple-300 border border-purple-500/25">
-                                    <Image
-                                      src="/emojis/1562591917295009802.png"
-                                      alt="SyncInk Staff Badge"
-                                      width={14}
-                                      height={14}
-                                      className="w-3.5 h-3.5 object-contain inline-block"
-                                    />
-                                    <span>Staff</span>
-                                  </span>
+                                  <span className="text-[10px] font-semibold uppercase tracking-wide text-purple-300">Staff</span>
                                 ) : (
-                                  <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase bg-white/[0.05] text-slate-400">
+                                  <span className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
                                     User
                                   </span>
                                 )}
@@ -1312,16 +1326,35 @@ export default function OwnerControlPanel() {
                                 >
                                   {formatRelativeTime(msg.created_at, nowTick)}
                                 </span>
+                                <button
+                                  type="button"
+                                  title="Delete message"
+                                  aria-label="Delete message"
+                                  onClick={() => {
+                                    setDeleteMessageError(null);
+                                    setDeleteTarget(msg);
+                                  }}
+                                  className="p-1 rounded-md text-slate-500 hover:text-red-300 hover:bg-red-500/10 opacity-60 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
                               </div>
 
                               <div
-                                className={`p-3 sm:p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${
+                                className={`p-3 sm:p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed ${
                                   isStaff
                                     ? "bg-[#161a2c] border border-white/10 text-slate-100 rounded-tr-none shadow-sm"
                                     : "bg-white/[0.04] border border-white/[0.08] text-slate-200 rounded-tl-none"
                                 }`}
                               >
-                                {msg.message && <p className="leading-relaxed">{msg.message}</p>}
+                                {msg.message && (
+                                  <DiscordMarkdown
+                                    text={msg.message}
+                                    mentionNames={Object.fromEntries(
+                                      reportMessages.map((m) => [String(m.sender_id), m.sender_name])
+                                    )}
+                                  />
+                                )}
 
                                 {msg.attachment_url && (
                                   <div className="mt-2.5 pt-2 border-t border-white/[0.08]">
@@ -1452,7 +1485,7 @@ export default function OwnerControlPanel() {
                       </div>
                     )}
 
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-full liquid-glass-input">
+                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg liquid-glass-input">
                       {/* Hidden file input */}
                       <input
                         type="file"
@@ -1501,6 +1534,16 @@ export default function OwnerControlPanel() {
                 </FullscreenChatShell>
 
                 {/* Close Chat confirmation modal (shared, portalled) */}
+                {deleteTarget && (
+                  <DeleteMessageConfirmModal
+                    preview={cleanSystemNotice(deleteTarget.message || deleteTarget.attachment_name || "")}
+                    busy={deletingMessage}
+                    error={deleteMessageError}
+                    onCancel={() => setDeleteTarget(null)}
+                    onConfirm={handleDeleteMessage}
+                  />
+                )}
+
                 {showCloseChatConfirm && (
                   <CloseChatConfirmModal
                     reportCode={selectedReport.report_code}
@@ -1561,7 +1604,7 @@ export default function OwnerControlPanel() {
                       <select
                         value={reportFilterStatus}
                         onChange={(e) => setReportFilterStatus(e.target.value)}
-                        className="liquid-glass-input rounded-full px-3 py-1.5 text-xs text-white"
+                        className="liquid-glass-input rounded-lg px-3 py-1.5 text-xs text-white"
                       >
                         <option value="ALL">All Statuses</option>
                         <option value="OPEN">Open Only</option>
@@ -1578,7 +1621,7 @@ export default function OwnerControlPanel() {
                       <select
                         value={reportFilterCategory}
                         onChange={(e) => setReportFilterCategory(e.target.value)}
-                        className="liquid-glass-input rounded-full px-3 py-1.5 text-xs text-white"
+                        className="liquid-glass-input rounded-lg px-3 py-1.5 text-xs text-white"
                       >
                         <option value="ALL">All Categories</option>
                         <option value="DATA_LOSS">Data Loss</option>
@@ -1601,7 +1644,7 @@ export default function OwnerControlPanel() {
                         onKeyDown={(e) => {
                           if (e.key === "Enter") fetchReports(true);
                         }}
-                        className="w-full liquid-glass-input rounded-full pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-400"
+                        className="w-full liquid-glass-input rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-400"
                       />
                     </div>
 
@@ -1860,7 +1903,7 @@ export default function OwnerControlPanel() {
                     placeholder="Filter by user or role..."
                     value={roleSearch}
                     onChange={(e) => setRoleSearch(e.target.value)}
-                    className="w-full liquid-glass-input rounded-full pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-400"
+                    className="w-full liquid-glass-input rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-400"
                   />
                 </div>
               </div>

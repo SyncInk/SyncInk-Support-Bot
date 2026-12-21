@@ -375,20 +375,23 @@ export function verifyPassword(password: string, storedHash: string): boolean {
 }
 
 /**
- * Sanitizes generic user text against XSS, HTML injection, and Discord mass-mention exploits.
+ * Sanitizes generic user text for storage: trims, caps length and
+ * neutralizes Discord mass mentions.
+ *
+ * Deliberately does NOT HTML-escape. Escaping at write time corrupted
+ * stored text ("I'm" was saved as "I&#x27;m" and then rendered
+ * literally by React, which already escapes text nodes) and broke
+ * Discord syntax such as <@id> mentions and <t:...> timestamps.
+ * XSS safety lives at render time: React text nodes everywhere, plus
+ * the DiscordMarkdown renderer which never injects raw HTML and only
+ * allows http(s) links. Use escapeHtml() explicitly at any sink that
+ * genuinely builds an HTML string.
  */
 export function sanitizeInputText(input: any, maxLen = 2000): string {
   if (typeof input !== "string") return "";
   let str = input.trim().slice(0, maxLen);
   // Neutralize mass mention exploits
   str = str.replace(/@(everyone|here)/gi, "@\u200B$1");
-  // Escape raw HTML characters to prevent XSS
-  str = str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#x27;");
   return str;
 }
 

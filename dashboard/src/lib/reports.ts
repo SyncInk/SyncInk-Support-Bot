@@ -50,6 +50,7 @@ export interface ChatMessage {
   attachment_size?: number | null;
   discord_message_id?: string | null;
   message_type?: string;
+  deleted_at?: string | null;
   created_at: string;
 }
 
@@ -128,6 +129,8 @@ export async function ensureReportsTables() {
       ALTER TABLE report_chat_messages ADD COLUMN IF NOT EXISTS attachment_size INT;
       ALTER TABLE report_chat_messages ADD COLUMN IF NOT EXISTS discord_message_id VARCHAR(64);
       ALTER TABLE report_chat_messages ADD COLUMN IF NOT EXISTS message_type VARCHAR(32) DEFAULT 'CHAT';
+      ALTER TABLE report_chat_messages ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP;
+      ALTER TABLE report_chat_messages ADD COLUMN IF NOT EXISTS deleted_by VARCHAR(64);
 
       CREATE INDEX IF NOT EXISTS idx_report_chat_messages_report
       ON report_chat_messages (report_id, created_at ASC);
