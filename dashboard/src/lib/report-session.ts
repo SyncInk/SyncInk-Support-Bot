@@ -64,7 +64,7 @@ async function attemptDiscordClose(row: any, notify = true): Promise<boolean> {
   if (!row.discord_thread_id) return true;
   if (notify) await sendSystemWebhookUpdate({
     threadId: String(row.discord_thread_id),
-    title: "⏰ Session Expired",
+    title: "Session Expired",
     description: `Case **#${row.report_code}** expired automatically because no reply was received within 24 hours. This thread is now archived and locked. Support staff can reopen the case from the dashboard if needed.`,
     color: 0xf59e0b,
   }).catch(() => {});
@@ -151,7 +151,7 @@ export async function enforceReportSessionExpiry(
     ) VALUES ($1, 'system', 'SyncInk System', NULL, 'ADMIN', $2, TRUE, 'SYSTEM')`,
     [
       reportId,
-      "⏰ This chat session expired automatically because no reply was received within 24 hours. Support staff can reopen the case if you still need help.",
+      "This chat session expired automatically because no reply was received within 24 hours. Support staff can reopen the case if you still need help.",
     ]
   ).catch(() => {});
 
