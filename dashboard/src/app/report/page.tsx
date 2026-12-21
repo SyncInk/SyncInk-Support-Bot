@@ -44,6 +44,7 @@ import { DISCORD_CUSTOM_EMOJIS } from "@/lib/custom-emojis";
 import { motion, MotionConfig } from "framer-motion";
 import { transition, spring } from "@/lib/motion-tokens";
 import { LiquidGlass, LiquidButton, LiquidCluster } from "@/components/liquid/LiquidSurface";
+import { CloseChatConfirmModal, FullscreenChatShell } from "@/components/ReportChatControls";
 import {
   collapseSystemNotices,
   sortChatMessages,
@@ -202,6 +203,19 @@ export default function ReportPortalPage() {
   const [isFullscreenChat, setIsFullscreenChat] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
+  // Staff controls (owner/admin/staff managing cases from this view)
+  const [updatingReportStatus, setUpdatingReportStatus] = useState(false);
+  const [showCloseChatConfirm, setShowCloseChatConfirm] = useState(false);
+  const [closeChatError, setCloseChatError] = useState<string | null>(null);
+  const [staffActionError, setStaffActionError] = useState("");
+
+  // Guards against stale chat responses landing after a case switch:
+  // only the currently selected case may write messages/session state.
+  const selectedReportIdRef = useRef<number | null>(null);
+  useEffect(() => {
+    selectedReportIdRef.current = selectedReport?.id ?? null;
+  }, [selectedReport?.id]);
+
   // Form state
   const [botTarget, setBotTarget] = useState("SyncInk Ticket Bot");
   const [category, setCategory] = useState("DATA_LOSS");
@@ -253,17 +267,21 @@ export default function ReportPortalPage() {
     }
   }, [currentUser, activeTab]);
 
-  // 3. Poll chat messages when a report is selected
+  // 3. Poll chat messages when a report is selected.
+  // Depend on the id only: selectedReport object identity changes on
+  // every poll merge, which used to reset the interval constantly.
+  const selectedReportId = selectedReport?.id;
   useEffect(() => {
-    if (!selectedReport) return;
+    if (!selectedReportId) return;
 
-    fetchMessages(selectedReport.id);
+    fetchMessages(selectedReportId);
     const interval = setInterval(() => {
-      fetchMessages(selectedReport.id, true);
+      fetchMessages(selectedReportId, true);
     }, 3000);
 
     return () => clearInterval(interval);
-  }, [selectedReport]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedReportId]);
 
   // Auto scroll messages strictly within the inner chat container (NEVER scroll the page window)
   useEffect(() => {
@@ -299,14 +317,20 @@ export default function ReportPortalPage() {
         fetch(`/api/reports/${reportId}`),
       ]);
 
+      // A slower response for a previously selected case must never
+      // overwrite the case the user has since switched to.
+      if (selectedReportIdRef.current !== reportId) return;
+
       if (msgRes.ok) {
         const data = await msgRes.json();
+        if (selectedReportIdRef.current !== reportId) return;
         setMessages(sortChatMessages(data.messages || []));
         if (data.session) setSession(data.session);
       }
 
       if (repRes.ok) {
         const repData = await repRes.json();
+        if (selectedReportIdRef.current !== reportId) return;
         if (repData.report) {
           setSelectedReport((prev) => (prev && prev.id === reportId ? { ...prev, ...repData.report } : prev));
         }
@@ -457,6 +481,90 @@ export default function ReportPortalPage() {
       setFormError(err.message || "An error occurred while submitting your report.");
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  // Staff: close / reopen the selected case. The API authorizes
+  // staff/owner and archives+locks (or unarchives+unlocks) the linked
+  // Discord thread; on Discord failure it returns an error and leaves
+  // the case untouched, which we surface inline.
+  async function handleUpdateStatus(reportId: number, newStatus: string): Promise<boolean> {
+    setUpdatingReportStatus(true);
+    setStaffActionError("");
+    try {
+      const res = await fetch(`/api/reports/${reportId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      if (res.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (data.session && selectedReportIdRef.current === reportId) setSession(data.session);
+        setSelectedReport((prev) =>
+          prev && prev.id === reportId
+            ? { ...prev, ...(data.report || {}), status: (data.report?.status || newStatus) as ReportItem["status"] }
+            : prev
+        );
+        setReports((prev) =>
+          prev.map((r) =>
+            r.id === reportId
+              ? { ...r, ...(data.report || {}), status: (data.report?.status || newStatus) as ReportItem["status"] }
+              : r
+          )
+        );
+        if (selectedReportIdRef.current === reportId) fetchMessages(reportId, true);
+        return true;
+      }
+      const err = await res.json().catch(() => ({}));
+      const message = err.error || "Failed to update status";
+      if (newStatus === "CLOSED") {
+        setCloseChatError(message);
+      } else {
+        setStaffActionError(message);
+      }
+      return false;
+    } catch {
+      if (newStatus === "CLOSED") {
+        setCloseChatError("Network error while closing the chat. Nothing was changed — please try again.");
+      } else {
+        setStaffActionError("Network error updating the case. Nothing was changed — please try again.");
+      }
+      return false;
+    } finally {
+      setUpdatingReportStatus(false);
+    }
+  }
+
+  async function handleCloseChat() {
+    if (!selectedReport) return;
+    setCloseChatError(null);
+    const ok = await handleUpdateStatus(selectedReport.id, "CLOSED");
+    if (ok) setShowCloseChatConfirm(false);
+  }
+
+  // Staff: allow / lock attachment uploads for the selected case.
+  async function handleToggleAttachments(reportId: number, allowed: boolean) {
+    setStaffActionError("");
+    try {
+      const res = await fetch(`/api/reports/${reportId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ attachments_allowed: allowed }),
+      });
+      if (res.ok) {
+        setSelectedReport((prev) =>
+          prev && prev.id === reportId ? { ...prev, attachments_allowed: allowed } : prev
+        );
+        setReports((prev) =>
+          prev.map((r) => (r.id === reportId ? { ...r, attachments_allowed: allowed } : r))
+        );
+        if (selectedReportIdRef.current === reportId) fetchMessages(reportId, true);
+      } else {
+        const err = await res.json().catch(() => ({}));
+        setStaffActionError(err.error || "Failed to update attachment permission");
+      }
+    } catch {
+      setStaffActionError("Network error updating attachment permission. Nothing was changed — please try again.");
     }
   }
 
@@ -949,6 +1057,15 @@ export default function ReportPortalPage() {
                         <button
                           key={rep.id}
                           onClick={() => {
+                            if (selectedReport?.id !== rep.id) {
+                              // Clear the previous case's thread immediately
+                              // so it never shows under the new case header.
+                              setMessages([]);
+                              setSession(null);
+                              setChatError("");
+                              setStaffActionError("");
+                            }
+                            selectedReportIdRef.current = rep.id;
                             setSelectedReport(rep);
                             setMobileShowChat(true);
                           }}
@@ -996,13 +1113,15 @@ export default function ReportPortalPage() {
                   </div>
                 </LiquidGlass>
 
-                {/* Main Chat Workspace */}
-                <div
-                  className={`liquid-glass liquid-glass-panel lg-chromatic rounded-2xl flex flex-col overflow-hidden ${
-                    isFullscreenChat
-                      ? "fixed inset-0 z-50 rounded-none border-0 h-screen w-screen bg-[#060916]/95 backdrop-blur-2xl"
-                      : "lg:col-span-8 h-[580px] lg:h-[640px]"
-                  } ${
+                {/* Main Chat Workspace. Fullscreen is portalled to
+                    document.body by FullscreenChatShell — the page
+                    transition wrapper's transform otherwise traps
+                    position:fixed and clips the chat off-screen. */}
+                <FullscreenChatShell
+                  active={isFullscreenChat}
+                  onExit={() => setIsFullscreenChat(false)}
+                  fullscreenClassName="bg-[#060916]/95 backdrop-blur-2xl"
+                  className={`liquid-glass liquid-glass-panel lg-chromatic rounded-2xl flex flex-col overflow-hidden lg:col-span-8 h-[580px] lg:h-[640px] ${
                     !mobileShowChat && !selectedReport ? "hidden lg:flex" : "flex"
                   }`}
                 >
@@ -1099,6 +1218,93 @@ export default function ReportPortalPage() {
                           </span>
                         </div>
                       </div>
+
+                      {/* Staff action bar — owner/admin/staff only.
+                          Regular users never see these controls; the
+                          API also authorizes staff/owner server-side. */}
+                      {isStaff && (
+                        <div className="px-3.5 sm:px-5 py-2.5 border-b border-white/[0.08] bg-white/[0.015] flex flex-wrap items-center gap-1.5 shrink-0">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mr-1">
+                            Staff
+                          </span>
+                          {selectedReport.status === "CLOSED" || selectedReport.status === "EXPIRED" ? (
+                            <button
+                              type="button"
+                              disabled={updatingReportStatus}
+                              onClick={() => handleUpdateStatus(selectedReport.id, "IN_PROGRESS")}
+                              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-400/30 transition-colors disabled:opacity-40 flex items-center gap-1.5"
+                              title="Reopen this chat and its Discord thread"
+                            >
+                              <Unlock className="w-3.5 h-3.5" />
+                              <span>{updatingReportStatus ? "Reopening..." : "Reopen Chat"}</span>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={updatingReportStatus}
+                              onClick={() => {
+                                setCloseChatError(null);
+                                setShowCloseChatConfirm(true);
+                              }}
+                              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/25 transition-colors disabled:opacity-40 flex items-center gap-1.5"
+                              title="Close this chat and archive + lock its Discord thread"
+                            >
+                              <Lock className="w-3.5 h-3.5" />
+                              <span>Close Chat</span>
+                            </button>
+                          )}
+
+                          <span className="h-4 w-px bg-white/10 mx-1 hidden sm:inline-block" />
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleToggleAttachments(selectedReport.id, !selectedReport.attachments_allowed)
+                            }
+                            className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors border flex items-center gap-1.5 ${
+                              selectedReport.attachments_allowed
+                                ? "bg-emerald-500/10 hover:bg-emerald-500/15 text-emerald-300 border-emerald-500/25"
+                                : "bg-white/[0.03] hover:bg-white/[0.06] text-slate-400 hover:text-slate-200 border-white/10"
+                            }`}
+                            title={
+                              selectedReport.attachments_allowed
+                                ? "Click to lock attachment uploads"
+                                : "Click to allow attachment uploads"
+                            }
+                          >
+                            {selectedReport.attachments_allowed ? (
+                              <>
+                                <Unlock className="w-3.5 h-3.5 text-emerald-400" />
+                                <span>Uploads: Allowed</span>
+                              </>
+                            ) : (
+                              <>
+                                <Lock className="w-3.5 h-3.5 text-slate-400" />
+                                <span>Uploads: Locked</span>
+                              </>
+                            )}
+                          </button>
+
+                          {selectedReport.discord_thread_id && (
+                            <a
+                              href={`https://discord.com/channels/1520457643842342912/${selectedReport.discord_thread_id}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-2.5 py-1.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/20 text-xs font-medium transition-colors flex items-center gap-1.5"
+                            >
+                              <ExternalLink className="w-3 h-3" />
+                              <span>Discord Thread</span>
+                            </a>
+                          )}
+
+                          {staffActionError && (
+                            <span className="w-full text-xs text-red-300 flex items-start gap-1.5 pt-1">
+                              <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                              <span>{staffActionError}</span>
+                            </span>
+                          )}
+                        </div>
+                      )}
 
                       {/* Chat Messages Body */}
                       <div ref={chatContainerRef} className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-3.5">
@@ -1421,12 +1627,22 @@ export default function ReportPortalPage() {
                       <p className="text-xs text-slate-500 mt-1">Chat history and recovery updates will appear here.</p>
                     </div>
                   )}
-                </div>
+                </FullscreenChatShell>
               </div>
             )}
           </div>
         )}
       </main>
+
+      {isStaff && showCloseChatConfirm && selectedReport && (
+        <CloseChatConfirmModal
+          reportCode={selectedReport.report_code}
+          busy={updatingReportStatus}
+          error={closeChatError}
+          onCancel={() => setShowCloseChatConfirm(false)}
+          onConfirm={handleCloseChat}
+        />
+      )}
 
       <PublicFooter />
     </div>
