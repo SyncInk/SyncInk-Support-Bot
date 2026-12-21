@@ -33,13 +33,18 @@ import {
   Hash,
   Server,
   Layers,
+  Trash2,
 } from "lucide-react";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 import { motion, MotionConfig } from "framer-motion";
 import { transition, spring } from "@/lib/motion-tokens";
 import { LiquidGlass, LiquidButton, LiquidCluster } from "@/components/liquid/LiquidSurface";
-import { CloseChatConfirmModal, FullscreenChatShell } from "@/components/ReportChatControls";
+import {
+  CloseChatConfirmModal,
+  DeleteMessageConfirmModal,
+  FullscreenChatShell,
+} from "@/components/ReportChatControls";
 import DiscordMarkdown, {
   cleanSystemNotice,
   decodeHtmlEntitiesOnce,
@@ -165,6 +170,9 @@ export default function ReportPortalPage() {
   // Staff controls (owner/admin/staff managing cases from this view)
   const [updatingReportStatus, setUpdatingReportStatus] = useState(false);
   const [showCloseChatConfirm, setShowCloseChatConfirm] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<ChatMessage | null>(null);
+  const [deletingMessage, setDeletingMessage] = useState(false);
+  const [deleteMessageError, setDeleteMessageError] = useState<string | null>(null);
   const [closeChatError, setCloseChatError] = useState<string | null>(null);
   const [staffActionError, setStaffActionError] = useState("");
 
@@ -499,6 +507,30 @@ export default function ReportPortalPage() {
     setCloseChatError(null);
     const ok = await handleUpdateStatus(selectedReport.id, "CLOSED");
     if (ok) setShowCloseChatConfirm(false);
+  }
+
+  async function handleDeleteMessage() {
+    if (!selectedReport || !deleteTarget) return;
+    setDeletingMessage(true);
+    setDeleteMessageError(null);
+    try {
+      const res = await fetch(
+        `/api/reports/${selectedReport.id}/messages/${deleteTarget.id}`,
+        { method: "DELETE" }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setDeleteMessageError(data.error || "Could not delete that message. Please try again.");
+        return;
+      }
+      setMessages((prev) => prev.filter((m) => m.id !== deleteTarget.id));
+      setDeleteTarget(null);
+      if (data.warning) setChatError(data.warning);
+    } catch {
+      setDeleteMessageError("Network error while deleting. The message was not removed — please try again.");
+    } finally {
+      setDeletingMessage(false);
+    }
   }
 
   // Staff: allow / lock attachment uploads for the selected case.
@@ -1298,6 +1330,20 @@ export default function ReportPortalPage() {
                                     >
                                       {formatRelativeTime(msg.created_at, nowTick)}
                                     </span>
+                                    {isStaff && (
+                                      <button
+                                        type="button"
+                                        title="Delete notice"
+                                        aria-label="Delete notice"
+                                        onClick={() => {
+                                          setDeleteMessageError(null);
+                                          setDeleteTarget(msg);
+                                        }}
+                                        className="p-1 rounded-md text-slate-500 hover:text-red-300 hover:bg-red-500/10 transition-colors"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    )}
                                   </div>
                                 </div>
                               );
@@ -1309,7 +1355,7 @@ export default function ReportPortalPage() {
                             return (
                               <div
                                 key={msg.id}
-                                className={`flex items-start gap-2.5 sm:gap-3 ${isMe ? "justify-end" : "justify-start"}`}
+                                className={`group flex items-start gap-2.5 sm:gap-3 ${isMe ? "justify-end" : "justify-start"}`}
                               >
                                 {!isMe && (
                                   <img
@@ -1350,6 +1396,20 @@ export default function ReportPortalPage() {
                                     >
                                       {formatRelativeTime(msg.created_at, nowTick)}
                                     </span>
+                                    {(isStaff || isMe) && (
+                                      <button
+                                        type="button"
+                                        title="Delete message"
+                                        aria-label="Delete message"
+                                        onClick={() => {
+                                          setDeleteMessageError(null);
+                                          setDeleteTarget(msg);
+                                        }}
+                                        className="p-1 rounded-md text-slate-500 hover:text-red-300 hover:bg-red-500/10 opacity-60 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    )}
                                   </div>
 
                                   {/* Bubble */}
@@ -1575,6 +1635,16 @@ export default function ReportPortalPage() {
           </div>
         )}
       </main>
+
+      {deleteTarget && (
+        <DeleteMessageConfirmModal
+          preview={cleanSystemNotice(deleteTarget.message || deleteTarget.attachment_name || "")}
+          busy={deletingMessage}
+          error={deleteMessageError}
+          onCancel={() => setDeleteTarget(null)}
+          onConfirm={handleDeleteMessage}
+        />
+      )}
 
       {isStaff && showCloseChatConfirm && selectedReport && (
         <CloseChatConfirmModal
