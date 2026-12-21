@@ -10,6 +10,7 @@ import {
   closeDiscordReportThread,
   reopenDiscordReportThread,
 } from "@/lib/discord-desk";
+import { getSupportBan } from "@/lib/report-moderation";
 import {
   enforceReportSessionExpiry,
   sessionInfoFromRow,
@@ -50,8 +51,9 @@ export async function GET(
       );
     }
 
+    const ban = staff ? await getSupportBan(String(report.user_id)).catch(() => null) : null;
     return NextResponse.json({
-      report,
+      report: { ...report, user_banned: Boolean(ban) },
       isStaff: staff,
       session: sessionInfoFromRow(report),
     });

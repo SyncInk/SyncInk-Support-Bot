@@ -10,6 +10,8 @@ import {
   reconcileExistingOpenReports,
 } from "@/lib/discord-desk";
 import { enforceDueReportExpiries } from "@/lib/report-session";
+import { getSupportBan, BANNED_MESSAGE } from "@/lib/report-moderation";
+import { checkAutomod } from "@/lib/report-automod";
 
 export const dynamic = "force-dynamic";
 
@@ -223,6 +225,21 @@ export async function POST(request: Request) {
       : "HIGH";
 
     await ensureReportsTables();
+
+    if (!isStaffOrAdmin(user) && (await getSupportBan(String(user.id)))) {
+      return NextResponse.json({ error: BANNED_MESSAGE, code: "banned" }, { status: 403 });
+    }
+
+    // Explicit links in the case itself are blocked at creation.
+    if (!isStaffOrAdmin(user)) {
+      const automod = checkAutomod({
+        message: `${cleanTitle} ${cleanDescription} ${cleanEvidence || ""}`,
+        recentUserMessages: [],
+      });
+      if (!automod.allowed && automod.code === "explicit_link") {
+        return NextResponse.json({ error: automod.reason, code: automod.code }, { status: 422 });
+      }
+    }
 
     // Generate unique Report Code
     const randomCode = `REC-${Math.floor(10000 + Math.random() * 90000)}`;

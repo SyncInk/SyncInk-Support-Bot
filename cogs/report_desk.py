@@ -2,6 +2,8 @@ import discord
 from discord.ext import commands, tasks
 import asyncio
 import os
+import io
+import re
 from utils.logger import log
 from database import db
 from utils.ui import SyncInkEmbed
@@ -9,6 +11,51 @@ from utils.ui import SyncInkEmbed
 REPORT_CHANNEL_ID = 1541796896199417906
 SUPPORT_MANAGER_ROLE_ID = 1520854378192572546
 TARGET_GUILD_ID = 1520457643842342912
+
+# Mirror of dashboard explicit-content rules (report-automod.ts /
+# attachment-scan.ts). Keep the domain list in sync.
+ADULT_DOMAINS = [
+    "pornhub.com", "pornhub.net", "ypncdn.com", "phncdn.com",
+    "xvideos.com", "xnxx.com", "xhamster.com", "redtube.com",
+    "youporn.com", "onlyfans.com", "fansly.com", "chaturbate.com",
+    "stripchat.com", "livejasmin.com", "brazzers.com", "bangbros.com",
+    "spankbang.com", "eporner.com", "tnaflix.com", "motherless.com",
+    "rule34.xxx", "e621.net", "nhentai.net", "hanime.tv",
+    "porn.com", "sex.com", "adultfriendfinder.com", "fetlife.com",
+]
+EXPLICIT_FILENAME = re.compile(r"(porn|xxx|nsfw|nude|naked|sex|hentai|onlyfans|erotic|adult|boobs|pussy|dick|cock|fuck)", re.I)
+SKIN_HOLD_THRESHOLD = 0.30
+STRIKE_LIMIT = 3
+
+
+def _contains_explicit_link(text: str) -> bool:
+    lower = (text or "").lower()
+    return any(domain in lower for domain in ADULT_DOMAINS)
+
+
+def _skin_ratio(data: bytes) -> float | None:
+    """Skin-tone pixel ratio via Pillow, or None if undecodable.
+    Heuristic only — held for staff review, never auto-deleted."""
+    try:
+        from PIL import Image
+        img = Image.open(io.BytesIO(data)).convert("RGB")
+        img.thumbnail((160, 160))
+        pixels = list(img.getdata())
+        if not pixels:
+            return None
+        skin = 0
+        for r, g, b in pixels:
+            mx, mn = max(r, g, b), min(r, g, b)
+            if not (r > 95 and g > 40 and b > 20 and mx - mn > 15 and abs(r - g) > 15 and r > g and r > b):
+                continue
+            cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b
+            cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b
+            if 77 <= cb <= 127 and 133 <= cr <= 173:
+                skin += 1
+        return skin / len(pixels)
+    except Exception:
+        return None
+
 
 class ReportDeskCog(commands.Cog):
     """
@@ -82,6 +129,30 @@ class ReportDeskCog(commands.Cog):
 
             is_staff_reply = (sender_role != "USER")
 
+            # Bans + explicit-content stopper for non-staff Discord posts.
+            # Tables are created by the dashboard; guard so sync never
+            # breaks before they exist.
+            attachment_status = "APPROVED"
+            attachment_hold_reason = None
+            if not is_staff_reply:
+                try:
+                    banned = await db.fetchrow(
+                        "SELECT user_id FROM support_bans WHERE user_id = $1",
+                        str(message.author.id),
+                    )
+                except Exception:
+                    banned = None
+                if banned:
+                    log.info(f"[ReportDesk] Ignored Discord message from banned user {message.author.id} in report #{report['id']}")
+                    return
+                if _contains_explicit_link(message.content or ""):
+                    try:
+                        await message.delete()
+                    except Exception:
+                        pass
+                    await self._record_strike(report, message.author.id, "explicit_link")
+                    return
+
             # Extract attachment if present
             attachment_url = None
             attachment_name = None
@@ -94,6 +165,25 @@ class ReportDeskCog(commands.Cog):
                 attachment_name = att.filename
                 attachment_type = att.content_type or "attachment"
                 attachment_size = att.size
+                if not is_staff_reply and (attachment_type or "").startswith("image/"):
+                    if EXPLICIT_FILENAME.search(attachment_name or ""):
+                        try:
+                            await message.delete()
+                        except Exception:
+                            pass
+                        await self._record_strike(report, message.author.id, "explicit_attachment")
+                        return
+                    try:
+                        data = await att.read()
+                        ratio = _skin_ratio(data)
+                    except Exception:
+                        ratio = None
+                    if ratio is None or ratio >= SKIN_HOLD_THRESHOLD:
+                        # Held: synced to web chat masked/blurred until
+                        # staff approve; Discord copy stays for review.
+                        attachment_status = "HELD"
+                        attachment_hold_reason = "Image held for staff review by the explicit-content filter."
+                    
 
             content = message.content.strip() if message.content else ""
             if not content and attachment_url:
@@ -108,8 +198,8 @@ class ReportDeskCog(commands.Cog):
                     report_id, sender_id, sender_name, sender_avatar,
                     sender_role, message, is_staff_reply, attachment_url,
                     attachment_name, attachment_type, attachment_size,
-                    discord_message_id, message_type
-                ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'CHAT')
+                    discord_message_id, message_type, attachment_status, attachment_hold_reason
+                ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'CHAT', $13, $14)
                 """,
                 report["id"],
                 str(message.author.id),
@@ -122,7 +212,9 @@ class ReportDeskCog(commands.Cog):
                 attachment_name,
                 attachment_type,
                 attachment_size,
-                str(message.id)
+                str(message.id),
+                attachment_status,
+                attachment_hold_reason
             )
 
             # Update report timestamp and the 24h session clock, mirroring
@@ -161,6 +253,38 @@ class ReportDeskCog(commands.Cog):
 
         except Exception as e:
             log.error(f"[ReportDesk] Error syncing message from Discord thread: {e}", exc_info=True)
+
+    async def _record_strike(self, report, user_id, code: str):
+        """Record a strike; at the limit lock uploads + close the case."""
+        try:
+            await db.execute(
+                "INSERT INTO support_strikes (user_id, report_id, code) VALUES ($1, $2, $3)",
+                str(user_id), report["id"], code,
+            )
+            count = await db.fetchval(
+                "SELECT COUNT(*) FROM support_strikes WHERE user_id = $1", str(user_id)
+            )
+        except Exception:
+            return
+        if count and int(count) >= STRIKE_LIMIT:
+            try:
+                await db.execute(
+                    """UPDATE data_loss_reports
+                       SET attachments_allowed = FALSE, status = 'CLOSED',
+                           session_deadline_at = NULL, updated_at = CURRENT_TIMESTAMP
+                       WHERE id = $1 AND UPPER(status) NOT IN ('CLOSED', 'EXPIRED')""",
+                    report["id"],
+                )
+                await db.execute(
+                    """INSERT INTO report_chat_messages (
+                           report_id, sender_id, sender_name, sender_avatar,
+                           sender_role, message, is_staff_reply, message_type
+                       ) VALUES ($1, 'system', 'SyncInk System', NULL, 'ADMIN', $2, TRUE, 'SYSTEM')""",
+                    report["id"],
+                    f"This case was closed automatically after {STRIKE_LIMIT} automod strikes for explicit or abusive content. Further violations will result in a permanent ban from SyncInk support.",
+                )
+            except Exception:
+                pass
 
     @tasks.loop(seconds=30)
     async def reconcile_loop(self):

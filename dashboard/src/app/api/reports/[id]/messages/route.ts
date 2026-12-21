@@ -14,6 +14,7 @@ import {
   freshSessionDeadline,
 } from "@/lib/report-session";
 import { checkAutomod } from "@/lib/report-automod";
+import { getSupportBan, recordStrike, BANNED_MESSAGE } from "@/lib/report-moderation";
 
 export const dynamic = "force-dynamic";
 
@@ -51,15 +52,26 @@ export async function GET(
 
     const messages = await query(
       `SELECT id, report_id, sender_id, sender_name, sender_avatar, sender_role, message, is_staff_reply,
-              attachment_url, attachment_name, attachment_type, attachment_size, discord_message_id, message_type, created_at
+              attachment_url, attachment_name, attachment_type, attachment_size, attachment_status, attachment_hold_reason, discord_message_id, message_type, created_at
        FROM report_chat_messages
        WHERE report_id = $1 AND deleted_at IS NULL
        ORDER BY created_at ASC, id ASC`,
       [reportId]
     );
 
+    // Held/rejected attachments are masked for non-staff: the URL never
+    // reaches a regular user's browser until staff approve it.
+    const visibleMessages = (messages || []).map((m: any) => {
+      const status = String(m.attachment_status || "APPROVED").toUpperCase();
+      if (!staff && m.attachment_url && status !== "APPROVED") {
+        return { ...m, attachment_url: null };
+      }
+      if (status === "REJECTED") return { ...m, attachment_url: null };
+      return m;
+    });
+
     return NextResponse.json({
-      messages: messages || [],
+      messages: visibleMessages,
       session: sessionInfoFromRow(report),
       report_status: String(report.status || "OPEN").toUpperCase(),
     });
@@ -107,6 +119,9 @@ export async function POST(
     }
 
     const staff = isStaffOrAdmin(user);
+    if (!staff && (await getSupportBan(String(user.id)))) {
+      return NextResponse.json({ error: BANNED_MESSAGE, code: "banned" }, { status: 403 });
+    }
     if (!staff && String(report.user_id) !== String(user.id)) {
       return NextResponse.json(
         { error: "Access Denied: You cannot participate in this recovery chat." },
@@ -133,10 +148,44 @@ export async function POST(
     const body = await request.json();
     const rawMessage = body.message || "";
     const cleanMessage = sanitizeInputText(rawMessage, 2000);
-    const attachmentUrl = body.attachment_url ? String(body.attachment_url).trim() : null;
-    const attachmentName = body.attachment_name ? sanitizeInputText(String(body.attachment_name), 255) : null;
-    const attachmentType = body.attachment_type ? sanitizeInputText(String(body.attachment_type), 64) : null;
-    const attachmentSize = typeof body.attachment_size === "number" ? Math.round(body.attachment_size) : null;
+    // Attachments must reference a server-issued pending row from the
+    // upload route (which ran the explicit-content scan). A raw
+    // attachment_url from the client is never trusted.
+    let attachmentUrl: string | null = null;
+    let attachmentName: string | null = null;
+    let attachmentType: string | null = null;
+    let attachmentSize: number | null = null;
+    let attachmentStatus = "APPROVED";
+    let attachmentHoldReason: string | null = null;
+    let pendingAttachmentId: number | null = null;
+    if (body.attachment_token != null) {
+      const tokenId = parseInt(String(body.attachment_token), 10);
+      const pending = Number.isNaN(tokenId)
+        ? null
+        : await queryOne(
+            `SELECT * FROM report_pending_attachments
+             WHERE id = $1 AND report_id = $2 AND user_id = $3 AND consumed_at IS NULL`,
+            [tokenId, reportId, String(user.id)]
+          ).catch(() => null);
+      if (!pending) {
+        return NextResponse.json(
+          { error: "That attachment is no longer valid. Please upload it again." },
+          { status: 400 }
+        );
+      }
+      pendingAttachmentId = pending.id;
+      attachmentUrl = pending.url;
+      attachmentName = pending.name;
+      attachmentType = pending.type;
+      attachmentSize = pending.size;
+      attachmentStatus = String(pending.status || "APPROVED").toUpperCase();
+      attachmentHoldReason = pending.hold_reason || null;
+    } else if (body.attachment_url) {
+      return NextResponse.json(
+        { error: "Attachments must be uploaded through this chat. External attachment links are not accepted." },
+        { status: 400 }
+      );
+    }
 
     // Security Check: Non-staff users must have permission from admin to attach files
     if (attachmentUrl && !staff && !report.attachments_allowed) {
@@ -164,8 +213,26 @@ export async function POST(
         recentUserMessages: recentUserMessages || [],
       });
       if (!automod.allowed) {
+        let strikeInfo: { strikes: number; enforced: boolean } | null = null;
+        if (automod.strike) {
+          strikeInfo = await recordStrike({
+            userId: String(user.id),
+            reportId,
+            reportCode: report.report_code,
+            discordThreadId: report.discord_thread_id,
+            code: automod.code || "automod",
+            detail: automod.reason,
+          }).catch(() => null);
+        }
         return NextResponse.json(
-          { error: automod.reason, code: automod.code, automod: true },
+          {
+            error: strikeInfo?.enforced
+              ? "This case has been closed after repeated explicit or abusive content violations."
+              : automod.reason,
+            code: automod.code,
+            automod: true,
+            strikes: strikeInfo?.strikes,
+          },
           { status: 422 }
         );
       }
@@ -189,10 +256,10 @@ export async function POST(
     const newMessage = await queryOne(
       `INSERT INTO report_chat_messages (
         report_id, sender_id, sender_name, sender_avatar, sender_role, message, is_staff_reply,
-        attachment_url, attachment_name, attachment_type, attachment_size, message_type
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'CHAT')
+        attachment_url, attachment_name, attachment_type, attachment_size, attachment_status, attachment_hold_reason, message_type
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'CHAT')
       RETURNING id, report_id, sender_id, sender_name, sender_avatar, sender_role, message, is_staff_reply,
-                attachment_url, attachment_name, attachment_type, attachment_size, discord_message_id, message_type, created_at`,
+                attachment_url, attachment_name, attachment_type, attachment_size, attachment_status, attachment_hold_reason, discord_message_id, message_type, created_at`,
       [
         reportId,
         String(user.id),
@@ -205,8 +272,17 @@ export async function POST(
         attachmentName,
         attachmentType,
         attachmentSize,
+        attachmentStatus,
+        attachmentHoldReason,
       ]
     );
+
+    if (pendingAttachmentId) {
+      await query(
+        "UPDATE report_pending_attachments SET consumed_at = CURRENT_TIMESTAMP WHERE id = $1",
+        [pendingAttachmentId]
+      ).catch(() => {});
+    }
 
     // Update report timestamp, assigned staff (first staff response) and
     // the session clock: a staff reply starts the user's 24h response
@@ -264,9 +340,12 @@ export async function POST(
           senderId: String(user.id),
           senderName: user.global_name || user.username || "Member",
           senderAvatar: user.avatar || null,
-          message: cleanMessage,
+          message:
+            attachmentStatus === "HELD"
+              ? `${cleanMessage ? cleanMessage + "\n" : ""}[Attachment held for staff review by explicit-content filter — approve or reject it in the dashboard]`
+              : cleanMessage,
           role,
-          attachmentUrl,
+          attachmentUrl: attachmentStatus === "HELD" ? null : attachmentUrl,
           attachmentName,
         });
 
@@ -283,9 +362,13 @@ export async function POST(
     }
 
     const freshReport = await enforceReportSessionExpiry(reportId).catch(() => report);
+    if (!staff && attachmentStatus !== "APPROVED" && newMessage) {
+      newMessage.attachment_url = null;
+    }
     return NextResponse.json({
       success: true,
       message: newMessage,
+      attachment_held: attachmentStatus === "HELD",
       session: sessionInfoFromRow(freshReport || report),
     });
   } catch (error: any) {

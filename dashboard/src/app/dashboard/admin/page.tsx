@@ -46,6 +46,8 @@ import {
   CloseChatConfirmModal,
   DeleteMessageConfirmModal,
   FullscreenChatShell,
+  BanUserConfirmModal,
+  HeldAttachment,
 } from "@/components/ReportChatControls";
 import DiscordMarkdown, {
   cleanSystemNotice,
@@ -104,6 +106,7 @@ interface AdminReportItem {
   admin_notes: string | null;
   discord_thread_id?: string | null;
   attachments_allowed?: boolean;
+  user_banned?: boolean;
   session_deadline_at?: string | null;
   session_expired_at?: string | null;
   created_at: string;
@@ -125,6 +128,8 @@ interface AdminChatMessage {
   attachment_name?: string | null;
   attachment_type?: string | null;
   attachment_size?: number | null;
+  attachment_status?: string | null;
+  attachment_hold_reason?: string | null;
   discord_message_id?: string | null;
   message_type?: string;
   created_at: string;
@@ -212,6 +217,9 @@ export default function OwnerControlPanel() {
   const [deletingMessage, setDeletingMessage] = useState(false);
   const [deleteMessageError, setDeleteMessageError] = useState<string | null>(null);
   const [closeChatError, setCloseChatError] = useState<string | null>(null);
+  const [showBanConfirm, setShowBanConfirm] = useState(false);
+  const [banBusy, setBanBusy] = useState(false);
+  const [banError, setBanError] = useState<string | null>(null);
   const [copiedGuildId, setCopiedGuildId] = useState(false);
   const [session, setSession] = useState<{
     awaiting_user: boolean;
@@ -356,6 +364,14 @@ export default function OwnerControlPanel() {
     setSelectedReport(report);
     setAdminNotesDraft(report.admin_notes || "");
     fetchReportMessages(report.id, false);
+    fetch(`/api/reports/${report.id}/moderation`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && selectedReportIdRef.current === report.id) {
+          setSelectedReport((prev) => (prev && prev.id === report.id ? { ...prev, user_banned: Boolean(data.banned) } : prev));
+        }
+      })
+      .catch(() => {});
   }
 
   // Polling for chat messages when a report is selected.
@@ -376,6 +392,44 @@ export default function OwnerControlPanel() {
       adminChatContainerRef.current.scrollTop = adminChatContainerRef.current.scrollHeight;
     }
   }, [reportMessages.length]);
+
+  async function handleModeration(action: string, extra: Record<string, any> = {}) {
+    if (!selectedReport) return;
+    const res = await fetch(`/api/reports/${selectedReport.id}/moderation`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, ...extra }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Moderation action failed");
+    return data;
+  }
+
+  async function handleBanToggle(reason: string) {
+    if (!selectedReport) return;
+    setBanBusy(true);
+    setBanError(null);
+    try {
+      const data = await handleModeration(selectedReport.user_banned ? "unban" : "ban", { reason });
+      setSelectedReport((prev) => (prev ? { ...prev, user_banned: Boolean(data.banned) } : prev));
+      setShowBanConfirm(false);
+      fetchReportMessages(selectedReport.id, true);
+    } catch (e: any) {
+      setBanError(e?.message || "Moderation action failed");
+    } finally {
+      setBanBusy(false);
+    }
+  }
+
+  async function handleAttachmentModeration(messageId: number, action: "approve_attachment" | "reject_attachment") {
+    if (!selectedReport) return;
+    try {
+      await handleModeration(action, { message_id: messageId });
+      fetchReportMessages(selectedReport.id, true);
+    } catch (e: any) {
+      setChatError(e?.message || "Attachment moderation failed");
+    }
+  }
 
   // Toggle attachment permission for this case
   async function handleToggleAttachments(reportId: number, allowed: boolean) {
@@ -431,7 +485,7 @@ export default function OwnerControlPanel() {
         }
 
         const upData = await upRes.json();
-        attachmentUrl = upData.url;
+        attachmentUrl = upData.attachment_token;
         attachmentName = upData.name;
         attachmentType = upData.type;
         attachmentSize = upData.size;
@@ -442,7 +496,7 @@ export default function OwnerControlPanel() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: chatInput.trim(),
-          attachment_url: attachmentUrl,
+          attachment_token: attachmentUrl,
           attachment_name: attachmentName,
           attachment_type: attachmentType,
           attachment_size: attachmentSize,
@@ -1080,6 +1134,15 @@ export default function OwnerControlPanel() {
                         )}
                       </button>
 
+                      <button
+                        type="button"
+                        onClick={() => { setBanError(null); setShowBanConfirm(true); }}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/25 transition-colors flex items-center gap-1.5"
+                        title={selectedReport.user_banned ? "Unban this user from support" : "Permanently ban this user from support"}
+                      >
+                        <span>{selectedReport.user_banned ? "Unban User" : "Ban User"}</span>
+                      </button>
+
                       {/* Discord Thread Link */}
                       {selectedReport.discord_thread_id && (
                         <a
@@ -1356,7 +1419,17 @@ export default function OwnerControlPanel() {
                                   />
                                 )}
 
-                                {msg.attachment_url && (
+                                {msg.attachment_status && msg.attachment_status !== "APPROVED" && (
+                                  <HeldAttachment
+                                    url={msg.attachment_url}
+                                    name={msg.attachment_name}
+                                    status={msg.attachment_status}
+                                    isStaff={true}
+                                    onModerate={(action) => handleAttachmentModeration(msg.id, action)}
+                                  />
+                                )}
+
+                                {msg.attachment_url && (!msg.attachment_status || msg.attachment_status === "APPROVED") && (
                                   <div className="mt-2.5 pt-2 border-t border-white/[0.08]">
                                     {/\.(png|jpe?g|gif|webp)(\?.*)?$/i.test(msg.attachment_url) ? (
                                       <a
@@ -1541,6 +1614,17 @@ export default function OwnerControlPanel() {
                     error={deleteMessageError}
                     onCancel={() => setDeleteTarget(null)}
                     onConfirm={handleDeleteMessage}
+                  />
+                )}
+
+                {showBanConfirm && (
+                  <BanUserConfirmModal
+                    username={selectedReport.username}
+                    banned={Boolean(selectedReport.user_banned)}
+                    busy={banBusy}
+                    error={banError}
+                    onCancel={() => setShowBanConfirm(false)}
+                    onConfirm={handleBanToggle}
                   />
                 )}
 

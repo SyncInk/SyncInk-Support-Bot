@@ -44,6 +44,8 @@ import {
   CloseChatConfirmModal,
   DeleteMessageConfirmModal,
   FullscreenChatShell,
+  BanUserConfirmModal,
+  HeldAttachment,
 } from "@/components/ReportChatControls";
 import DiscordMarkdown, {
   cleanSystemNotice,
@@ -90,6 +92,7 @@ interface ReportItem {
   admin_notes: string | null;
   discord_thread_id?: string | null;
   attachments_allowed?: boolean;
+  user_banned?: boolean;
   session_deadline_at?: string | null;
   session_expired_at?: string | null;
   created_at: string;
@@ -111,6 +114,8 @@ interface ChatMessage {
   attachment_name?: string | null;
   attachment_type?: string | null;
   attachment_size?: number | null;
+  attachment_status?: string | null;
+  attachment_hold_reason?: string | null;
   discord_message_id?: string | null;
   message_type?: string;
   created_at: string;
@@ -175,6 +180,9 @@ export default function ReportPortalPage() {
   const [deleteMessageError, setDeleteMessageError] = useState<string | null>(null);
   const [closeChatError, setCloseChatError] = useState<string | null>(null);
   const [staffActionError, setStaffActionError] = useState("");
+  const [showBanConfirm, setShowBanConfirm] = useState(false);
+  const [banBusy, setBanBusy] = useState(false);
+  const [banError, setBanError] = useState<string | null>(null);
 
   // Guards against stale chat responses landing after a case switch:
   // only the currently selected case may write messages/session state.
@@ -339,7 +347,7 @@ export default function ReportPortalPage() {
         }
 
         const upData = await upRes.json();
-        attachmentUrl = upData.url;
+        attachmentUrl = upData.attachment_token;
         attachmentName = upData.name;
         attachmentType = upData.type;
         attachmentSize = upData.size;
@@ -350,7 +358,7 @@ export default function ReportPortalPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: newMessage.trim(),
-          attachment_url: attachmentUrl,
+          attachment_token: attachmentUrl,
           attachment_name: attachmentName,
           attachment_type: attachmentType,
           attachment_size: attachmentSize,
@@ -556,6 +564,45 @@ export default function ReportPortalPage() {
       }
     } catch {
       setStaffActionError("Network error updating attachment permission. Nothing was changed — please try again.");
+    }
+  }
+
+  async function handleModeration(action: string, extra: Record<string, any> = {}) {
+    if (!selectedReport) return;
+    setStaffActionError("");
+    const res = await fetch(`/api/reports/${selectedReport.id}/moderation`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, ...extra }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Moderation action failed");
+    return data;
+  }
+
+  async function handleBanToggle(reason: string) {
+    if (!selectedReport) return;
+    setBanBusy(true);
+    setBanError(null);
+    try {
+      const data = await handleModeration(selectedReport.user_banned ? "unban" : "ban", { reason });
+      setSelectedReport((prev) => (prev ? { ...prev, user_banned: Boolean(data.banned) } : prev));
+      setShowBanConfirm(false);
+      fetchMessages(selectedReport.id, true);
+    } catch (e: any) {
+      setBanError(e?.message || "Moderation action failed");
+    } finally {
+      setBanBusy(false);
+    }
+  }
+
+  async function handleAttachmentModeration(messageId: number, action: "approve_attachment" | "reject_attachment") {
+    if (!selectedReport) return;
+    try {
+      await handleModeration(action, { message_id: messageId });
+      fetchMessages(selectedReport.id, true);
+    } catch (e: any) {
+      setStaffActionError(e?.message || "Attachment moderation failed");
     }
   }
 
@@ -1263,6 +1310,15 @@ export default function ReportPortalPage() {
                             )}
                           </button>
 
+                          <button
+                            type="button"
+                            onClick={() => { setBanError(null); setShowBanConfirm(true); }}
+                            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/25 transition-colors flex items-center gap-1.5"
+                            title={selectedReport.user_banned ? "Unban this user from support" : "Permanently ban this user from support"}
+                          >
+                            <span>{selectedReport.user_banned ? "Unban User" : "Ban User"}</span>
+                          </button>
+
                           {selectedReport.discord_thread_id && (
                             <a
                               href={`https://discord.com/channels/1520457643842342912/${selectedReport.discord_thread_id}`}
@@ -1431,8 +1487,19 @@ export default function ReportPortalPage() {
                                       />
                                     )}
 
+                                    {/* Held/rejected attachment (explicit-content filter) */}
+                                    {msg.attachment_status && msg.attachment_status !== "APPROVED" && (
+                                      <HeldAttachment
+                                        url={msg.attachment_url}
+                                        name={msg.attachment_name}
+                                        status={msg.attachment_status}
+                                        isStaff={isStaff}
+                                        onModerate={(action) => handleAttachmentModeration(msg.id, action)}
+                                      />
+                                    )}
+
                                     {/* Attachment rendering */}
-                                    {msg.attachment_url && (
+                                    {msg.attachment_url && (!msg.attachment_status || msg.attachment_status === "APPROVED") && (
                                       <div className="mt-2.5 pt-2 border-t border-white/[0.1]">
                                         {/\.(png|jpe?g|gif|webp)(\?.*)?$/i.test(msg.attachment_url) ? (
                                           <a
@@ -1653,6 +1720,17 @@ export default function ReportPortalPage() {
           error={closeChatError}
           onCancel={() => setShowCloseChatConfirm(false)}
           onConfirm={handleCloseChat}
+        />
+      )}
+
+      {isStaff && showBanConfirm && selectedReport && (
+        <BanUserConfirmModal
+          username={selectedReport.username}
+          banned={Boolean(selectedReport.user_banned)}
+          busy={banBusy}
+          error={banError}
+          onCancel={() => setShowBanConfirm(false)}
+          onConfirm={handleBanToggle}
         />
       )}
 
