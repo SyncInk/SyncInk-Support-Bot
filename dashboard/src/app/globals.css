@@ -579,3 +579,216 @@ html {
 :where(a, button) {
   -webkit-tap-highlight-color: transparent;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   PREMIUM MOTION SYSTEM (site-wide press / hover / entrance feedback)
+   Transform + opacity + filter only — compositor-friendly, no layout
+   thrash. Everything here is neutralised by the global
+   prefers-reduced-motion block above.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Faster, delay-free taps everywhere */
+:where(button, [role="button"], a, summary, label) {
+  touch-action: manipulation;
+}
+
+/* ─── Button press feedback, site-wide ───────────────────────────────
+   :where() keeps specificity at zero, so any Tailwind active:/hover:
+   utility on an element still wins over these defaults. */
+:where(button, [role="button"], input[type="submit"], input[type="button"]) {
+  transition:
+    transform 180ms var(--ease-press),
+    filter 180ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 180ms ease,
+    box-shadow 240ms var(--ease-premium),
+    opacity 180ms ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :where(button, [role="button"]):not(:disabled):hover {
+    filter: brightness(1.06);
+  }
+}
+
+:where(button, [role="button"], input[type="submit"], input[type="button"]):not(:disabled):active {
+  transform: scale(0.97);
+  filter: brightness(1.1);
+  transition-duration: 90ms;
+}
+
+/* Glass buttons get a violet glow bloom on press, matching the brand */
+.liquid-glass-btn:not(:disabled):active {
+  transform: translate3d(0, 0.5px, 0) scale(0.965);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(22, 9, 67, 0.5),
+    0 6px 22px -8px rgba(100, 59, 234, 0.65),
+    0 0 0 1px rgba(171, 131, 244, 0.35);
+  transition-duration: 90ms;
+}
+
+/* Primary CTA press: deeper squash + glow pulse */
+.liquid-btn-primary:not(:disabled):active {
+  transform: translate3d(0, 1px, 0) scale(0.955);
+  filter: brightness(1.14) saturate(1.08);
+}
+
+/* Link-cards: gentle press-in, no hover jump beyond premium-card lift */
+:where(a.premium-card, a.liquid-glass, a.glass-card):active {
+  transform: translate3d(0, 0, 0) scale(0.99);
+  transition-duration: 90ms;
+}
+
+/* Opt-in utility for any pressable surface */
+.pressable {
+  transition:
+    transform 180ms var(--ease-press),
+    filter 180ms ease,
+    box-shadow 240ms var(--ease-premium);
+}
+.pressable:not(:disabled):active {
+  transform: scale(0.97);
+  filter: brightness(1.08);
+  transition-duration: 90ms;
+}
+
+/* ─── Animated nav / footer link underline ─────────────────────────── */
+.link-underline {
+  position: relative;
+}
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(100, 59, 234, 0.9), rgba(171, 131, 244, 0.9));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 260ms var(--ease-premium);
+}
+@media (hover: hover) {
+  .link-underline:hover::after,
+  .link-underline:focus-visible::after {
+    transform: scaleX(1);
+  }
+}
+
+/* Footer / plain text links: colour glide instead of a hard swap */
+:where(footer a, .text-link) {
+  transition: color 200ms ease, opacity 200ms ease;
+}
+
+/* ─── Dropdown / popover / modal entrances ─────────────────────────── */
+@keyframes syncink-pop-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.liquid-glass-dropdown {
+  transform-origin: top center;
+  animation: syncink-pop-in 220ms var(--ease-premium) both;
+}
+
+.liquid-glass-modal {
+  transform-origin: center;
+  animation: syncink-pop-in 280ms var(--ease-premium) both;
+}
+
+.animate-pop-in {
+  animation: syncink-pop-in 240ms var(--ease-premium) both;
+}
+
+/* ─── Accordion expand/collapse (grid-rows technique, no JS height) ── */
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 320ms var(--ease-premium), opacity 240ms ease;
+  opacity: 0;
+}
+.accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.accordion-panel > * {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Chevron rotation for accordions / disclosures */
+.disclosure-chevron {
+  transition: transform 280ms var(--ease-premium);
+}
+[data-open="true"] .disclosure-chevron,
+.disclosure-chevron[data-open="true"] {
+  transform: rotate(180deg);
+}
+
+/* ─── Scroll reveal (progressive enhancement) ────────────────────────
+   Only animates where scroll-driven animations are supported; content
+   is fully visible by default everywhere else and if JS/CSS fails. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-reveal {
+      animation: syncink-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 42%;
+    }
+  }
+}
+@keyframes syncink-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ─── Card hover: hint the compositor only while interacting ───────── */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .premium-card:hover,
+  .liquid-glass-btn:hover {
+    will-change: transform;
+  }
+}
+
+/* ─── Smoothness details ───────────────────────────────────────────── */
+html {
+  overscroll-behavior-y: none;
+}
+
+img,
+video {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Focus ring fades in instead of snapping */
+:focus-visible {
+  transition: box-shadow 180ms ease;
+}
+
+/* View Transitions API (progressive; harmless where unsupported) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -124,7 +124,7 @@ export function PublicFooter() {
                     <Link
                       href={item.href}
                       prefetch={item.href.startsWith("/dashboard") ? false : undefined}
-                      className="text-slate-400 hover:text-white transition-colors inline-flex items-center min-h-[36px] py-1.5 touch-manipulation"
+                      className="link-underline text-slate-400 hover:text-white transition-colors inline-flex items-center min-h-[36px] py-1.5 touch-manipulation"
                     >
                       {item.label}
                     </Link>
@@ -141,7 +141,7 @@ export function PublicFooter() {
                     <Link
                       href={item.href}
                       prefetch={item.href.startsWith("/dashboard") ? false : undefined}
-                      className="text-slate-400 hover:text-white transition-colors inline-flex items-center min-h-[36px] py-1.5 touch-manipulation"
+                      className="link-underline text-slate-400 hover:text-white transition-colors inline-flex items-center min-h-[36px] py-1.5 touch-manipulation"
                     >
                       {item.label}
                     </Link>

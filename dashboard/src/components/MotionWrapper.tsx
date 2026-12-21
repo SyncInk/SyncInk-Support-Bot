@@ -278,3 +278,60 @@ export function AnimatedCounter({
     </span>
   );
 }
+
+/* ─── Staggered entrance for grids/lists ───────────────────────────── */
+export function MotionStagger({
+  children,
+  className = "",
+  stagger = 0.06,
+}: {
+  children: ReactNode;
+  className?: string;
+  stagger?: number;
+}) {
+  const shouldReduceMotion = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial="hidden"
+      whileInView="show"
+      viewport={vpTokens.once}
+      variants={{
+        hidden: {},
+        show: {
+          transition: { staggerChildren: shouldReduceMotion ? 0 : stagger },
+        },
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function MotionStaggerItem({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const shouldReduceMotion = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      variants={{
+        hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 14 },
+        show: {
+          opacity: 1,
+          y: 0,
+          transition: {
+            duration: shouldReduceMotion ? 0 : transition.section.duration,
+            ease: [0.22, 1, 0.36, 1],
+          },
+        },
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
