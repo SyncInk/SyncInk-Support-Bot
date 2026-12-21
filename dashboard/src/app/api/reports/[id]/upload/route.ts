@@ -9,6 +9,9 @@ import {
   createDiscordReportThread,
   uploadAttachmentToDiscordThread,
 } from "@/lib/discord-desk";
+import { queryOne } from "@/lib/db";
+import { scanAttachment } from "@/lib/attachment-scan";
+import { getSupportBan, recordStrike, BANNED_MESSAGE } from "@/lib/report-moderation";
 
 export const dynamic = "force-dynamic";
 
@@ -68,6 +71,9 @@ export async function POST(
     }
 
     const staff = isStaffOrAdmin(user);
+    if (!staff && (await getSupportBan(String(user.id)))) {
+      return NextResponse.json({ error: BANNED_MESSAGE, code: "banned" }, { status: 403 });
+    }
     if (!staff && String(report.user_id) !== String(user.id)) {
       return NextResponse.json(
         { error: "Access Denied: You cannot upload files to this report." },
@@ -131,6 +137,41 @@ export async function POST(
       );
     }
 
+    const fileBuffer = Buffer.from(await file.arrayBuffer());
+
+    // Explicit-content scan (non-staff only) BEFORE anything is stored
+    // or posted. BLOCKED never leaves this route and records a strike;
+    // HELD is stored in the staff Discord thread for review but masked
+    // in web chat until staff approve it.
+    let scanStatus: "APPROVED" | "HELD" = "APPROVED";
+    let holdReason: string | null = null;
+    if (!staff) {
+      const scan = scanAttachment({ fileName: file.name || "", ext, data: fileBuffer });
+      if (scan.verdict === "BLOCKED") {
+        const { strikes, enforced } = await recordStrike({
+          userId: String(user.id),
+          reportId,
+          reportCode: report.report_code,
+          discordThreadId: report.discord_thread_id,
+          code: "explicit_attachment",
+          detail: scan.reason,
+        });
+        return NextResponse.json(
+          {
+            error: enforced
+              ? "Explicit attachments are not allowed. This case has been closed after repeated violations."
+              : `Explicit attachments are not allowed in support chat. Strike ${strikes} recorded.`,
+            code: "explicit_attachment",
+          },
+          { status: 403 }
+        );
+      }
+      if (scan.verdict === "HELD") {
+        scanStatus = "HELD";
+        holdReason = scan.reason || "Held for staff review.";
+      }
+    }
+
     const safeBaseName =
       path
         .basename(file.name, ext)
@@ -169,7 +210,7 @@ export async function POST(
       role: staff ? (user.isOwner ? "OWNER" : user.isAdmin ? "ADMIN" : "STAFF") : "USER",
       fileName: finalFileName,
       contentType: file.type || "application/octet-stream",
-      data: Buffer.from(await file.arrayBuffer()),
+      data: fileBuffer,
     });
 
     if (!uploaded.ok || !uploaded.url) {
@@ -179,12 +220,38 @@ export async function POST(
       );
     }
 
+    // Server-issued pending attachment: the message POST references
+    // this row by token, so the scan verdict cannot be forged client-side.
+    const pending = await queryOne(
+      `INSERT INTO report_pending_attachments
+         (report_id, user_id, url, name, type, size, status, hold_reason, discord_message_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+      [
+        reportId,
+        String(user.id),
+        uploaded.url,
+        file.name,
+        file.type || "application/octet-stream",
+        file.size,
+        scanStatus,
+        holdReason,
+        uploaded.discordMessageId || null,
+      ]
+    );
+
     return NextResponse.json({
       success: true,
       url: uploaded.url,
       name: file.name,
       size: file.size,
       type: file.type || "application/octet-stream",
+      attachment_token: pending?.id ?? null,
+      attachment_status: scanStatus,
+      held: scanStatus === "HELD",
+      notice:
+        scanStatus === "HELD"
+          ? "Your attachment was held for staff review by the explicit-content filter and will appear once staff approve it."
+          : undefined,
     });
   } catch (error: any) {
     console.error("Report Upload Error:", redactSensitive(error.message || ""));

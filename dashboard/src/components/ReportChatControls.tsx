@@ -237,3 +237,122 @@ export function DeleteMessageConfirmModal({
     document.body
   );
 }
+
+/** Confirmation modal for banning/unbanning the case owner from support. */
+export function BanUserConfirmModal({
+  username,
+  banned,
+  busy,
+  error,
+  onCancel,
+  onConfirm,
+}: {
+  username: string;
+  banned: boolean;
+  busy: boolean;
+  error: string | null;
+  onCancel: () => void;
+  onConfirm: (reason: string) => void;
+}) {
+  const [reason, setReason] = React.useState("Abusive or explicit content in support chat");
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !busy) onCancel();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [busy, onCancel]);
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <div className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+      role="dialog" aria-modal="true" onClick={() => !busy && onCancel()}>
+      <div className="liquid-glass liquid-glass-panel rounded-2xl max-w-md w-full p-6 space-y-4"
+        onClick={(e) => e.stopPropagation()}>
+        <div>
+          <h3 className="text-base font-semibold text-white">
+            {banned ? `Unban ${username}?` : `Permanently ban ${username} from support?`}
+          </h3>
+          <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+            {banned
+              ? "They will be able to open cases and send messages again."
+              : "They will not be able to open new cases or send messages/uploads in existing ones. Uploads on their open cases are locked immediately."}
+          </p>
+        </div>
+        {!banned && (
+          <input value={reason} onChange={(e) => setReason(e.target.value)}
+            className="w-full rounded-lg bg-black/30 border border-white/10 px-3 py-2 text-xs text-slate-200"
+            placeholder="Ban reason" maxLength={500} />
+        )}
+        {error && (
+          <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-200">{error}</div>
+        )}
+        <div className="flex items-center justify-end gap-2 pt-1">
+          <button type="button" disabled={busy} onClick={onCancel}
+            className="px-4 py-2 rounded-lg bg-white/[0.05] hover:bg-white/[0.09] text-slate-200 border border-white/10 text-xs font-semibold disabled:opacity-40">
+            Cancel
+          </button>
+          <button type="button" disabled={busy} onClick={() => onConfirm(reason)}
+            className="px-4 py-2 rounded-lg bg-red-500/80 hover:bg-red-500 text-white text-xs font-semibold disabled:opacity-40">
+            {busy ? "Working..." : banned ? "Unban user" : "Ban user"}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+/**
+ * Attachment held by the explicit-content filter. Staff see it blurred
+ * with approve/reject; everyone else sees only a placeholder (the API
+ * also withholds the URL from non-staff).
+ */
+export function HeldAttachment({
+  url,
+  name,
+  status,
+  isStaff,
+  onModerate,
+}: {
+  url?: string | null;
+  name?: string | null;
+  status: string;
+  isStaff: boolean;
+  onModerate?: (action: "approve_attachment" | "reject_attachment") => void;
+}) {
+  const [revealed, setRevealed] = React.useState(false);
+  if (status === "REJECTED") {
+    return (
+      <div className="mt-2.5 pt-2 border-t border-white/[0.1] text-xs text-red-300">
+        Attachment removed by staff (explicit content).
+      </div>
+    );
+  }
+  return (
+    <div className="mt-2.5 pt-2 border-t border-white/[0.1] space-y-2">
+      <div className="text-xs text-amber-200">
+        Attachment held for staff review by the explicit-content filter{name ? `: ${name}` : ""}.
+      </div>
+      {isStaff && url && (
+        <>
+          <img src={url} alt="Held attachment under review"
+            className={`max-h-56 max-w-full rounded-xl object-contain bg-black/40 border border-white/15 ${revealed ? "" : "blur-xl"}`} />
+          <div className="flex flex-wrap gap-1.5">
+            <button type="button" onClick={() => setRevealed((v) => !v)}
+              className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/[0.05] hover:bg-white/[0.09] text-slate-200 border border-white/10">
+              {revealed ? "Blur" : "Reveal to review"}
+            </button>
+            <button type="button" onClick={() => onModerate?.("approve_attachment")}
+              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30">
+              Approve
+            </button>
+            <button type="button" onClick={() => onModerate?.("reject_attachment")}
+              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/25">
+              Reject + strike
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

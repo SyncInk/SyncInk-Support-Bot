@@ -48,6 +48,8 @@ export interface ChatMessage {
   attachment_name?: string | null;
   attachment_type?: string | null;
   attachment_size?: number | null;
+  attachment_status?: string | null;
+  attachment_hold_reason?: string | null;
   discord_message_id?: string | null;
   message_type?: string;
   deleted_at?: string | null;
@@ -137,6 +139,48 @@ export async function ensureReportsTables() {
 
       CREATE INDEX IF NOT EXISTS idx_report_chat_messages_discord_msg
       ON report_chat_messages (discord_message_id);
+
+      ALTER TABLE report_chat_messages ADD COLUMN IF NOT EXISTS attachment_status VARCHAR(16) DEFAULT 'APPROVED';
+      ALTER TABLE report_chat_messages ADD COLUMN IF NOT EXISTS attachment_hold_reason TEXT;
+
+      -- Attachments uploaded but not yet attached to a message. The
+      -- message POST must reference one of these server-issued rows, so
+      -- a client cannot forge an attachment URL or its scan verdict.
+      CREATE TABLE IF NOT EXISTS report_pending_attachments (
+        id SERIAL PRIMARY KEY,
+        report_id INT NOT NULL REFERENCES data_loss_reports(id) ON DELETE CASCADE,
+        user_id VARCHAR(64) NOT NULL,
+        url TEXT NOT NULL,
+        name VARCHAR(255),
+        type VARCHAR(64),
+        size INT,
+        status VARCHAR(16) NOT NULL DEFAULT 'APPROVED',
+        hold_reason TEXT,
+        discord_message_id VARCHAR(64),
+        consumed_at TIMESTAMP,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+
+      CREATE TABLE IF NOT EXISTS support_bans (
+        user_id VARCHAR(64) PRIMARY KEY,
+        username VARCHAR(255),
+        reason TEXT,
+        banned_by VARCHAR(64) NOT NULL,
+        banned_by_name VARCHAR(255),
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+
+      CREATE TABLE IF NOT EXISTS support_strikes (
+        id SERIAL PRIMARY KEY,
+        user_id VARCHAR(64) NOT NULL,
+        report_id INT,
+        code VARCHAR(64) NOT NULL,
+        detail TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_support_strikes_user
+      ON support_strikes (user_id, created_at DESC);
     `);
     tablesInitialized = true;
   } catch (err: any) {

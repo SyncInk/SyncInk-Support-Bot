@@ -6,6 +6,8 @@ export interface AutomodResult {
   allowed: boolean;
   reason?: string;
   code?: string;
+  /** Explicit/abuse violations count toward the strike limit. */
+  strike?: boolean;
 }
 
 const BLOCKED_WORDS = [
@@ -52,6 +54,33 @@ function containsBlockedWord(text: string): boolean {
   );
 }
 
+// Adult sites + their CDN hosts. Matched against the host of every URL
+// in the message (subdomains included), so imgres/redirect wrappers
+// pointing at these hosts are caught too.
+const ADULT_DOMAINS = [
+  "pornhub.com", "pornhub.net", "ypncdn.com", "phncdn.com",
+  "xvideos.com", "xnxx.com", "xhamster.com", "redtube.com",
+  "youporn.com", "onlyfans.com", "fansly.com", "chaturbate.com",
+  "stripchat.com", "livejasmin.com", "brazzers.com", "bangbros.com",
+  "spankbang.com", "eporner.com", "tnaflix.com", "motherless.com",
+  "rule34.xxx", "e621.net", "nhentai.net", "hanime.tv",
+  "porn.com", "sex.com", "adultfriendfinder.com", "fetlife.com",
+];
+
+const EXPLICIT_URL_KEYWORD =
+  /(porn|xxx|nsfw|hentai|onlyfans|nudes?|sexvideo|adultvideo)/i;
+
+function containsExplicitLink(text: string): boolean {
+  const lower = text.toLowerCase();
+  // Host match anywhere in text (covers bare domains and URL params
+  // like Google imgres links embedding an adult CDN URL).
+  for (const domain of ADULT_DOMAINS) {
+    if (lower.includes(domain)) return true;
+  }
+  const urls = text.match(URL_REGEX) || [];
+  return urls.some((u) => EXPLICIT_URL_KEYWORD.test(u));
+}
+
 const URL_REGEX = /(https?:\/\/[^\s]+|www\.[^\s]+)/gi;
 const INVITE_REGEX =
   /(discord\.gg\/|discord(?:app)?\.com\/invite\/|discord\.com\/invite\/)/i;
@@ -77,11 +106,23 @@ export function checkAutomod(input: {
     };
   }
 
+  // Explicit links — blocked and counted as a strike.
+  if (containsExplicitLink(text)) {
+    return {
+      allowed: false,
+      code: "explicit_link",
+      strike: true,
+      reason:
+        "Explicit content links are not allowed in support chat. This violation has been recorded as a strike.",
+    };
+  }
+
   // Profanity / abuse
   if (containsBlockedWord(text)) {
     return {
       allowed: false,
       code: "profanity",
+      strike: true,
       reason:
         "Your message was blocked by automod for abusive language. Please keep the conversation respectful and try again.",
     };
