@@ -22,7 +22,6 @@ import {
   HelpCircle,
   Users,
   Headphones,
-  Sparkles,
   Clock,
   FileText,
 } from "lucide-react";
@@ -435,10 +434,10 @@ export default function HomePage() {
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-blue-500/15 text-blue-300 border border-blue-400/25">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-300">
                         Support tickets
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/[0.06] text-slate-200 border border-white/[0.1]">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-200">
                         Private threads
                       </span>
                     </div>
@@ -543,10 +542,10 @@ export default function HomePage() {
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-400/25">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-cyan-300">
                         Voice channels
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/[0.06] text-slate-200 border border-white/[0.1]">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-200">
                         Auto-generator
                       </span>
                     </div>
@@ -628,22 +627,21 @@ export default function HomePage() {
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-purple-500/15 text-purple-200 border border-purple-400/30 flex items-center gap-1.5">
-                        <Sparkles className="w-3 h-3 text-purple-300" />
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-purple-200">
                         Powered by Audia AI
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 flex items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                         Official release
                       </span>
-                      <span className="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-mono text-slate-300 bg-white/[0.04] border border-white/[0.08]">
+                      <span className="hidden sm:inline text-[11px] font-mono text-slate-400">
                         48kHz Opus
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center gap-2.5">
                       <h3 className="text-xl sm:text-2xl font-semibold text-white tracking-tight">SyncInk Radio</h3>
                       <span className="text-slate-500 hidden sm:inline">•</span>
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.03] border border-white/[0.08]">
+                      <div className="inline-flex items-center gap-1.5">
                         <span className="text-[10px] text-slate-300 font-mono uppercase">Engine:</span>
                         <Image
                           src="/audia-symbol.png"
@@ -718,7 +716,7 @@ export default function HomePage() {
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-semibold text-white">Audia AI Engine</span>
-                        <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-white/[0.06] text-slate-200 border border-white/[0.12]">
+                        <span className="text-[11px] font-mono text-slate-400">
                           v1.0 Core
                         </span>
                       </div>
@@ -731,7 +729,7 @@ export default function HomePage() {
                   <div className="flex flex-wrap items-center gap-2.5 self-stretch md:self-auto justify-between md:justify-end border-t md:border-t-0 pt-3 md:pt-0 border-white/[0.07]">
                     <div className="flex items-center gap-1.5 text-xs text-slate-300">
                       <span className="text-[11px] font-mono text-slate-400">Commands:</span>
-                      <code className="text-slate-100 font-mono bg-white/[0.04] px-2 py-0.5 rounded-full border border-white/[0.1] text-[11px]">/audia</code>
+                      <code className="text-slate-100 font-mono bg-white/[0.04] px-1.5 py-0.5 rounded text-[11px]">/audia</code>
                     </div>
                     <LiquidButton
                       href="/audia"
@@ -852,10 +850,10 @@ export default function HomePage() {
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-400/25">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-indigo-300">
                         Internal only
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
                         Active defense
                       </span>
                     </div>
