@@ -13,11 +13,11 @@ const ALLOW_PATHS = [
   "/report",
   "/radio/architecture",
   "/radio/architecture/download",
+  "/docs/audia-ai",
   "/dashboard/radio",
   "/dashboard/tickets/terms",
   "/dashboard/tickets/privacy",
   "/dashboard/tickets/faq",
-  "/dashboard/tickets/faqs",
   "/dashboard/tickets/guides",
   "/dashboard/tickets/status",
 ];

@@ -13,8 +13,8 @@ const DOCK_ITEMS = [
   { id: "home", label: "Home", href: "/", icon: Home, accent: "text-brand-200" },
   { id: "updates", label: "Updates", href: "/updates", icon: GitCommit, accent: "text-cyan-300" },
   { id: "audia", label: "Audia AI", href: "/audia", icon: Sparkles, accent: "text-brand-200" },
-  { id: "apply", label: "Join team", href: "/apply", icon: UserPlus, accent: "text-emerald-300" },
-  { id: "console", label: "Console (sign in)", href: "/dashboard", icon: Layers, accent: "text-sky-300" },
+  { id: "apply", label: "Join Team", href: "/apply", icon: UserPlus, accent: "text-emerald-300" },
+  { id: "console", label: "Console", href: "/dashboard", icon: Layers, accent: "text-sky-300" },
 ] as const;
 
 const APPLE_SPRING = {
@@ -45,7 +45,7 @@ export function LiquidFloatingDock() {
   const [isSignedIn, setIsSignedIn] = useState(false);
 
   // Same session check as the homepage CTA so the console item does not
-  // read "Console (sign in)" for signed-in users.
+  // read correctly for signed-in users.
   useEffect(() => {
     let mounted = true;
     fetch("/api/auth/me", { cache: "no-store" })
@@ -92,7 +92,7 @@ export function LiquidFloatingDock() {
       // 1.5rem offset (not 1rem): the liquid-glass displacement/shadow renders
       // beyond the pill's border box, so a 16px margin left the rounded right
       // corner visually clipped at the viewport edge (verified at 1024px).
-      className={`fixed z-40 hidden md:block box-border max-w-[calc(100vw-3rem)] transition-[opacity,transform] duration-300 ${
+      className={`fixed z-40 hidden lg:block box-border max-w-[calc(100vw-3rem)] transition-[opacity,transform] duration-300 ${
         scrolling ? "opacity-0 translate-y-2 pointer-events-none" : "opacity-100"
       }`}
       style={{
@@ -188,7 +188,7 @@ export function LiquidFloatingDock() {
                           {item.id === "console"
                             ? isSignedIn
                               ? "Open Console"
-                              : "Console (sign in)"
+                              : "Console"
                             : item.label}
                         </span>
                       </Link>

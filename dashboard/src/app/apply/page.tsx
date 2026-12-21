@@ -531,9 +531,7 @@ export default function ApplyPage() {
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400 mt-0.5">
-                      <span className="font-mono">ID: {user?.id}</span>
-                      <span className="text-slate-600">•</span>
-                      <span className="font-mono text-slate-300 tabular-nums">
+                                            <span className="font-mono text-slate-300 tabular-nums">
                         App #{existingApp.id}
                       </span>
                     </div>
@@ -1062,9 +1060,6 @@ export default function ApplyPage() {
                           <span className="text-xs text-slate-400 font-mono truncate">
                             @{user.username}
                           </span>
-                        </div>
-                        <div className="text-[11px] font-mono text-slate-400 mt-0.5">
-                          ID: {user.id}
                         </div>
                       </div>
                     </div>

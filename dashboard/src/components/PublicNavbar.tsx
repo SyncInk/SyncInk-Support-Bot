@@ -159,7 +159,7 @@ const MEGA_RESOURCES_COL: NavResourceItem[] = [
     iconColor: "text-brand-300",
   },
   {
-    label: "Blueprints",
+    label: "Radio Blueprints",
     desc: "Offline schematics & system exports",
     href: "/radio/architecture/download",
     icon: Download,
@@ -965,8 +965,7 @@ export function PublicNavbar() {
                 aria-busy="true"
                 className="inline-flex items-center justify-center h-8 min-w-[5.5rem] xl:min-w-[10.5rem] px-3 lg:px-3.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 text-[var(--text-mid)] bg-white/[0.04] border border-white/[0.08] animate-pulse"
               >
-                <span className="hidden xl:inline">Sign in with Discord</span>
-                <span className="xl:hidden">Sign in</span>
+                <span aria-hidden="true" className="invisible">Sign in with Discord</span>
               </span>
             ) : currentUser ? (
               <div className="relative" ref={userMenuRef}>
@@ -1122,7 +1121,7 @@ export function PublicNavbar() {
                 aria-busy="true"
                 className="px-3.5 h-11 min-h-[44px] inline-flex items-center text-xs font-semibold text-[var(--text-mid)] rounded-full bg-white/[0.04] border border-white/[0.08] animate-pulse"
               >
-                Sign in
+                <span aria-hidden="true" className="invisible">Sign in</span>
               </span>
             )}
             {!authLoading && !currentUser && (

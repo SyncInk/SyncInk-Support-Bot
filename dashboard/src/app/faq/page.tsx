@@ -462,6 +462,24 @@ export default function FAQPage() {
 
         {/* Main FAQ Accordion */}
         <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 flex-1 w-full space-y-10">
+          {filteredSections.length === 0 && (
+            <LiquidGlass variant="surface" className="rounded-2xl text-center py-14 px-4">
+              <Search className="w-8 h-8 text-slate-400 mx-auto mb-3 opacity-80 relative z-10" />
+              <h2 className="text-sm sm:text-base font-semibold text-white relative z-10">
+                No FAQ results for &ldquo;{searchQuery}&rdquo;
+              </h2>
+              <p className="text-xs text-slate-400 mt-1 mb-4 relative z-10">
+                Try a different keyword, or clear the search to see every question.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="relative z-10 h-9 px-4 rounded-full text-xs font-medium bg-white/[0.06] border border-white/[0.12] text-white hover:bg-white/[0.1] transition-colors touch-manipulation"
+              >
+                Clear search
+              </button>
+            </LiquidGlass>
+          )}
           {filteredSections.map((section, sIdx) => {
             const Icon = section.icon;
             return (

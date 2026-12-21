@@ -195,6 +195,7 @@ const nextConfig = {
         permanent: false,
       },
       { source: '/dashboard/tickets/rules', destination: '/rules', permanent: true },
+      { source: '/dashboard/tickets/faqs', destination: '/dashboard/tickets/faq', permanent: true },
       {
         source: '/dashboard/tickets/guide',
         destination: '/dashboard/tickets/guides',

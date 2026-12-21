@@ -239,7 +239,7 @@ export function exportTranscriptHtml(ticket: TranscriptTicket) {
       const attachmentsHtml = (m.attachments || [])
         .map((att) => {
           if (isImageUrl(att)) {
-            return `<div style="margin-top:8px;"><a href="${att}" target="_blank" rel="noreferrer"><img src="${att}" style="max-height:280px; max-width:100%; border-radius:8px; border:1px solid rgba(255,255,255,0.1);" /></a></div>`;
+            return `<div style="margin-top:8px;"><a href="${att}" target="_blank" rel="noreferrer"><img src="${att}" alt="Message attachment" style="max-height:280px; max-width:100%; border-radius:8px; border:1px solid rgba(255,255,255,0.1);" /></a></div>`;
           }
           return `<div style="margin-top:8px;"><a href="${att}" target="_blank" rel="noreferrer" style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px; background:#2b2d31; border-radius:6px; color:#5865f2; text-decoration:none; font-size:12px;">📎 Download Attachment</a></div>`;
         })

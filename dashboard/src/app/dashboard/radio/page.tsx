@@ -346,9 +346,6 @@ export default function RadioDashboardPage() {
                     <Sparkles className="w-3 h-3 text-purple-400" />
                     Audia AI Engine Active
                   </span>
-                  <span className="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-mono text-slate-300 liquid-glass liquid-glass-pill">
-                    ID: 1500567606648897819
-                  </span>
                 </div>
 
                 <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight flex items-center gap-3">

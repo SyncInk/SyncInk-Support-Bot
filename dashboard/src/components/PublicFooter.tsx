@@ -15,7 +15,7 @@ const PLATFORM_LINKS = [
 ];
 
 const LEGAL_LINKS = [
-  { label: "Multi-Bot Console (sign in)", href: "/dashboard" },
+  { label: "Multi-Bot Console", href: "/dashboard" },
   { label: "AI Usage Policy", href: "/rules#ai-rules" },
   { label: "Server Terms", href: "/terms" },
   { label: "Server Privacy", href: "/privacy" },
@@ -55,7 +55,7 @@ export function PublicFooter() {
 
   return (
     <footer className="w-full relative mt-8 liquid-glass liquid-glass-surface border-t border-white/[0.12] border-x-0 border-b-0 text-slate-400">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-14 pb-10 md:pb-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-14 pb-10 md:pb-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8">
           {/* Brand Column */}
           <div className="lg:col-span-4 space-y-4">
@@ -160,7 +160,7 @@ export function PublicFooter() {
                   href="/radio/architecture/download"
                   className="text-[11px] font-mono text-slate-400 hover:text-white transition-colors inline-flex items-center min-h-[36px] px-1 touch-manipulation"
                 >
-                  Blueprints
+                  Radio Blueprints
                 </Link>
                 <Link
                   href="/audia"

@@ -48,7 +48,7 @@ export default function RulesPage() {
       title: "Verification Required",
       badge: "Mandatory Access",
       badgeColor: "bg-blue-950/60 text-blue-400 border-blue-800/50",
-      channel: "# ✅・verification (ID: 1520748219100041348)",
+      channel: "# ✅・verification",
       channelLink: "https://discord.com/channels/1520457643842342912/1520748219100041348",
       description:
         "All incoming members must successfully complete verification in the designated verification checkpoint before gaining access to the rest of the server channels. Unverified accounts have restricted access to prevent automated bots and hostile raids.",
@@ -171,11 +171,11 @@ export default function RulesPage() {
     },
     {
       id: "media-policy",
-      number: "Media Policy",
+      number: "Rule 9",
       title: "Strict Zero-NSFW Policy in Media Showcase",
       badge: "Zero Tolerance",
       badgeColor: "bg-red-950/70 text-brand-red border-red-700/60",
-      channel: "# 📸・media-showcase (ID: 1520461517093343232)",
+      channel: "# 📸・media-showcase",
       channelLink: "https://discord.com/channels/1520457643842342912/1520461517093343232",
       description:
         "SyncInk is a professional and public platform. Posting, streaming, or linking any NSFW, adult, sexually suggestive, gore, or graphic media is strictly forbidden.",
@@ -227,7 +227,7 @@ export default function RulesPage() {
       description:
         "Keep AI interactions organized without cluttering public discussion spaces.",
       rules: [
-        "General AI questions and interactive games should be executed in # 🤖・ask-ai (ID: 1544361954574073916) or using the slash command /ask.",
+        "General AI questions and interactive games should be executed in # 🤖・ask-ai or using the slash command /ask.",
         "Do not flood general chat or support channels with long AI output dumps.",
       ],
     },

@@ -134,7 +134,7 @@ function AcousticIsolationSymbol({ className = "w-4 h-4" }: { className?: string
    ═══════════════════════════════════════════════════════════════════════ */
 export default function HomePage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [isSignedIn, setIsSignedIn] = useState(false);
+  const [isSignedIn, setIsSignedIn] = useState<boolean | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -188,13 +188,15 @@ export default function HomePage() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         if (mounted) {
           const data = await res.json();
-          setSecurityData({
-            raidState: data.raidState || "NORMAL",
-            jailedCount: data.stats?.jailedCount || 0,
-            incidentCount: data.stats?.incidentCount || 0,
-            modCasesCount: data.stats?.modCasesCount || 0,
-            updatedAt: data.updatedAt || new Date().toISOString(),
-          });
+          setSecurityData((prev) => ({
+            raidState: data.raidState || prev.raidState,
+            // Keep last known counts if a poll omits stats, instead of
+            // resetting the counters to a misleading 0/0/0.
+            jailedCount: data.stats?.jailedCount ?? prev.jailedCount,
+            incidentCount: data.stats?.incidentCount ?? prev.incidentCount,
+            modCasesCount: data.stats?.modCasesCount ?? prev.modCasesCount,
+            updatedAt: data.updatedAt || prev.updatedAt || new Date().toISOString(),
+          }));
           if (data.botAvatarUrl) {
             setBotAvatarUrl(data.botAvatarUrl);
           }
@@ -269,7 +271,7 @@ export default function HomePage() {
                 className="h-11 px-5 sm:px-6 rounded-full text-slate-100 font-medium text-sm whitespace-nowrap min-w-0"
               >
                 <Layers className="w-4 h-4 text-sky-300" />
-                <span>{isSignedIn ? "Open Console" : "Console (sign in)"}</span>
+                <span>{isSignedIn ? "Open Console" : "Console"}</span>
               </LiquidButton>
             </div>
 
@@ -464,7 +466,7 @@ export default function HomePage() {
                     physicsGroup="bot1-cta"
                     className="flex-1 basis-[calc(50%-0.3125rem)] lg:basis-auto lg:flex-initial min-w-0 h-9 px-3 sm:px-4 rounded-full font-medium text-[11px] sm:text-xs whitespace-nowrap"
                   >
-                    <span>Dashboard (sign in)</span>
+                    <span>Dashboard</span>
                   </LiquidButton>
                 </div>
               </div>
@@ -572,7 +574,7 @@ export default function HomePage() {
                     physicsGroup="bot2-cta"
                     className="flex-1 basis-[calc(50%-0.3125rem)] lg:basis-auto lg:flex-initial min-w-0 h-9 px-3 sm:px-4 rounded-full font-medium text-[11px] sm:text-xs whitespace-nowrap"
                   >
-                    <span>Dashboard (sign in)</span>
+                    <span>Dashboard</span>
                   </LiquidButton>
                 </div>
               </div>
@@ -678,7 +680,7 @@ export default function HomePage() {
                     className="min-w-0 lg:flex-initial h-9 px-3 rounded-full font-medium text-[11px] sm:text-xs whitespace-nowrap"
                   >
                     <Radio className="w-3.5 h-3.5 text-purple-300 shrink-0" />
-                    <span>Dashboard (sign in)</span>
+                    <span>Dashboard</span>
                   </LiquidButton>
                   <LiquidButton
                     href="/audia"
@@ -873,7 +875,7 @@ export default function HomePage() {
                     className="flex-1 lg:flex-initial min-w-0 h-9 px-3 sm:px-4 rounded-full font-medium text-[11px] sm:text-xs whitespace-nowrap"
                   >
                     <Shield className="w-3.5 h-3.5" />
-                    <span>{isSignedIn ? "Open Security Console" : "Security Console (sign in)"}</span>
+                    <span>{isSignedIn ? "Open Security Console" : "Security Console"}</span>
                   </LiquidButton>
                   <span className="hidden sm:inline-flex h-9 px-3.5 rounded-full bg-white/[0.025] border border-white/[0.08] text-[11px] font-mono text-slate-300 items-center">
                     Official support server

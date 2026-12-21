@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Sign In with Discord",
+  title: "Sign in with Discord",
   description:
     "Authenticate cleanly with Discord OAuth2 to manage SyncInk Ticket, Voice, Radio, and Staff portals.",
   path: "/login",

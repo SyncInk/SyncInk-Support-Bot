@@ -529,7 +529,7 @@ export default function ReportPortalPage() {
               <svg className="w-4 h-4 fill-current" viewBox="0 0 127.14 96.36">
                 <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,45.91,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,45.91,96.12,53,91.08,65.69,84.69,65.69Z" />
               </svg>
-              <span>Continue with Discord</span>
+              <span>Sign in with Discord</span>
             </LiquidButton>
           </LiquidGlass>
         )}
@@ -578,6 +578,7 @@ export default function ReportPortalPage() {
                       {[
                         { name: "SyncInk Ticket Bot", desc: "Tickets, Threads & Transcripts", border: "hover:border-blue-400/50", active: "border-blue-400/60 bg-blue-500/20 shadow-[0_8px_24px_rgba(59,130,246,0.18)]" },
                         { name: "SyncInk Voice Bot", desc: "Dynamic Hubs & Voice Controls", border: "hover:border-cyan-400/50", active: "border-cyan-400/60 bg-cyan-500/20 shadow-[0_8px_24px_rgba(6,182,212,0.18)]" },
+                        { name: "SyncInk Radio Bot", desc: "24/7 Radio, Audia AI & Playback", border: "hover:border-purple-400/50", active: "border-purple-400/60 bg-purple-500/20 shadow-[0_8px_24px_rgba(168,85,247,0.18)]" },
                         { name: "SyncInk Support & Security Bot", desc: "Defense Shield & Quarantine Logs", border: "hover:border-indigo-400/50", active: "border-indigo-400/60 bg-indigo-500/20 shadow-[0_8px_24px_rgba(99,102,241,0.18)]" },
                         { name: "All / Ecosystem Incident", desc: "Cross-bot or database anomaly", border: "hover:border-emerald-400/50", active: "border-emerald-400/60 bg-emerald-500/20 shadow-[0_8px_24px_rgba(16,185,129,0.18)]" },
                       ].map((item) => (

@@ -17,7 +17,7 @@ const guideSteps = [
     commandSnippet: "/ticket-panel",
     items: [
       "Invite SyncInk Ticket with the Administrator permission flag to ensure it can create private channels and manage role overwrites.",
-      "Navigate to the SyncInk web dashboard and click 'Login with Discord' to sign in with your Discord account.",
+      "Navigate to the SyncInk web dashboard and click 'Sign in with Discord' to sign in with your Discord account.",
       "Select your target server from the workspace dropdown. The bot automatically recognizes servers where you have Manage Server or Administrator rights."
     ],
     proTip: "Ensure the 'SyncInk Ticket' bot role is placed higher than your community member roles in Server Settings -> Roles."
