@@ -42,7 +42,11 @@ import {
 import { MotionConfig } from "framer-motion";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { LiquidGlass, LiquidButton, LiquidCluster } from "@/components/liquid/LiquidSurface";
-import { CloseChatConfirmModal, FullscreenChatShell } from "@/components/ReportChatControls";
+import {
+  CloseChatConfirmModal,
+  DeleteMessageConfirmModal,
+  FullscreenChatShell,
+} from "@/components/ReportChatControls";
 import DiscordMarkdown, {
   cleanSystemNotice,
   decodeHtmlEntitiesOnce,
@@ -204,6 +208,9 @@ export default function OwnerControlPanel() {
   const [savingNotes, setSavingNotes] = useState(false);
   const [updatingReportStatus, setUpdatingReportStatus] = useState(false);
   const [showCloseChatConfirm, setShowCloseChatConfirm] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
+  const [deletingMessage, setDeletingMessage] = useState(false);
+  const [deleteMessageError, setDeleteMessageError] = useState<string | null>(null);
   const [closeChatError, setCloseChatError] = useState<string | null>(null);
   const [copiedGuildId, setCopiedGuildId] = useState(false);
   const [session, setSession] = useState<{
@@ -521,6 +528,30 @@ export default function OwnerControlPanel() {
     setCloseChatError(null);
     const ok = await handleUpdateStatus(selectedReport.id, "CLOSED");
     if (ok) setShowCloseChatConfirm(false);
+  }
+
+  async function handleDeleteMessage() {
+    if (!selectedReport || !deleteTarget) return;
+    setDeletingMessage(true);
+    setDeleteMessageError(null);
+    try {
+      const res = await fetch(
+        `/api/reports/${selectedReport.id}/messages/${deleteTarget.id}`,
+        { method: "DELETE" }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setDeleteMessageError(data.error || "Could not delete that message. Please try again.");
+        return;
+      }
+      setReportMessages((prev: any[]) => prev.filter((m) => m.id !== deleteTarget.id));
+      setDeleteTarget(null);
+      if (data.warning) setChatError(data.warning);
+    } catch {
+      setDeleteMessageError("Network error while deleting. The message was not removed — please try again.");
+    } finally {
+      setDeletingMessage(false);
+    }
   }
 
   // Save internal notes
@@ -1237,6 +1268,18 @@ export default function OwnerControlPanel() {
                                 >
                                   {formatRelativeTime(msg.created_at, nowTick)}
                                 </span>
+                                <button
+                                  type="button"
+                                  title="Delete notice"
+                                  aria-label="Delete notice"
+                                  onClick={() => {
+                                    setDeleteMessageError(null);
+                                    setDeleteTarget(msg);
+                                  }}
+                                  className="p-1 rounded-md text-slate-500 hover:text-red-300 hover:bg-red-500/10 transition-colors"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
                               </div>
                             </div>
                           );
@@ -1247,7 +1290,7 @@ export default function OwnerControlPanel() {
                         return (
                           <div
                             key={msg.id}
-                            className={`flex items-start gap-2.5 sm:gap-3 ${isStaff ? "justify-end" : "justify-start"}`}
+                            className={`group flex items-start gap-2.5 sm:gap-3 ${isStaff ? "justify-end" : "justify-start"}`}
                           >
                             {!isStaff && (
                               <img
@@ -1283,6 +1326,18 @@ export default function OwnerControlPanel() {
                                 >
                                   {formatRelativeTime(msg.created_at, nowTick)}
                                 </span>
+                                <button
+                                  type="button"
+                                  title="Delete message"
+                                  aria-label="Delete message"
+                                  onClick={() => {
+                                    setDeleteMessageError(null);
+                                    setDeleteTarget(msg);
+                                  }}
+                                  className="p-1 rounded-md text-slate-500 hover:text-red-300 hover:bg-red-500/10 opacity-60 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
                               </div>
 
                               <div
@@ -1479,6 +1534,16 @@ export default function OwnerControlPanel() {
                 </FullscreenChatShell>
 
                 {/* Close Chat confirmation modal (shared, portalled) */}
+                {deleteTarget && (
+                  <DeleteMessageConfirmModal
+                    preview={cleanSystemNotice(deleteTarget.message || deleteTarget.attachment_name || "")}
+                    busy={deletingMessage}
+                    error={deleteMessageError}
+                    onCancel={() => setDeleteTarget(null)}
+                    onConfirm={handleDeleteMessage}
+                  />
+                )}
+
                 {showCloseChatConfirm && (
                   <CloseChatConfirmModal
                     reportCode={selectedReport.report_code}
