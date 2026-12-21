@@ -428,3 +428,93 @@ export async function reconcileExistingOpenReports(): Promise<{ reconciled: numb
     return { reconciled: 0 };
   }
 }
+
+export interface DiscordThreadStateResult {
+  ok: boolean;
+  /** True when Discord says the thread no longer exists (already deleted). */
+  gone?: boolean;
+  error?: string;
+}
+
+/**
+ * Closes a report's Discord thread: archives it and locks it so no one can
+ * post in it or unarchive it without Manage Threads permission.
+ * PATCH /channels/{thread_id} with { archived: true, locked: true }.
+ * Uses the same bot token the dashboard already uses to create threads.
+ */
+export async function closeDiscordReportThread(
+  threadId: string,
+  reason: string
+): Promise<DiscordThreadStateResult> {
+  return setDiscordThreadArchived(threadId, true, reason);
+}
+
+/**
+ * Reopens a report's Discord thread: unarchives and unlocks it.
+ * PATCH /channels/{thread_id} with { archived: false, locked: false }.
+ */
+export async function reopenDiscordReportThread(
+  threadId: string,
+  reason: string
+): Promise<DiscordThreadStateResult> {
+  return setDiscordThreadArchived(threadId, false, reason);
+}
+
+async function setDiscordThreadArchived(
+  threadId: string,
+  archived: boolean,
+  reason: string
+): Promise<DiscordThreadStateResult> {
+  const token = getBotToken();
+  if (!token) {
+    return {
+      ok: false,
+      error:
+        "Discord bot token is not configured on the dashboard, so the Discord thread could not be updated.",
+    };
+  }
+
+  try {
+    const res = await fetch(`https://discord.com/api/v10/channels/${threadId}`, {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bot ${token}`,
+        "User-Agent": "DiscordBot (https://syncink.site, 1.0.0)",
+        "Content-Type": "application/json",
+        "X-Audit-Log-Reason": reason.slice(0, 512),
+      },
+      body: JSON.stringify({ archived, locked: archived }),
+      cache: "no-store",
+    });
+
+    if (res.ok) {
+      return { ok: true };
+    }
+
+    // Thread was deleted on Discord: nothing left to close/reopen there.
+    if (res.status === 404) {
+      return { ok: true, gone: true };
+    }
+
+    const errJson: any = await res.json().catch(() => ({}));
+    const detail = errJson?.message ? `: ${String(errJson.message)}` : "";
+    console.error(
+      `Failed to ${archived ? "close" : "reopen"} Discord thread ${threadId}:`,
+      res.status,
+      redactSensitive(JSON.stringify(errJson || {}))
+    );
+    return {
+      ok: false,
+      error: `Discord rejected the thread ${archived ? "close" : "reopen"} (HTTP ${res.status}${detail}). The bot may be missing Manage Threads permission in the support server.`,
+    };
+  } catch (err: any) {
+    console.error(
+      `Error ${archived ? "closing" : "reopening"} Discord thread ${threadId}:`,
+      redactSensitive(err?.message || "")
+    );
+    return {
+      ok: false,
+      error: `Could not reach Discord to ${archived ? "close" : "reopen"} the thread. Please try again.`,
+    };
+  }
+}
