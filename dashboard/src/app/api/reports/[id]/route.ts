@@ -7,7 +7,14 @@ import { ensureReportsTables, isStaffOrAdmin } from "@/lib/reports";
 import {
   sendSystemWebhookUpdate,
   createDiscordReportThread,
+  closeDiscordReportThread,
+  reopenDiscordReportThread,
 } from "@/lib/discord-desk";
+import {
+  enforceReportSessionExpiry,
+  sessionInfoFromRow,
+  freshSessionDeadline,
+} from "@/lib/report-session";
 
 export const dynamic = "force-dynamic";
 
@@ -28,10 +35,7 @@ export async function GET(
       return NextResponse.json({ error: "Invalid report ID" }, { status: 400 });
     }
 
-    const report = await queryOne(
-      "SELECT * FROM data_loss_reports WHERE id = $1",
-      [reportId]
-    );
+    const report = await enforceReportSessionExpiry(reportId);
 
     if (!report) {
       return NextResponse.json({ error: "Report not found" }, { status: 404 });
@@ -46,7 +50,11 @@ export async function GET(
       );
     }
 
-    return NextResponse.json({ report, isStaff: staff });
+    return NextResponse.json({
+      report,
+      isStaff: staff,
+      session: sessionInfoFromRow(report),
+    });
   } catch (error: any) {
     console.error("Report GET Error:", redactSensitive(error.message || ""));
     return NextResponse.json({ error: "Failed to fetch report" }, { status: 500 });
@@ -78,6 +86,89 @@ export async function PATCH(
     const body = await request.json();
     const { status, priority, admin_notes, attachments_allowed } = body;
 
+    // Apply automatic session expiry first so transitions below act on the
+    // true current state (e.g. reopening an expired case).
+    const current = await enforceReportSessionExpiry(reportId);
+    if (!current) {
+      return NextResponse.json({ error: "Report not found" }, { status: 404 });
+    }
+
+    const rawRequestedStatus =
+      typeof status === "string" ? status.toUpperCase().trim() : null;
+    const requestedStatus =
+      rawRequestedStatus &&
+      ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"].includes(rawRequestedStatus)
+        ? rawRequestedStatus
+        : null;
+    const currentStatus = String(current.status || "OPEN").toUpperCase();
+    const closingChat =
+      requestedStatus === "CLOSED" &&
+      currentStatus !== "CLOSED" &&
+      currentStatus !== "EXPIRED";
+    // Reopening = leaving a locked state for a live one. EXPIRED ->
+    // RESOLVED/CLOSED keeps the thread locked (case is finished), while
+    // CLOSED -> any other status reopens chat + thread as before.
+    const reopeningChat =
+      requestedStatus !== null &&
+      requestedStatus !== "CLOSED" &&
+      (currentStatus === "CLOSED" ||
+        (currentStatus === "EXPIRED" &&
+          (requestedStatus === "OPEN" || requestedStatus === "IN_PROGRESS")));
+
+    // Discord first, database second: if the thread cannot be closed or
+    // reopened on Discord, fail loudly and leave the case untouched so the
+    // site never claims a chat is closed while its thread is still open
+    // (or vice versa). A missing/deleted thread is treated as already gone.
+    if ((closingChat || reopeningChat) && current.discord_thread_id) {
+      if (closingChat) {
+        // Post the closing notice before locking, while posting still works.
+        await sendSystemWebhookUpdate({
+          threadId: String(current.discord_thread_id),
+          title: "🔒 Chat Closed",
+          description: `Case **#${current.report_code}** was closed by <@${user.id}>. This thread is now archived and locked.`,
+          color: 0x6b7280,
+        }).catch(() => {});
+      }
+
+      const threadResult = closingChat
+        ? await closeDiscordReportThread(
+            String(current.discord_thread_id),
+            `SyncInk case #${current.report_code} closed from dashboard`
+          )
+        : await reopenDiscordReportThread(
+            String(current.discord_thread_id),
+            `SyncInk case #${current.report_code} reopened from dashboard`
+          );
+
+      if (!threadResult.ok) {
+        return NextResponse.json(
+          {
+            error:
+              threadResult.error ||
+              "The Discord thread could not be updated, so the chat was left unchanged.",
+          },
+          { status: 502 }
+        );
+      }
+    }
+
+    if (
+      typeof attachments_allowed === "boolean" &&
+      (currentStatus === "CLOSED" || currentStatus === "EXPIRED") &&
+      !reopeningChat
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "This chat is locked. Reopen the case before changing attachment permissions.",
+        },
+        { status: 403 }
+      );
+    }
+    const attachmentsChanged =
+      typeof attachments_allowed === "boolean" &&
+      Boolean(current.attachments_allowed) !== attachments_allowed;
+
     const validStatuses = ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"];
     const validPriorities = ["LOW", "NORMAL", "HIGH", "CRITICAL"];
 
@@ -104,6 +195,17 @@ export async function PATCH(
       updates.push(`attachments_allowed = $${values.length}`);
     }
 
+    // Session clock: reopening starts a fresh 24h response window for the
+    // user; closing clears it. Other status changes leave the clock alone.
+    if (reopeningChat) {
+      values.push(freshSessionDeadline().toISOString());
+      updates.push(`session_deadline_at = $${values.length}`);
+      updates.push(`session_expired_at = NULL`);
+      updates.push(`discord_close_pending = FALSE`);
+    } else if (closingChat || requestedStatus === "CLOSED") {
+      updates.push(`session_deadline_at = NULL`);
+    }
+
     // Set assigned staff
     values.push(String(user.id));
     updates.push(`assigned_staff_id = $${values.length}`);
@@ -121,14 +223,15 @@ export async function PATCH(
       return NextResponse.json({ error: "Report not found" }, { status: 404 });
     }
 
-    // Ensure Discord thread exists
+    // Ensure Discord thread exists (never create one just to close a case)
     let threadId = updated.discord_thread_id;
-    if (!threadId) {
+    if (!threadId && !closingChat) {
       threadId = await createDiscordReportThread(updated).catch(() => null);
     }
 
-    // Handle attachment permission toggle notification
-    if (typeof attachments_allowed === "boolean") {
+    // Handle attachment permission toggle notification (only on real change,
+    // so repeated toggles never spam identical system notices)
+    if (attachmentsChanged) {
       const permissionText = attachments_allowed
         ? `🔓 ${user.global_name || user.username} granted permission to upload screenshots & file attachments.`
         : `🔒 ${user.global_name || user.username} locked file attachment uploads for this case.`;
@@ -162,7 +265,7 @@ export async function PATCH(
     }
 
     // Log status change message in chat thread & mirror to Discord
-    if (status) {
+    if (requestedStatus && requestedStatus !== currentStatus) {
       const statusText = `Status updated to [${String(status).toUpperCase()}] by ${user.global_name || user.username}.`;
 
       await query(
@@ -181,9 +284,9 @@ export async function PATCH(
         ]
       ).catch(() => {});
 
-      if (threadId) {
+      if (threadId && !closingChat) {
         const statusColor =
-          status === "RESOLVED" ? 0x10b981 : status === "CLOSED" ? 0x6b7280 : 0x3b82f6;
+          requestedStatus === "RESOLVED" ? 0x10b981 : requestedStatus === "CLOSED" ? 0x6b7280 : 0x3b82f6;
 
         sendSystemWebhookUpdate({
           threadId,
@@ -194,10 +297,12 @@ export async function PATCH(
       }
     }
 
+    const fresh = await enforceReportSessionExpiry(reportId).catch(() => updated);
     return NextResponse.json({
       success: true,
       message: `Report #${updated.report_code} updated successfully.`,
-      report: updated,
+      report: fresh || updated,
+      session: sessionInfoFromRow(fresh || updated),
     });
   } catch (error: any) {
     console.error("Report PATCH Error:", redactSensitive(error.message || ""));

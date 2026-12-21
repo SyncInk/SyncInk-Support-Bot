@@ -9,6 +9,7 @@ import {
   sendDittoWebhookMessage,
   reconcileExistingOpenReports,
 } from "@/lib/discord-desk";
+import { enforceDueReportExpiries } from "@/lib/report-session";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,9 @@ export async function GET(request: Request) {
     }
 
     await ensureReportsTables();
+    // Expire any sessions past their 24h response window so lists and
+    // stats are accurate even for cases nobody has opened.
+    await enforceDueReportExpiries().catch(() => {});
 
     const { searchParams } = new URL(request.url);
     const statusFilter = searchParams.get("status");
@@ -93,7 +97,8 @@ export async function GET(request: Request) {
         COUNT(*) FILTER (WHERE UPPER(status) = 'OPEN') as open,
         COUNT(*) FILTER (WHERE UPPER(status) = 'IN_PROGRESS') as in_progress,
         COUNT(*) FILTER (WHERE UPPER(status) = 'RESOLVED') as resolved,
-        COUNT(*) FILTER (WHERE UPPER(status) = 'CLOSED') as closed
+        COUNT(*) FILTER (WHERE UPPER(status) = 'CLOSED') as closed,
+        COUNT(*) FILTER (WHERE UPPER(status) = 'EXPIRED') as expired
       FROM data_loss_reports
     `;
     const statsParams: any[] = [];
@@ -108,12 +113,14 @@ export async function GET(request: Request) {
       in_progress: string;
       resolved: string;
       closed: string;
+      expired: string;
     }>(statsSql, statsParams).catch(() => ({
       total: "0",
       open: "0",
       in_progress: "0",
       resolved: "0",
       closed: "0",
+      expired: "0",
     }));
 
     return NextResponse.json({
@@ -125,6 +132,7 @@ export async function GET(request: Request) {
         in_progress: parseInt(stats?.in_progress || "0", 10),
         resolved: parseInt(stats?.resolved || "0", 10),
         closed: parseInt(stats?.closed || "0", 10),
+        expired: parseInt(stats?.expired || "0", 10),
       },
     });
   } catch (error: any) {

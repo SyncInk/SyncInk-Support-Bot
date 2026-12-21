@@ -3,7 +3,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { queryOne } from "@/lib/db";
 import { validateCsrfOrigin, redactSensitive } from "@/lib/security";
 import { rateLimiter, getClientIp } from "@/lib/rate-limit";
-import { isStaffOrAdmin } from "@/lib/reports";
+import { ensureReportsTables, isStaffOrAdmin } from "@/lib/reports";
+import { enforceReportSessionExpiry } from "@/lib/report-session";
 import path from "path";
 import fs from "fs";
 
@@ -57,10 +58,8 @@ export async function POST(
       return NextResponse.json({ error: "Invalid report ID" }, { status: 400 });
     }
 
-    const report = await queryOne(
-      "SELECT id, user_id, attachments_allowed FROM data_loss_reports WHERE id = $1",
-      [reportId]
-    );
+    await ensureReportsTables();
+    const report = await enforceReportSessionExpiry(reportId);
 
     if (!report) {
       return NextResponse.json({ error: "Report not found" }, { status: 404 });
@@ -70,6 +69,20 @@ export async function POST(
     if (!staff && String(report.user_id) !== String(user.id)) {
       return NextResponse.json(
         { error: "Access Denied: You cannot upload files to this report." },
+        { status: 403 }
+      );
+    }
+
+    const uploadStatus = String(report.status || "").toUpperCase();
+    if (uploadStatus === "CLOSED" || uploadStatus === "EXPIRED") {
+      return NextResponse.json(
+        {
+          error:
+            uploadStatus === "EXPIRED"
+              ? "This chat session has expired. Support staff must reopen the case before files can be uploaded."
+              : "This chat is closed. Support staff must reopen the case before files can be uploaded.",
+          code: uploadStatus === "EXPIRED" ? "session_expired" : "chat_closed",
+        },
         { status: 403 }
       );
     }
