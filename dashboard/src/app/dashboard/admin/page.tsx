@@ -46,6 +46,7 @@ import { MotionConfig } from "framer-motion";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { LiquidGlass, LiquidButton, LiquidCluster } from "@/components/liquid/LiquidSurface";
 import { DISCORD_CUSTOM_EMOJIS } from "@/lib/custom-emojis";
+import { CloseChatConfirmModal, FullscreenChatShell } from "@/components/ReportChatControls";
 import {
   collapseSystemNotices,
   sortChatMessages,
@@ -190,6 +191,11 @@ export default function OwnerControlPanel() {
   const [reportFilterCategory, setReportFilterCategory] = useState<string>("ALL");
   const [reportSearch, setReportSearch] = useState<string>("");
   const [selectedReport, setSelectedReport] = useState<AdminReportItem | null>(null);
+  // Guards against stale chat responses landing after a case switch.
+  const selectedReportIdRef = useRef<number | null>(null);
+  useEffect(() => {
+    selectedReportIdRef.current = selectedReport?.id ?? null;
+  }, [selectedReport?.id]);
   const [reportMessages, setReportMessages] = useState<AdminChatMessage[]>([]);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [chatInput, setChatInput] = useState("");
@@ -315,6 +321,7 @@ export default function OwnerControlPanel() {
       const res = await fetch(`/api/reports/${reportId}/messages`);
       if (res.ok) {
         const data = await res.json();
+        if (selectedReportIdRef.current !== reportId) return;
         setReportMessages(sortChatMessages(data.messages || []));
         if (data.session) setSession(data.session);
         if (data.report_status) {
@@ -333,19 +340,28 @@ export default function OwnerControlPanel() {
   }
 
   function handleSelectReport(report: AdminReportItem) {
+    if (selectedReport?.id !== report.id) {
+      setReportMessages([]);
+      setSession(null);
+      setChatError("");
+    }
+    selectedReportIdRef.current = report.id;
     setSelectedReport(report);
     setAdminNotesDraft(report.admin_notes || "");
     fetchReportMessages(report.id, false);
   }
 
-  // Polling for chat messages when a report is selected
+  // Polling for chat messages when a report is selected.
+  // Depend on the id only so poll merges don't reset the interval.
+  const selectedReportId = selectedReport?.id;
   useEffect(() => {
-    if (!selectedReport) return;
+    if (!selectedReportId) return;
     const interval = setInterval(() => {
-      fetchReportMessages(selectedReport.id, true);
+      fetchReportMessages(selectedReportId, true);
     }, 5000);
     return () => clearInterval(interval);
-  }, [selectedReport]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedReportId]);
 
   // Auto-scroll chat strictly within the admin chat container (NEVER scroll the page window)
   useEffect(() => {
@@ -1116,13 +1132,15 @@ export default function OwnerControlPanel() {
                   )}
                 </div>
 
-                {/* Support Desk Chat (Supports Normal & Fullscreen Modes) */}
-                <div
-                  className={
-                    isFullscreenChat
-                      ? "fixed inset-0 z-50 bg-[#050711]/95 backdrop-blur-2xl p-4 sm:p-6 flex flex-col"
-                      : "liquid-glass liquid-glass-panel lg-chromatic rounded-2xl flex flex-col h-[680px] overflow-hidden"
-                  }
+                {/* Support Desk Chat. Fullscreen is portalled to
+                    document.body by FullscreenChatShell — the page
+                    transition wrapper's transform otherwise traps
+                    position:fixed and clips the chat off-screen. */}
+                <FullscreenChatShell
+                  active={isFullscreenChat}
+                  onExit={() => setIsFullscreenChat(false)}
+                  fullscreenClassName="bg-[#050711]/95 backdrop-blur-2xl p-4 sm:p-6"
+                  className="liquid-glass liquid-glass-panel lg-chromatic rounded-2xl flex flex-col h-[680px] overflow-hidden"
                 >
                   {/* Chat Desk Header */}
                   <div className="p-3.5 sm:p-4 border-b border-white/[0.08] bg-white/[0.03] backdrop-blur-xl flex items-center justify-between shrink-0">
@@ -1480,64 +1498,17 @@ export default function OwnerControlPanel() {
                     </div>
                   </form>
                   )}
-                </div>
+                </FullscreenChatShell>
 
-                {/* Close Chat confirmation modal */}
+                {/* Close Chat confirmation modal (shared, portalled) */}
                 {showCloseChatConfirm && (
-                  <div
-                    className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="close-chat-title"
-                    onClick={() => !updatingReportStatus && setShowCloseChatConfirm(false)}
-                  >
-                    <div
-                      className="liquid-glass liquid-glass-panel rounded-3xl max-w-md w-full p-6 space-y-4"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <div className="flex items-start gap-3">
-                        <div className="p-2.5 rounded-2xl bg-red-500/10 border border-red-500/25 shrink-0">
-                          <Lock className="w-5 h-5 text-red-300" />
-                        </div>
-                        <div>
-                          <h3 id="close-chat-title" className="text-base font-bold text-white">
-                            Close this chat?
-                          </h3>
-                          <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                            Case #{selectedReport.report_code} will be marked closed. The applicant will no longer
-                            be able to send messages here, and the linked Discord thread on the support server will
-                            be archived and locked. You can reopen the chat later if needed.
-                          </p>
-                        </div>
-                      </div>
-
-                      {closeChatError && (
-                        <div className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-200 leading-relaxed">
-                          {closeChatError}
-                        </div>
-                      )}
-
-                      <div className="flex items-center justify-end gap-2 pt-1">
-                        <button
-                          type="button"
-                          disabled={updatingReportStatus}
-                          onClick={() => setShowCloseChatConfirm(false)}
-                          className="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] text-slate-200 border border-white/10 text-xs font-semibold transition-colors disabled:opacity-40"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="button"
-                          disabled={updatingReportStatus}
-                          onClick={handleCloseChat}
-                          className="px-4 py-2 rounded-xl bg-red-500/80 hover:bg-red-500 text-white text-xs font-bold transition-colors disabled:opacity-40 flex items-center gap-1.5"
-                        >
-                          <Lock className="w-3.5 h-3.5" />
-                          <span>{updatingReportStatus ? "Closing..." : "Close Chat"}</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+                  <CloseChatConfirmModal
+                    reportCode={selectedReport.report_code}
+                    busy={updatingReportStatus}
+                    error={closeChatError}
+                    onCancel={() => setShowCloseChatConfirm(false)}
+                    onConfirm={handleCloseChat}
+                  />
                 )}
               </div>
             ) : (
