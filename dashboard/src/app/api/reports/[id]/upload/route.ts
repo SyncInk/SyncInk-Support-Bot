@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { queryOne } from "@/lib/db";
 import { validateCsrfOrigin, redactSensitive } from "@/lib/security";
 import { rateLimiter, getClientIp } from "@/lib/rate-limit";
 import { ensureReportsTables, isStaffOrAdmin } from "@/lib/reports";
 import { enforceReportSessionExpiry } from "@/lib/report-session";
 import path from "path";
-import fs from "fs";
+import {
+  createDiscordReportThread,
+  uploadAttachmentToDiscordThread,
+} from "@/lib/discord-desk";
 
 export const dynamic = "force-dynamic";
 
@@ -122,35 +124,76 @@ export async function POST(
       );
     }
 
-    const safeBaseName = path
-      .basename(file.name, ext)
-      .replace(/[^a-zA-Z0-9_-]/g, "_")
-      .slice(0, 30);
+    if (file.size === 0) {
+      return NextResponse.json(
+        { error: "That file is empty. Please choose a file with content and try again." },
+        { status: 400 }
+      );
+    }
+
+    const safeBaseName =
+      path
+        .basename(file.name, ext)
+        .replace(/[^a-zA-Z0-9_-]/g, "_")
+        .slice(0, 30) || "attachment";
     const uniqueSuffix = `${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
     const finalFileName = `${safeBaseName}_${uniqueSuffix}${ext}`;
 
-    const uploadsDir = path.join(process.cwd(), "public", "uploads", "reports");
-    if (!fs.existsSync(uploadsDir)) {
-      fs.mkdirSync(uploadsDir, { recursive: true });
+    // Storage: the case's Discord thread, via the support-desk webhook.
+    // Writing to public/uploads on the web server's disk failed in
+    // production (non-durable/read-only filesystem, and runtime files
+    // under public/ are not served by a production Next.js build), so
+    // every upload 500'd with a generic error even for a 62 KB PNG.
+    let threadId = report.discord_thread_id ? String(report.discord_thread_id) : null;
+    if (!threadId) {
+      threadId = await createDiscordReportThread(report);
+    }
+    if (!threadId) {
+      return NextResponse.json(
+        {
+          error:
+            "Attachment storage is unavailable right now (the case's Discord thread could not be opened). Please tell support staff in this chat and try again shortly.",
+        },
+        { status: 502 }
+      );
     }
 
-    const targetPath = path.join(uploadsDir, finalFileName);
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
+    const isAdminPasskey = user.id === "admin" || user.username === "SyncInk Admin";
+    const uploaded = await uploadAttachmentToDiscordThread({
+      threadId,
+      senderId: String(user.id),
+      senderName: isAdminPasskey
+        ? "SyncInk Admin"
+        : user.global_name || user.username || "Member",
+      senderAvatar: isAdminPasskey ? "/syncink-admin.jpg" : user.avatar || null,
+      role: staff ? (user.isOwner ? "OWNER" : user.isAdmin ? "ADMIN" : "STAFF") : "USER",
+      fileName: finalFileName,
+      contentType: file.type || "application/octet-stream",
+      data: Buffer.from(await file.arrayBuffer()),
+    });
 
-    await fs.promises.writeFile(targetPath, buffer);
-
-    const publicUrl = `/uploads/reports/${finalFileName}`;
+    if (!uploaded.ok || !uploaded.url) {
+      return NextResponse.json(
+        { error: uploaded.error || "Discord could not store this attachment. Please try again." },
+        { status: uploaded.status || 502 }
+      );
+    }
 
     return NextResponse.json({
       success: true,
-      url: publicUrl,
+      url: uploaded.url,
       name: file.name,
       size: file.size,
       type: file.type || "application/octet-stream",
     });
   } catch (error: any) {
     console.error("Report Upload Error:", redactSensitive(error.message || ""));
-    return NextResponse.json({ error: "Failed to upload attachment." }, { status: 500 });
+    return NextResponse.json(
+      {
+        error:
+          "Something went wrong while uploading your attachment. Please try again; if it keeps failing, tell support staff in this chat.",
+      },
+      { status: 500 }
+    );
   }
 }

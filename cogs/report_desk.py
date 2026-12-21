@@ -189,7 +189,7 @@ class ReportDeskCog(commands.Cog):
             for report in unthreaded:
                 safe_title = (report["title"] or "Incident").replace("\n", " ")[:35]
                 safe_user = (report["username"] or "Member")[:20]
-                thread_name = f"🧵 {report['report_code']} • {safe_user} • {safe_title}"
+                thread_name = f"{report['report_code']} • {safe_user} • {safe_title}"
 
                 try:
                     # Create thread
@@ -216,8 +216,8 @@ class ReportDeskCog(commands.Cog):
                     overview.add_field(name="<a:region:1562591209543966831> Target Server", value=f"**{report['guild_name'] or 'Server'}**\n`{report['guild_id']}`", inline=True)
                     overview.add_field(name="<:developer:1562591562754424872> Affected Bot", value=f"`{report['bot_target']}`", inline=True)
                     overview.add_field(name="<:argument:1562587869762158762> Category", value=f"`{report['category']}`", inline=True)
-                    overview.add_field(name="⚡ Priority", value=f"`{report['priority']}`", inline=True)
-                    overview.add_field(name="📅 Incident Date", value=f"`{report['incident_date'] or 'N/A'}`", inline=True)
+                    overview.add_field(name="Priority", value=f"`{report['priority']}`", inline=True)
+                    overview.add_field(name="Incident Date", value=f"`{report['incident_date'] or 'N/A'}`", inline=True)
                     overview.add_field(name="<:admin:1562590696337047744> Affected Channels", value=report["affected_channels"] or "None noted", inline=False)
                     overview.add_field(name="<:experience:1562588852324143125> Incident Statement", value=f"```\n{(report['description'] or '')[:1000]}\n```", inline=False)
                     overview.set_footer(text="SyncInk Support Desk", icon_url="https://syncink.site/syncink-main-logo.png")
@@ -247,7 +247,7 @@ class ReportDeskCog(commands.Cog):
                 thread = await self.bot.fetch_channel(int(thread_id))
             if notify:
                 await thread.send(
-                    f"⏰ **Session Expired** — Case **#{report['report_code']}** expired automatically "
+                    f"**Session Expired** — Case **#{report['report_code']}** expired automatically "
                     "because no reply was received within 24 hours. This thread is now archived and "
                     "locked. Support staff can reopen the case from the dashboard if needed."
                 )
@@ -341,7 +341,7 @@ class ReportDeskCog(commands.Cog):
                         ) VALUES ($1, 'system', 'SyncInk System', NULL, 'ADMIN', $2, TRUE, 'SYSTEM')
                         """,
                         claimed["id"],
-                        "⏰ This chat session expired automatically because no reply was received within 24 hours. Support staff can reopen the case if you still need help.",
+                        "This chat session expired automatically because no reply was received within 24 hours. Support staff can reopen the case if you still need help.",
                     )
                 except Exception:
                     pass
