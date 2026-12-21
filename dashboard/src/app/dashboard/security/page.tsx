@@ -1180,7 +1180,7 @@ export default function DashboardPage() {
               tone="danger"
               className="px-6 py-2.5 rounded-full font-bold text-sm"
             >
-              Sign In with Discord
+              Sign in with Discord
             </LiquidButton>
             <LiquidButton
               href="/"

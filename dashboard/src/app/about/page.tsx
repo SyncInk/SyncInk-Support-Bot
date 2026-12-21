@@ -175,7 +175,7 @@ const BOT_SPECS: BotSpec[] = [
       label: "Security Console",
       href: "/dashboard/security",
     },
-    metaText: "Server ID: 1520457643842342912",
+    metaText: "Official SyncInk Support Server",
     highlights: [
       {
         title: "Velocity Raid Dampening",

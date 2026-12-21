@@ -37,15 +37,16 @@ import { LiquidGlass, LiquidButton, LiquidCluster } from "@/components/liquid/Li
 import { getLocalEmojiUrl } from "@/lib/custom-emojis";
 import type { ChangelogCommit, CuratedRelease, UpdatesFeedPayload } from "@/lib/updates-data";
 
+// Products only — audience tags (Higher Administrators, Boosters) are not
+// products and confused the filter row; those releases still appear under
+// "All products" and their other product tags.
 const PRODUCT_FILTERS = [
   "ALL",
-  "Audia AI",
-  "SyncInk Radio",
-  "Support Bot",
-  "Higher Administrators",
-  "Boosters",
   "Ticket Bot",
   "Voice Bot",
+  "SyncInk Radio",
+  "Audia AI",
+  "Support Bot",
   "Platform",
 ] as const;
 
@@ -373,11 +374,13 @@ function ReleaseCard({
                 {release.version}
               </span>
 
-              <span
-                className={`px-2 py-0.5 rounded text-[11px] font-mono font-medium border ${badgeStyle.bg} ${badgeStyle.border} ${badgeStyle.text}`}
-              >
-                {release.badge}
-              </span>
+              {release.badge?.toUpperCase() !== "LATEST" && (
+                <span
+                  className={`px-2 py-0.5 rounded text-[11px] font-mono font-medium border ${badgeStyle.bg} ${badgeStyle.border} ${badgeStyle.text}`}
+                >
+                  {release.badge}
+                </span>
+              )}
 
               {isLatest && (
                 <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-emerald-500/10 border border-emerald-500/20 text-emerald-300">
@@ -465,8 +468,8 @@ function ReleaseCard({
             {!isExpanded && totalChanges > 0 && (
               <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-text-lo tabular-nums">
                 {featCount > 0 && <span className="text-cyan-300">{featCount} features</span>}
-                {impCount > 0 && <span className="text-brand-200">{impCount} improvements</span>}
-                {fixCount > 0 && <span className="text-emerald-300">{fixCount} fixes</span>}
+                {impCount > 0 && <span className="text-brand-200">{impCount} {impCount === 1 ? "improvement" : "improvements"}</span>}
+                {fixCount > 0 && <span className="text-emerald-300">{fixCount} {fixCount === 1 ? "fix" : "fixes"}</span>}
                 <span className="text-slate-200 underline underline-offset-2 ml-1">Tap to read</span>
               </div>
             )}
@@ -1030,6 +1033,7 @@ export function UpdatesFeedClient({
                 <Filter className="w-3 h-3" />
                 <span className="hidden sm:inline">Product</span>
               </span>
+              <div className="relative min-w-0 flex-1">
               <LiquidCluster
                 persistKey="updates-product-tabs"
                 activeId={selectedProduct}
@@ -1048,6 +1052,8 @@ export function UpdatesFeedClient({
                   ),
                 }))}
               />
+              <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#0b0e1a] to-transparent rounded-r-full" />
+              </div>
             </div>
           </LiquidGlass>
 

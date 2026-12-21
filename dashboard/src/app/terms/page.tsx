@@ -173,7 +173,7 @@ export default function UnifiedTermsPage() {
                     Acceptance of Security Operations & Eligibility
                   </h3>
                   <p className="text-sm text-slate-300 leading-relaxed">
-                    By interacting within the official SyncInk Support Server (Server ID: <code className="text-blue-300 bg-white/5 px-1.5 py-0.5 rounded font-mono text-xs">1520457643842342912</code>), you enter into a binding agreement to adhere to these Terms of Service, server channel guidelines, and Discord's Terms of Service and Community Guidelines.
+                    By interacting within the official SyncInk Support Server, you enter into a binding agreement to adhere to these Terms of Service, server channel guidelines, and Discord's Terms of Service and Community Guidelines.
                   </p>
                 </section>
 
@@ -364,7 +364,7 @@ export default function UnifiedTermsPage() {
                       className="flex items-center gap-1.5 p-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 transition-colors"
                     >
                       <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
-                      <span>Setup Guide</span>
+                      <span>Setup Guides</span>
                     </Link>
                     <Link
                       href="/dashboard/voice/status"

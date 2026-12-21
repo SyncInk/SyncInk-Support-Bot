@@ -161,7 +161,7 @@ export function NotFoundClient() {
                     className="h-11 px-5 rounded-full text-sm font-medium whitespace-nowrap shrink-0"
                   >
                     <Layers className="w-4 h-4 text-sky-300" />
-                    <span>Console (sign in)</span>
+                    <span>Console</span>
                   </LiquidButton>
 
                   <LiquidButton

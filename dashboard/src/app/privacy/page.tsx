@@ -176,7 +176,7 @@ export default function UnifiedPrivacyPage() {
                     Scope of Security & Operational Telemetry
                   </h3>
                   <p className="text-sm text-slate-300 leading-relaxed">
-                    The SyncInk Support Bot operates exclusively within the official SyncInk Support Server (Server ID: <code className="text-blue-300 bg-white/5 px-1.5 py-0.5 rounded font-mono text-xs">1520457643842342912</code>). Its sole purpose is server security, velocity join dampening, spam interception, and automod defense.
+                    The SyncInk Support Bot operates exclusively within the official SyncInk Support Server. Its sole purpose is server security, velocity join dampening, spam interception, and automod defense.
                   </p>
                 </section>
 
@@ -367,7 +367,7 @@ export default function UnifiedPrivacyPage() {
                       className="flex items-center gap-1.5 p-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 transition-colors"
                     >
                       <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
-                      <span>Setup Guide</span>
+                      <span>Setup Guides</span>
                     </Link>
                     <Link
                       href="/dashboard/voice/status"

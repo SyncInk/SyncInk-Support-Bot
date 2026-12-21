@@ -14,7 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     { url: `${baseUrl}/audia`, lastModified: now, priority: 0.85 },
-    { url: `${baseUrl}/dashboard/radio`, lastModified: now, priority: 0.8 },
+    { url: `${baseUrl}/docs/audia-ai`, lastModified: now, priority: 0.8 },
     { url: `${baseUrl}/radio/architecture`, lastModified: now, priority: 0.8 },
     { url: `${baseUrl}/radio/architecture/download`, lastModified: now, priority: 0.7 },
     { url: `${baseUrl}/dashboard/tickets/guides`, lastModified: now, priority: 0.7 },

@@ -1289,7 +1289,7 @@ export default function NativeTicketDashboardPage() {
                 alt="Discord"
                 style={{ width: 22, filter: "brightness(0) invert(1)" }}
               />
-              Login with Discord
+              Sign in with Discord
             </button>
 
             <div
@@ -1313,7 +1313,7 @@ export default function NativeTicketDashboardPage() {
                 <span style={{ color: "var(--border-strong)", fontSize: "10px" }}>┃</span>
                 <Link href="/privacy" className="glow-link" style={{ color: "inherit", textDecoration: "none" }}>Privacy</Link>
                 <span style={{ color: "var(--border-strong)", fontSize: "10px" }}>┃</span>
-                <Link href="/dashboard/tickets/faqs" className="glow-link" style={{ color: "inherit", textDecoration: "none" }}>FAQ</Link>
+                <Link href="/dashboard/tickets/faq" className="glow-link" style={{ color: "inherit", textDecoration: "none" }}>FAQ</Link>
               </div>
             </div>
           </div>
