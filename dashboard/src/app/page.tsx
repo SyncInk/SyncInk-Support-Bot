@@ -282,7 +282,7 @@ export default function HomePage() {
         {/* ═════════════════════════════════════════════════════════════
            SYSTEM & SHIELD STATUS (Quiet Matte Panel)
            ═════════════════════════════════════════════════════════════ */}
-        <section id="telemetry" className="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto mb-16">
+        <section id="telemetry" className="scroll-reveal px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto mb-16">
           <LiquidGlass ref={statusSectionRef as any} variant="matte" className="premium-card p-5 sm:p-6 rounded-2xl">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.07] relative z-10">
               <div className="flex items-center gap-3">
@@ -410,7 +410,7 @@ export default function HomePage() {
         {/* ═════════════════════════════════════════════════════════════
            BOT SHOWCASE — Sculpted Liquid Glass Cards
            ═════════════════════════════════════════════════════════════ */}
-        <section id="bots" className="px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-10 pb-20">
+        <section id="bots" className="scroll-reveal px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-10 pb-20">
           <div className="text-center mb-4">
             <p className="text-xs font-mono uppercase tracking-wider text-slate-400 mb-1">Ecosystem</p>
             <h2 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight">
