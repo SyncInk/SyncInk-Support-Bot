@@ -18,9 +18,11 @@ class ReportDeskCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
         self.reconcile_loop.start()
+        self.expiry_loop.start()
 
     def cog_unload(self):
         self.reconcile_loop.cancel()
+        self.expiry_loop.cancel()
 
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message):
@@ -48,6 +50,12 @@ class ReportDeskCog(commands.Cog):
                 thread_id
             )
             if not report:
+                return
+
+            # A closed/expired chat is locked everywhere (the website blocks
+            # new messages too) — do not sync Discord posts into it.
+            if str(report["status"] or "").upper() in ("CLOSED", "EXPIRED"):
+                log.info(f"[ReportDesk] Ignored Discord message in locked report #{report['id']} ({report['status']})")
                 return
 
             # Check if this message was already stored
@@ -117,11 +125,31 @@ class ReportDeskCog(commands.Cog):
                 str(message.id)
             )
 
-            # Update report timestamp
-            await db.execute(
-                "UPDATE data_loss_reports SET updated_at = CURRENT_TIMESTAMP WHERE id = $1",
-                report["id"]
-            )
+            # Update report timestamp and the 24h session clock, mirroring
+            # the website: a staff reply starts the user's 24h response
+            # window, a reply from the case owner clears it. Guarded so a
+            # missing session column can never break message sync.
+            try:
+                if str(message.author.id) == str(report["user_id"]):
+                    await db.execute(
+                        "UPDATE data_loss_reports SET updated_at = CURRENT_TIMESTAMP, session_deadline_at = NULL WHERE id = $1",
+                        report["id"]
+                    )
+                elif is_staff_reply:
+                    await db.execute(
+                        "UPDATE data_loss_reports SET updated_at = CURRENT_TIMESTAMP, session_deadline_at = CURRENT_TIMESTAMP + INTERVAL '24 hours' WHERE id = $1",
+                        report["id"]
+                    )
+                else:
+                    await db.execute(
+                        "UPDATE data_loss_reports SET updated_at = CURRENT_TIMESTAMP WHERE id = $1",
+                        report["id"]
+                    )
+            except Exception:
+                await db.execute(
+                    "UPDATE data_loss_reports SET updated_at = CURRENT_TIMESTAMP WHERE id = $1",
+                    report["id"]
+                )
 
             # Add reaction on Discord to indicate synced status
             try:
@@ -205,6 +233,162 @@ class ReportDeskCog(commands.Cog):
 
     @reconcile_loop.before_loop
     async def before_reconcile(self):
+        await self.bot.wait_until_ready()
+
+    async def _archive_report_thread(self, report, notify: bool) -> bool:
+        """Archive + lock a report's Discord thread. True when the thread is
+        closed (or already gone / never existed), False on a real failure."""
+        thread_id = report["discord_thread_id"]
+        if not thread_id:
+            return True
+        try:
+            thread = self.bot.get_channel(int(thread_id))
+            if thread is None:
+                thread = await self.bot.fetch_channel(int(thread_id))
+            if notify:
+                await thread.send(
+                    f"⏰ **Session Expired** — Case **#{report['report_code']}** expired automatically "
+                    "because no reply was received within 24 hours. This thread is now archived and "
+                    "locked. Support staff can reopen the case from the dashboard if needed."
+                )
+            await thread.edit(
+                archived=True,
+                locked=True,
+                reason=f"SyncInk case #{report['report_code']} expired after 24h without user response",
+            )
+            return True
+        except discord.NotFound:
+            return True  # Thread was deleted — nothing left to close.
+        except Exception as e:
+            log.error(f"[ReportDesk] Failed to archive thread {thread_id} for report #{report['id']}: {e}")
+            return False
+
+    @tasks.loop(minutes=5)
+    async def expiry_loop(self):
+        """
+        Proactive 24h session expiry. The dashboard enforces expiry lazily
+        when a case is opened; this sweep makes sure a session still expires
+        — and its Discord thread is archived + locked — even if nobody ever
+        opens the case again. Same rule and atomic transition as the
+        dashboard (report-session.ts), so the two can never double-expire.
+        """
+        try:
+            # Session columns are created by the dashboard; skip quietly
+            # until they exist.
+            has_columns = await db.fetchval(
+                """
+                SELECT COUNT(*) FROM information_schema.columns
+                WHERE table_name = 'data_loss_reports'
+                  AND column_name IN ('session_deadline_at', 'session_expired_at',
+                                      'discord_close_pending', 'discord_close_attempted_at')
+                """
+            )
+            if not has_columns or int(has_columns) < 4:
+                return
+
+            due = await db.fetch(
+                """
+                SELECT r.id
+                FROM data_loss_reports r
+                WHERE UPPER(r.status) IN ('OPEN', 'IN_PROGRESS')
+                  AND (
+                    (r.session_deadline_at IS NOT NULL AND r.session_deadline_at <= CURRENT_TIMESTAMP)
+                    OR (
+                      r.session_deadline_at IS NULL
+                      AND EXISTS (
+                        SELECT 1 FROM report_chat_messages m
+                        WHERE m.report_id = r.id AND m.message_type = 'CHAT'
+                          AND m.is_staff_reply = TRUE AND m.sender_id <> r.user_id
+                          AND m.created_at <= CURRENT_TIMESTAMP - INTERVAL '24 hours'
+                          AND NOT EXISTS (
+                            SELECT 1 FROM report_chat_messages u
+                            WHERE u.report_id = r.id AND u.message_type = 'CHAT'
+                              AND u.sender_id = r.user_id AND u.created_at >= m.created_at
+                          )
+                      )
+                    )
+                  )
+                ORDER BY r.id ASC
+                LIMIT 50
+                """
+            )
+
+            for candidate in due or []:
+                # Claim the transition atomically; if the dashboard (or a
+                # concurrent tick) already expired it, this returns nothing.
+                claimed = await db.fetchrow(
+                    """
+                    UPDATE data_loss_reports
+                    SET status = 'EXPIRED',
+                        session_expired_at = CURRENT_TIMESTAMP,
+                        session_deadline_at = NULL,
+                        discord_close_pending = (discord_thread_id IS NOT NULL),
+                        updated_at = CURRENT_TIMESTAMP
+                    WHERE id = $1 AND UPPER(status) IN ('OPEN', 'IN_PROGRESS')
+                    RETURNING *
+                    """,
+                    candidate["id"],
+                )
+                if not claimed:
+                    continue
+
+                try:
+                    await db.execute(
+                        """
+                        INSERT INTO report_chat_messages (
+                            report_id, sender_id, sender_name, sender_avatar,
+                            sender_role, message, is_staff_reply, message_type
+                        ) VALUES ($1, 'system', 'SyncInk System', NULL, 'ADMIN', $2, TRUE, 'SYSTEM')
+                        """,
+                        claimed["id"],
+                        "⏰ This chat session expired automatically because no reply was received within 24 hours. Support staff can reopen the case if you still need help.",
+                    )
+                except Exception:
+                    pass
+
+                closed = await self._archive_report_thread(claimed, notify=True)
+                await db.execute(
+                    """
+                    UPDATE data_loss_reports
+                    SET discord_close_pending = $1, discord_close_attempted_at = CURRENT_TIMESTAMP
+                    WHERE id = $2
+                    """,
+                    not closed,
+                    claimed["id"],
+                )
+                log.info(f"[ReportDesk] Expired report #{claimed['id']} (#{claimed['report_code']}); Discord thread closed: {closed}")
+
+            # Retry thread closes that previously failed (e.g. the bot was
+            # missing Manage Threads), throttled like the dashboard.
+            pending = await db.fetch(
+                """
+                SELECT * FROM data_loss_reports
+                WHERE UPPER(status) = 'EXPIRED'
+                  AND discord_close_pending = TRUE
+                  AND discord_thread_id IS NOT NULL
+                  AND (discord_close_attempted_at IS NULL
+                       OR discord_close_attempted_at <= CURRENT_TIMESTAMP - INTERVAL '5 minutes')
+                ORDER BY id ASC
+                LIMIT 20
+                """
+            )
+            for report in pending or []:
+                closed = await self._archive_report_thread(report, notify=False)
+                await db.execute(
+                    """
+                    UPDATE data_loss_reports
+                    SET discord_close_pending = $1, discord_close_attempted_at = CURRENT_TIMESTAMP
+                    WHERE id = $2
+                    """,
+                    not closed,
+                    report["id"],
+                )
+
+        except Exception as e:
+            log.debug(f"[ReportDesk] Expiry loop tick error: {e}")
+
+    @expiry_loop.before_loop
+    async def before_expiry(self):
         await self.bot.wait_until_ready()
 
 async def setup(bot: commands.Bot):
