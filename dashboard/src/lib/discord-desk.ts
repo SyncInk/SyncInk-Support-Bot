@@ -393,7 +393,7 @@ export async function reconcileExistingOpenReports(): Promise<{ reconciled: numb
 
         // Fetch past messages and replay them via ditto webhook
         const messages = await query(
-          "SELECT * FROM report_chat_messages WHERE report_id = $1 ORDER BY created_at ASC",
+          "SELECT * FROM report_chat_messages WHERE report_id = $1 AND deleted_at IS NULL ORDER BY created_at ASC",
           [report.id]
         );
 
@@ -635,6 +635,72 @@ export async function uploadAttachmentToDiscordThread({
       ok: false,
       status: 502,
       error: "Could not reach Discord to store this attachment. Please check your connection and try again.",
+    };
+  }
+}
+
+/**
+ * Deletes a mirrored message from a report's Discord thread.
+ * Web-sent messages were posted by the support-desk webhook, so the
+ * webhook delete endpoint is tried first; Discord-origin messages are
+ * deleted with the bot token (needs Manage Messages in the thread).
+ * A 404 means it is already gone, which counts as success.
+ */
+export async function deleteDiscordThreadMessage(
+  threadId: string,
+  discordMessageId: string
+): Promise<DiscordThreadStateResult> {
+  const webhookUrl = await getDeskWebhookUrl();
+  if (webhookUrl) {
+    try {
+      const res = await fetch(
+        `${webhookUrl}/messages/${discordMessageId}?thread_id=${threadId}`,
+        { method: "DELETE", cache: "no-store" }
+      );
+      if (res.ok || res.status === 404) return { ok: true, gone: res.status === 404 };
+    } catch {
+      // Fall through to the bot-token attempt.
+    }
+  }
+
+  const token = getBotToken();
+  if (!token) {
+    return {
+      ok: false,
+      error:
+        "The web copy was deleted, but Discord could not be reached to delete the mirrored message (no bot token configured).",
+    };
+  }
+  try {
+    const res = await fetch(
+      `https://discord.com/api/v10/channels/${threadId}/messages/${discordMessageId}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bot ${token}`,
+          "User-Agent": "DiscordBot (https://syncink.site, 1.0.0)",
+        },
+        cache: "no-store",
+      }
+    );
+    if (res.ok || res.status === 404) return { ok: true, gone: res.status === 404 };
+    const errJson: any = await res.json().catch(() => ({}));
+    const detail = errJson?.message ? `: ${String(errJson.message)}` : "";
+    console.error(
+      "Failed to delete Discord thread message:",
+      res.status,
+      redactSensitive(JSON.stringify(errJson || {}))
+    );
+    return {
+      ok: false,
+      error: `The web copy was deleted, but Discord rejected deleting the mirrored message (HTTP ${res.status}${detail}). The bot may be missing Manage Messages permission in the support server.`,
+    };
+  } catch (err: any) {
+    console.error("Error deleting Discord thread message:", redactSensitive(err?.message || ""));
+    return {
+      ok: false,
+      error:
+        "The web copy was deleted, but Discord could not be reached to delete the mirrored message. Please delete it in the Discord thread manually.",
     };
   }
 }

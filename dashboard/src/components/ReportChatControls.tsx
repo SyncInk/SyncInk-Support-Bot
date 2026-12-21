@@ -153,3 +153,87 @@ export function FullscreenChatShell({
     document.body
   );
 }
+
+/**
+ * Confirmation modal for deleting one chat message. Same portal/Esc
+ * behaviour as the close-chat modal.
+ */
+export function DeleteMessageConfirmModal({
+  preview,
+  busy,
+  error,
+  onCancel,
+  onConfirm,
+}: {
+  preview: string;
+  busy: boolean;
+  error: string | null;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !busy) onCancel();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [busy, onCancel]);
+
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-message-title"
+      onClick={() => !busy && onCancel()}
+    >
+      <div
+        className="liquid-glass liquid-glass-panel rounded-2xl max-w-md w-full p-6 space-y-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div>
+          <h3 id="delete-message-title" className="text-base font-semibold text-white">
+            Delete this message?
+          </h3>
+          <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+            It will be removed from this chat and from the linked Discord thread.
+            This cannot be undone.
+          </p>
+          {preview && (
+            <div className="mt-3 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-xs text-slate-300 line-clamp-3 break-words">
+              {preview}
+            </div>
+          )}
+        </div>
+
+        {error && (
+          <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-200 leading-relaxed">
+            {error}
+          </div>
+        )}
+
+        <div className="flex items-center justify-end gap-2 pt-1">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onCancel}
+            className="px-4 py-2 rounded-lg bg-white/[0.05] hover:bg-white/[0.09] text-slate-200 border border-white/10 text-xs font-semibold transition-colors disabled:opacity-40"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onConfirm}
+            className="px-4 py-2 rounded-lg bg-red-500/80 hover:bg-red-500 text-white text-xs font-semibold transition-colors disabled:opacity-40"
+          >
+            {busy ? "Deleting..." : "Delete message"}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
