@@ -33,14 +33,14 @@
       href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/surprise2027/assets/index-j2aDmOZ4.js"></script>
-    <link rel="modulepreload" crossorigin href="/surprise2027/assets/rolldown-runtime-BLXQ4ufn.js">
-    <link rel="modulepreload" crossorigin href="/surprise2027/assets/motion-vendor-Bvhp_wb8.js">
-    <link rel="modulepreload" crossorigin href="/surprise2027/assets/react-vendor-Bx7-h6A6.js">
-    <link rel="stylesheet" crossorigin href="/surprise2027/assets/index-8q5NtbjE.css">
+    <link rel="stylesheet" href="/surprise2027/assets/surprise-app-v2.css">
   </head>
   <body>
-    <div id="root">
+    <div class="aurora" aria-hidden="true"></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <div id="progress" aria-hidden="true"></div>
+    <main id="app">
       <!-- Replaced by the app on first render; keeps a slow connection or
            a failed script from looking like a blank, broken page. -->
       <div
@@ -62,7 +62,8 @@
         <div style="font-size: 28px" aria-hidden="true">♡</div>
         <p style="margin: 0; font-size: 17px">A little surprise is loading…</p>
       </div>
-    </div>
+    </main>
+    <script src="/surprise2027/assets/surprise-app-v2.js" defer></script>
     <noscript>
       <p
         style="
