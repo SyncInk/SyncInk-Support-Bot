@@ -39,23 +39,28 @@ export const NO_STORE_HEADERS: Record<string, string> = {
   Vary: "CF-Connecting-IP, CF-IPCountry, CF-IPCity, X-Forwarded-For, X-Vercel-IP-Country, X-Vercel-IP-City, Cookie",
 };
 
-export function getAnalyzerKey(): string {
-  return process.env.SURPRISE_ANALYZER_KEY || "jinaa-23-analyze";
+export function getAnalyzerKey(): string | null {
+  // No hardcoded fallback: this repo is public, so a key in source is a
+  // published key. Analyzer access stays disabled until the owner sets
+  // SURPRISE_ANALYZER_KEY in the deployment environment.
+  const key = process.env.SURPRISE_ANALYZER_KEY?.trim();
+  return key ? key : null;
 }
 
-function getSigningSecret(): string {
-  return (
-    process.env.SESSION_SECRET ||
-    process.env.ADMIN_JWT_SECRET ||
-    `${getAnalyzerKey()}-surprise-hmac-key`
-  );
+function getSigningSecret(): string | null {
+  if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
+  if (process.env.ADMIN_JWT_SECRET) return process.env.ADMIN_JWT_SECRET;
+  const analyzerKey = getAnalyzerKey();
+  return analyzerKey ? `${analyzerKey}-surprise-hmac-key` : null;
 }
 
-export function createAnalyzerCookieToken(): string {
+export function createAnalyzerCookieToken(): string | null {
+  const secret = getSigningSecret();
+  if (!secret) return null;
   const exp = Date.now() + 1000 * 60 * 60 * 12; // 12h session
   const payload = Buffer.from(JSON.stringify({ role: "analyzer", exp })).toString("base64url");
   const sig = crypto
-    .createHmac("sha256", getSigningSecret())
+    .createHmac("sha256", secret)
     .update(payload)
     .digest("base64url");
   return `${payload}.${sig}`;
@@ -63,11 +68,13 @@ export function createAnalyzerCookieToken(): string {
 
 export function verifyAnalyzerCookieToken(token?: string | null): boolean {
   if (!token || typeof token !== "string") return false;
+  const secret = getSigningSecret();
+  if (!secret) return false;
   const parts = token.split(".");
   if (parts.length !== 2) return false;
   const [payload, sig] = parts;
   const expected = crypto
-    .createHmac("sha256", getSigningSecret())
+    .createHmac("sha256", secret)
     .update(payload)
     .digest("base64url");
   if (sig.length !== expected.length) return false;
@@ -83,18 +90,11 @@ export function verifyAnalyzerCookieToken(token?: string | null): boolean {
 }
 
 export function timingSafeKeyMatch(input: string): boolean {
-  const candidates = process.env.SURPRISE_ANALYZER_KEY
-    ? [process.env.SURPRISE_ANALYZER_KEY]
-    : ["surprise-23-analyze", "jinaa-23-analyze"];
-
+  const candidate = getAnalyzerKey();
+  if (!candidate) return false;
   const a = Buffer.from(input);
-  for (const candidate of candidates) {
-    const b = Buffer.from(candidate);
-    if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
-      return true;
-    }
-  }
-  return false;
+  const b = Buffer.from(candidate);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 export function haversineKm(
