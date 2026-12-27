@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { verifySignedToken } from "./security";
 
 export const SURPRISE_TARGET_ISO = "2027-02-23T00:00:00+05:30";
 export const SURPRISE_TARGET_MS = Date.parse(SURPRISE_TARGET_ISO);
@@ -28,6 +29,9 @@ export const ALLOWED_LOCAL_CITIES = new Set([
 ]);
 
 export const ANALYZER_COOKIE_NAME = "syncink_surprise_analyzer";
+// Set when the owner exits analyzer mode, so an owner session does not
+// immediately re-enter it on the next status check.
+export const ANALYZER_OPTOUT_COOKIE_NAME = "syncink_surprise_analyzer_optout";
 
 export const NO_STORE_HEADERS: Record<string, string> = {
   "Cache-Control": "private, no-store, no-cache, must-revalidate, max-age=0",
@@ -50,6 +54,8 @@ export function getAnalyzerKey(): string | null {
 function getSigningSecret(): string | null {
   if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
   if (process.env.ADMIN_JWT_SECRET) return process.env.ADMIN_JWT_SECRET;
+  const adminKey = process.env.ADMIN_ACCESS_KEY;
+  if (adminKey && adminKey !== "syncink_admin_default_pass") return adminKey;
   const analyzerKey = getAnalyzerKey();
   return analyzerKey ? `${analyzerKey}-surprise-hmac-key` : null;
 }
@@ -95,6 +101,66 @@ export function timingSafeKeyMatch(input: string): boolean {
   const a = Buffer.from(input);
   const b = Buffer.from(candidate);
   return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+// The site owner should not need a separate analyzer key at all: a valid
+// owner session on syncink.site (Discord owner login or admin passkey
+// session) is stronger proof than a shared key. Session tokens are only
+// trusted when a real signing secret is configured — security.ts falls
+// back to a public salt otherwise, and a token signed with that must
+// never unlock anything.
+function hasRealSigningSecret(): boolean {
+  if (process.env.SESSION_SECRET) return true;
+  const adminKey = process.env.ADMIN_ACCESS_KEY;
+  return Boolean(adminKey && adminKey !== "syncink_admin_default_pass");
+}
+
+interface CookieReader {
+  get(name: string): { value: string } | undefined;
+}
+
+export function hasOwnerSession(cookieStore: CookieReader): boolean {
+  if (!hasRealSigningSecret()) return false;
+
+  const discordToken = cookieStore.get("syncink_discord_session")?.value;
+  if (discordToken) {
+    const user = verifySignedToken<{
+      id?: string;
+      isOwner?: boolean;
+    }>(discordToken);
+    if (user) {
+      const authorizedIds = process.env.AUTHORIZED_DISCORD_IDS
+        ? process.env.AUTHORIZED_DISCORD_IDS.split(",").map((s) => s.trim())
+        : [];
+      if (
+        user.isOwner ||
+        user.id === "930306512864280607" ||
+        (user.id && authorizedIds.includes(user.id))
+      ) {
+        return true;
+      }
+    }
+  }
+
+  const adminToken = cookieStore.get("syncink_admin_session")?.value;
+  if (adminToken) {
+    const payload = verifySignedToken<{ role?: string; type?: string }>(
+      adminToken
+    );
+    if (payload && payload.role === "admin" && payload.type === "admin_passkey") {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+export function isAnalyzerAuthorized(cookieStore: CookieReader): boolean {
+  if (verifyAnalyzerCookieToken(cookieStore.get(ANALYZER_COOKIE_NAME)?.value)) {
+    return true;
+  }
+  if (cookieStore.get(ANALYZER_OPTOUT_COOKIE_NAME)?.value) return false;
+  return hasOwnerSession(cookieStore);
 }
 
 export function haversineKm(

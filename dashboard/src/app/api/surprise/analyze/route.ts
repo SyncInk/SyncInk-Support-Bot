@@ -2,11 +2,13 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import {
   ANALYZER_COOKIE_NAME,
+  ANALYZER_OPTOUT_COOKIE_NAME,
   NO_STORE_HEADERS,
   createAnalyzerCookieToken,
   getAnalyzerKey,
+  hasOwnerSession,
+  isAnalyzerAuthorized,
   timingSafeKeyMatch,
-  verifyAnalyzerCookieToken,
 } from "@/lib/surpriseAccess";
 
 export const dynamic = "force-dynamic";
@@ -61,16 +63,18 @@ function recordFailure(key: string) {
 
 export async function GET() {
   const cookieStore = await cookies();
-  const token = cookieStore.get(ANALYZER_COOKIE_NAME)?.value;
   return NextResponse.json(
-    { analyzerAuthorized: verifyAnalyzerCookieToken(token) },
+    { analyzerAuthorized: isAnalyzerAuthorized(cookieStore) },
     { headers: NO_STORE_HEADERS }
   );
 }
 
 export async function POST(request: Request) {
   try {
-    if (!getAnalyzerKey()) {
+    const cookieStore = await cookies();
+    const ownerSession = hasOwnerSession(cookieStore);
+
+    if (!ownerSession && !getAnalyzerKey()) {
       return NextResponse.json(
         {
           analyzerAuthorized: false,
@@ -81,7 +85,7 @@ export async function POST(request: Request) {
     }
 
     const key = clientKey(request);
-    const retryAfter = retryAfterSeconds(key);
+    const retryAfter = ownerSession ? 0 : retryAfterSeconds(key);
     if (retryAfter > 0) {
       return NextResponse.json(
         {
@@ -98,7 +102,7 @@ export async function POST(request: Request) {
     const body = (await request.json().catch(() => ({}))) as { key?: unknown };
     const submitted = typeof body?.key === "string" ? body.key.trim() : "";
 
-    if (!submitted || !timingSafeKeyMatch(submitted)) {
+    if (!ownerSession && (!submitted || !timingSafeKeyMatch(submitted))) {
       recordFailure(key);
       return NextResponse.json(
         { analyzerAuthorized: false, error: "Invalid analyzer key." },
@@ -108,7 +112,7 @@ export async function POST(request: Request) {
 
     failedAttempts.delete(key);
     const token = createAnalyzerCookieToken();
-    if (!token) {
+    if (!token && !ownerSession) {
       return NextResponse.json(
         { analyzerAuthorized: false, error: "Unable to verify key." },
         { status: 500, headers: NO_STORE_HEADERS }
@@ -118,7 +122,15 @@ export async function POST(request: Request) {
       { analyzerAuthorized: true },
       { headers: NO_STORE_HEADERS }
     );
-    res.cookies.set(ANALYZER_COOKIE_NAME, token, {
+    // Re-entering analyzer mode clears any earlier exit opt-out.
+    res.cookies.set(ANALYZER_OPTOUT_COOKIE_NAME, "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: ANALYZER_COOKIE_PATH,
+      maxAge: 0,
+    });
+    if (token) res.cookies.set(ANALYZER_COOKIE_NAME, token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
@@ -148,6 +160,13 @@ export async function DELETE() {
     { analyzerAuthorized: false },
     { headers: NO_STORE_HEADERS }
   );
+  res.cookies.set(ANALYZER_OPTOUT_COOKIE_NAME, "1", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: ANALYZER_COOKIE_PATH,
+    maxAge: 60 * 60,
+  });
   res.cookies.set(ANALYZER_COOKIE_NAME, "", {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
