@@ -2,13 +2,12 @@ import { cookies, headers } from "next/headers";
 import { NextResponse } from "next/server";
 import {
   ALLOWED_LOCAL_CITIES,
-  ANALYZER_COOKIE_NAME,
   GUWAHATI_CENTER,
   NO_STORE_HEADERS,
+  isAnalyzerAuthorized,
   SURPRISE_TARGET_ISO,
   SURPRISE_TARGET_MS,
   isWithinGuwahatiCoords,
-  verifyAnalyzerCookieToken,
 } from "@/lib/surpriseAccess";
 
 export const dynamic = "force-dynamic";
@@ -391,9 +390,7 @@ function buildPayload(params: {
 
 export async function GET() {
   const cookieStore = await cookies();
-  const analyzerAuthorized = verifyAnalyzerCookieToken(
-    cookieStore.get(ANALYZER_COOKIE_NAME)?.value
-  );
+  const analyzerAuthorized = isAnalyzerAuthorized(cookieStore);
   const geo = await resolveVisitorGeo();
   const verdict = evaluateIpGuwahatiAccess(geo);
 
@@ -413,9 +410,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const cookieStore = await cookies();
-  const analyzerAuthorized = verifyAnalyzerCookieToken(
-    cookieStore.get(ANALYZER_COOKIE_NAME)?.value
-  );
+  const analyzerAuthorized = isAnalyzerAuthorized(cookieStore);
   const geo = await resolveVisitorGeo();
   const ipVerdict = evaluateIpGuwahatiAccess(geo);
 

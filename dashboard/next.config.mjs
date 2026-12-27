@@ -158,6 +158,27 @@ const nextConfig = {
           },
         ],
       },
+      {
+        // Gallery media filenames are content-hashed, but keep a shorter
+        // window than the JS/CSS assets so a same-name replacement still
+        // reaches returning visitors within a week.
+        source: '/surprise2027/images/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=604800, stale-while-revalidate=86400',
+          },
+        ],
+      },
+      {
+        source: '/surprise2027/audio/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=604800, stale-while-revalidate=86400',
+          },
+        ],
+      },
     ];
   },
   async rewrites() {
